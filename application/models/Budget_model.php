@@ -328,7 +328,10 @@ class Budget_model extends CI_Model {
 				break;
 				case 'fetchAll':
 					$this->db->SELECT('*');
-					$this->db->FROM("budget_allotted");
+					$this->db->FROM("budget_allotted ba");
+					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
+					$this->db->join("expense_tbl et", "ba.expense_ID = et.expense_ID", "left");
+					$this->db->join("accounts acc", "ba.account_ID = acc.account_ID", "left");
 					$query = $this->db->GET();
 					if($query->num_rows() > 0 ){
 						$response = array(
@@ -469,7 +472,9 @@ class Budget_model extends CI_Model {
 				break;
 				case 'fetchAll':
 					$this->db->SELECT('*');
-					$this->db->FROM("expense_entry");
+					$this->db->FROM("expense_entry ee");
+					$this->db->join("expense_tbl et", "ee.expense_ID = et.expense_ID", "left");
+					$this->db->join("accounts acc", "ee.accounts = acc.account_ID", "left");
 					$query = $this->db->GET();
 					if($query->num_rows() > 0 ){
 						$response = array(
@@ -523,7 +528,7 @@ class Budget_model extends CI_Model {
 			switch ($payload->METHOD) {
 				case 'insert':
 					$data = array();
-					$required_param = 4;
+					$required_param = 3;
 
 					if(isset($payload->expense_CODE) && !empty($payload->expense_CODE)){
 						$data = array_merge($data, array('expense_CODE' => $payload->expense_CODE));
@@ -535,7 +540,6 @@ class Budget_model extends CI_Model {
 					}
 					if(isset($payload->expense_PARENT) && !empty($payload->expense_PARENT)){
 						$data = array_merge($data, array('expense_PARENT' => $payload->expense_PARENT));
-						$required_param--;
 					}
 					if(isset($payload->expense_STATUS) && !empty($payload->expense_STATUS)){
 						$data = array_merge($data, array('expense_STATUS' => $payload->expense_STATUS));
@@ -564,10 +568,10 @@ class Budget_model extends CI_Model {
 				break;
 
 				case 'update':
-					$required_param = 5;
+					$required_param = 4;
 
 					if(isset($payload->expense_ID) && !empty($payload->expense_ID)){
-						$this->db->set('expense_ID', $payload->expense_ID);
+						$this->db->where('expense_ID', $payload->expense_ID);
 						$required_param--;
 					}
 					if(isset($payload->expense_CODE) && !empty($payload->expense_CODE)){
@@ -578,10 +582,7 @@ class Budget_model extends CI_Model {
 						$this->db->set('expense_TITLE', $payload->expense_TITLE);
 						$required_param--;
 					}
-					if(isset($payload->expense_PARENT) && !empty($payload->expense_PARENT)){
-						$this->db->set('expense_PARENT', $payload->expense_PARENT);
-						$required_param--;
-					}
+					$this->db->set('expense_PARENT', $payload->expense_PARENT);
 					if(isset($payload->expense_STATUS) && !empty($payload->expense_STATUS)){
 						$this->db->set('expense_STATUS', $payload->expense_STATUS);
 						$required_param--;
@@ -609,8 +610,9 @@ class Budget_model extends CI_Model {
 
 				break;
 				case 'fetchAll':
-					$this->db->SELECT('*');
-					$this->db->FROM("expense_tbl");
+					$this->db->SELECT('et.*, concat(et2.expense_CODE, " (" ,et2.expense_TITLE, ")") as Parent2');
+					$this->db->FROM("expense_tbl et");
+					$this->db->join("expense_tbl et2"," et.expense_PARENT = et2.expense_ID", "left");
 					$query = $this->db->GET();
 					if($query->num_rows() > 0 ){
 						$response = array(
