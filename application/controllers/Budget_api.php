@@ -29,4 +29,8 @@ class Budget_api extends CI_Controller {
 		$payload = json_decode(file_get_contents('php://input'));
 		echo $this->Budget_model->upsertExpenseTable($payload);
 	}
+	public function fetchReport(){
+		$payload = json_decode(file_get_contents('php://input'));
+		echo $this->Budget_model->fetchReport($payload);
+	}
 }

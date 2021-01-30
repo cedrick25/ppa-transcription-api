@@ -661,5 +661,65 @@ class Budget_model extends CI_Model {
 		}
 		return json_encode($response);
 	}
+	public function fetchReport($payload){
+		if($payload != null){
+			switch ($payload->METHOD) {
+				case 'fetch_yearly':
+					$this->db->SELECT('*');
+					$this->db->FROM("budget_allotted ba");
+					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
+					$this->db->join("expense_tbl et", "ba.expense_ID = et.expense_ID", "left");
+					$this->db->join("accounts acc", "ba.account_ID = acc.account_ID", "left");
+					$this->db->like('created_date', $payload->created_date);
+					$query = $this->db->GET();
+					if($query->num_rows() > 0 ){
+						$response = array(
+							'status' => 'SUCCESS',
+							'message' => 'SUCCESS FETCHING DATA',
+							'payload' => $query->result()
+						);
+					}else{
+						$response = array(
+							'status' => 'ERROR',
+							'message' => 'DATA NOT FOUND!'
+						);
+					}
+				break;
+				case 'fetch_monthly':
+					$this->db->SELECT('*');
+					$this->db->FROM("budget_allotted ba");
+					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
+					$this->db->join("expense_tbl et", "ba.expense_ID = et.expense_ID", "left");
+					$this->db->join("accounts acc", "ba.account_ID = acc.account_ID", "left");
+					$this->db->like('created_date', $payload->created_date);
+					$query = $this->db->GET();
+					if($query->num_rows() > 0 ){
+						$response = array(
+							'status' => 'SUCCESS',
+							'message' => 'SUCCESS FETCHING DATA',
+							'payload' => $query->result()
+						);
+					}else{
+						$response = array(
+							'status' => 'ERROR',
+							'message' => 'DATA NOT FOUND!'
+						);
+					}
+				break;
+				default:
+					$response = array(
+						'status' => 'ERROR',
+						'message' => 'METHOD CANNOT BE EMPTY!'
+					);
+				break;
+			}
+		}else{
+			$response = array(
+				'status' => 'ERROR',
+				'message' => 'PLEASE CHECK YOUR DATA!'
+			);
+		}
+		return json_encode($response);
+	}
 
 }
