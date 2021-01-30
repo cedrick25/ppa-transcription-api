@@ -207,7 +207,6 @@ class Budget_model extends CI_Model {
 					$this->db->FROM('accounts');
 					$this->db->WHERE('account_ID', $payload->account_ID);
 					$query = $this->db->GET();
-					
 					if($query->num_rows() > 0 ){
 						$response = array(
 							'status' => 'SUCCESS',
@@ -385,7 +384,7 @@ class Budget_model extends CI_Model {
 			switch ($payload->METHOD) {
 				case 'insert':
 					$data = array();
-					$required_param = 4;
+					$required_param = 5;
 
 					if(isset($payload->expense_ID) && !empty($payload->expense_ID)){
 						$data = array_merge($data, array('expense_ID' => $payload->expense_ID));
@@ -401,6 +400,10 @@ class Budget_model extends CI_Model {
 					}
 					if(isset($payload->or_no) && !empty($payload->or_no)){
 						$data = array_merge($data, array('or_no' => $payload->or_no));
+						$required_param--;
+					}
+					if(isset($payload->exp_amount) && !empty($payload->exp_amount)){
+						$data = array_merge($data, array('exp_amount' => $payload->exp_amount));
 						$required_param--;
 					}
 					if($required_param == 0){
@@ -426,7 +429,7 @@ class Budget_model extends CI_Model {
 				break;
 
 				case 'update':
-					$required_param = 5;
+					$required_param = 6;
 
 					if(isset($payload->expense_entry_ID) && !empty($payload->expense_entry_ID)){
 						$this->db->where('expense_entry_ID', $payload->expense_entry_ID);
@@ -446,6 +449,10 @@ class Budget_model extends CI_Model {
 					}
 					if(isset($payload->or_no) && !empty($payload->or_no)){
 						$this->db->set('or_no', $payload->or_no);
+						$required_param--;
+					}
+					if(isset($payload->exp_amount) && !empty($payload->exp_amount)){
+						$data = set($data, array('exp_amount' => $payload->exp_amount));
 						$required_param--;
 					}
 
@@ -670,7 +677,8 @@ class Budget_model extends CI_Model {
 					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
 					$this->db->join("expense_tbl et", "ba.expense_ID = et.expense_ID", "left");
 					$this->db->join("accounts acc", "ba.account_ID = acc.account_ID", "left");
-					$this->db->like('created_date', $payload->created_date);
+					$this->db->like('ba.created_date', $payload->created_date);
+					$this->db->like('ba.account_ID', $payload->account_ID);
 					$query = $this->db->GET();
 					if($query->num_rows() > 0 ){
 						$response = array(
@@ -691,7 +699,9 @@ class Budget_model extends CI_Model {
 					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
 					$this->db->join("expense_tbl et", "ba.expense_ID = et.expense_ID", "left");
 					$this->db->join("accounts acc", "ba.account_ID = acc.account_ID", "left");
-					$this->db->like('created_date', $payload->created_date);
+					$this->db->join("expense_entry ee", "ee.expense_ID = ba.expense_ID", "left");
+					$this->db->like('ba.created_date', $payload->created_date);
+					$this->db->like('ba.account_ID', $payload->account_ID);
 					$query = $this->db->GET();
 					if($query->num_rows() > 0 ){
 						$response = array(
