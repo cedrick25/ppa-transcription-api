@@ -345,6 +345,30 @@ class Budget_model extends CI_Model {
 						);
 					}
 				break;
+
+				case 'fetchAllbyAccounts':
+					$this->db->SELECT('*');
+					$this->db->FROM("budget_allotted ba");
+					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
+					$this->db->join("expense_tbl et", "ba.expense_ID = et.expense_ID", "left");
+					$this->db->join("accounts acc", "ba.account_ID = acc.account_ID", "left");
+					$this->db->where("ba.account_ID",$payload->account_ID);
+					$this->db->order_by("et.expense_ID","ASC");
+					$query = $this->db->GET();
+					if($query->num_rows() > 0 ){
+						$response = array(
+							'status' => 'SUCCESS',
+							'message' => 'SUCCESS FETCHING DATA',
+							'payload' => $query->result()
+						);
+					}else{
+						$response = array(
+							'status' => 'ERROR',
+							'message' => 'DATA NOT FOUND!'
+						);
+					}
+				break;
+
 				case 'fetchByID':
 					$this->db->SELECT('*');
 					$this->db->FROM('budget_allotted');
@@ -398,6 +422,13 @@ class Budget_model extends CI_Model {
 						$data = array_merge($data, array('created_by' => $payload->created_by));
 						$required_param--;
 					}
+
+					if(isset($payload->created_date) && !empty($payload->created_date)){
+						$data = array_merge($data, array('created_date' => $payload->created_date));
+						
+					}
+
+
 					if(isset($payload->or_no) && !empty($payload->or_no)){
 						$data = array_merge($data, array('or_no' => $payload->or_no));
 						$required_param--;
@@ -452,9 +483,14 @@ class Budget_model extends CI_Model {
 						$required_param--;
 					}
 					if(isset($payload->exp_amount) && !empty($payload->exp_amount)){
-						$data = set($data, array('exp_amount' => $payload->exp_amount));
+						$this->db->set('exp_amount', $payload->exp_amount);
 						$required_param--;
 					}
+					if(isset($payload->created_date) && !empty($payload->created_date)){
+						$this->db->set('created_date', $payload->created_date);
+						
+					}
+
 
 					if($required_param == 0){
 						$insert = $this->db->update('expense_entry');
@@ -484,6 +520,7 @@ class Budget_model extends CI_Model {
 					$this->db->join("accounts acc", "ee.accounts = acc.account_ID", "left");
 					$query = $this->db->GET();
 					if($query->num_rows() > 0 ){
+
 						$response = array(
 							'status' => 'SUCCESS',
 							'message' => 'SUCCESS FETCHING DATA',
@@ -693,7 +730,7 @@ class Budget_model extends CI_Model {
 						);
 					}
 				break;
-				case 'fetch_monthly':
+				case 'fetch_monthly_breakdown':
 					$this->db->SELECT('*');
 					$this->db->FROM("budget_allotted ba");
 					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
@@ -715,7 +752,50 @@ class Budget_model extends CI_Model {
 							'message' => 'DATA NOT FOUND!'
 						);
 					}
+
+				case 'fetch_monthly_summary':
+				//@TOD
+					$sql = "SELECT expense_ID, SUM(exp_amount) as exp_amount FROM expense_entry where created_date LIKE '%".$payload->created_date."%' and accounts = '".$payload->account_ID."' GROUP BY expense_ID ";
+					#echo $q;
+					$query = $this->db->query($sql);
+					
+					
+					if($query->num_rows() > 0 ){
+						$response = array(
+							'status' => 'SUCCESS',
+							'message' => 'SUCCESS FETCHING DATA',
+							'payload' => $query->result()
+						);
+					}else{
+						$response = array(
+							'status' => 'ERROR',
+							'message' => 'DATA NOT FOUND!'
+						);
+					}
 				break;
+
+				case 'fetch_prev_summary':
+				//@TOD
+					$sql = "SELECT expense_ID, SUM(exp_amount) as exp_amount FROM expense_entry where created_date <= '".$payload->created_date."-31' and accounts = '".$payload->account_ID."' GROUP BY expense_ID ";
+					#echo $q;
+					$query = $this->db->query($sql);
+					
+					
+					if($query->num_rows() > 0 ){
+						$response = array(
+							'status' => 'SUCCESS',
+							'message' => 'SUCCESS FETCHING DATA',
+							'payload' => $query->result()
+						);
+					}else{
+						$response = array(
+							'status' => 'ERROR',
+							'message' => 'DATA NOT FOUND!'
+						);
+					}
+				break;
+
+
 				default:
 					$response = array(
 						'status' => 'ERROR',
