@@ -731,7 +731,7 @@ class Budget_model extends CI_Model {
 					}
 				break;
 				case 'fetch_monthly_breakdown':
-					$this->db->SELECT('*');
+					/*$this->db->SELECT('*');
 					$this->db->FROM("budget_allotted ba");
 					$this->db->join("budget_year by", "ba.budget_year_ID = by.budget_year_ID", "left");
 					$this->db->join("expense_tbl et", "ba.expense_ID = et.expense_ID", "left");
@@ -739,7 +739,9 @@ class Budget_model extends CI_Model {
 					$this->db->join("expense_entry ee", "ee.expense_ID = ba.expense_ID", "left");
 					$this->db->like('ba.created_date', $payload->created_date);
 					$this->db->like('ba.account_ID', $payload->account_ID);
-					$query = $this->db->GET();
+					$query = $this->db->GET();*/
+					$sql = "SELECT * FROM expense_entry where created_date LIKE '%".$payload->created_date."%' and accounts = '".$payload->account_ID."'";
+					$query = $this->db->query($sql);
 					if($query->num_rows() > 0 ){
 						$response = array(
 							'status' => 'SUCCESS',
