@@ -752,7 +752,7 @@ class Budget_model extends CI_Model {
 							'message' => 'DATA NOT FOUND!'
 						);
 					}
-
+					break;
 				case 'fetch_monthly_summary':
 				//@TOD
 					$sql = "SELECT expense_ID, SUM(exp_amount) as exp_amount FROM expense_entry where created_date LIKE '%".$payload->created_date."%' and accounts = '".$payload->account_ID."' GROUP BY expense_ID ";
