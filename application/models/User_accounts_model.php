@@ -71,6 +71,7 @@ class User_accounts_model extends CI_Model {
 					$this->db->select('*');
 					$this->db->from('user_acounts as ua');
 					$this->db->join('user_types as ut', 'ut.USER_TYPE_ID = ua.UA_USER_TYPE_ID', 'left');
+					$this->db->join('user_account_details as uad', 'ua.UA_ID = uad.UA_ID', 'left');
 					$this->db->where('ua.UA_ID', $payload->UA_ID);
 					$get = $this->db->get('');
 					if($get->num_rows() > 0 ){
@@ -90,6 +91,7 @@ class User_accounts_model extends CI_Model {
 					$this->db->select('*');
 					$this->db->from('user_acounts as ua');
 					$this->db->join('user_types as ut', 'ut.USER_TYPE_ID = ua.UA_USER_TYPE_ID', 'left');
+					$this->db->join('user_account_details as uad', 'ua.UA_ID = uad.UA_ID', 'left');
 
 					$get = $this->db->get('');
 					if($get->num_rows() > 0 ){
@@ -121,45 +123,96 @@ class User_accounts_model extends CI_Model {
 		}
 		return json_encode($response);
 	}
-	public function forgotPassword($payload){
+	public function upsertUserAccountsDetails($payload){
 		if($payload != null){
-			$required_param = 3;
-			if(isset($payload->EMAIL) && !empty($payload->EMAIL)){
-				$required_param--;
-			}
-			if(isset($payload->NEW_PASSWORD) && !empty($payload->NEW_PASSWORD)){
-				$required_param--;
-			}
-			if(isset($payload->RETYPE_PASSWORD) && !empty($payload->RETYPE_PASSWORD)){
-				$required_param--;
-			}
-			if($required_param == 0){
-				if($payload->NEW_PASSWORD == $payload->RETYPE_PASSWORD){
-					$this->db->set('UAM_PASSWORD', $this->encryption->encrypt($payload->NEW_PASSWORD));
-					$this->db->where('UAM_EMAIL', $payload->EMAIL);
-					$update = $this->db->update('user_account_main');
-					if($this->db->affected_rows() > 0){
+			switch ($payload->METHOD) {
+				case 'insert':
+					$data = array();
+					$required_param = 4;
+					if(isset($payload->UA_ID) && !empty($payload->UA_ID)){
+						$data = array_merge($data, array('UA_ID' => $payload->UA_ID));
+						$required_param--;
+					}
+					if(isset($payload->UAD_FNAME) && !empty($payload->UAD_FNAME)){
+						$data = array_merge($data, array('UAD_FNAME' => $payload->UAD_FNAME));
+						$required_param--;
+					}
+					if(isset($payload->UAD_MNAME) && !empty($payload->UAD_MNAME)){
+						$data = array_merge($data, array('UAD_MNAME' => $payload->UAD_MNAME));
+						$required_param--;
+					}
+					if(isset($payload->UAD_LNAME) && !empty($payload->UAD_LNAME)){
+						$data = array_merge($data, array('UAD_LNAME' => $payload->UAD_LNAME));
+						$required_param--;
+					}
+					if(isset($payload->UAD_SNAME) && !empty($payload->UAD_SNAME)){
+						$data = array_merge($data, array('UAD_SNAME' => $payload->UAD_SNAME));
+						// $required_param--;
+					}
+					if($required_param == 0){
+						$insert = $this->db->insert('user_account_details', $data);
+						if($insert){
+							$response = array(
+								'status' => 'SUCCESS',
+								'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
+								'payload' => $this->db->insert_id()
+							);
+						}else{
+							$response = array(
+								'status' => 'ERROR',
+								'message' => 'ERROR ON INSERTING USER ACCOUNT!'
+							);
+						}
+					}else{
+						$response = array(
+							'status' => 'ERROR',
+							'message' => 'ALL FIELDS ARE REQUIRED!'
+						);
+					}
+					break;
+				case 'fetchById':
+					$this->db->select('*');
+					$this->db->from('user_account_details');
+					$this->db->where('UAD_ID', $payload->UAD_ID);
+					$get = $this->db->get('');
+					if($get->num_rows() > 0 ){
 						$response = array(
 							'status' => 'SUCCESS',
-							'message' => 'SUCCESSFULLY CHANGED PASSWORD!'
+							'message' => 'SUCCESSFULLY FETCHED DATA!',
+							'payload' => $get->row()
 						);
 					}else{
 						$response = array(
 							'status' => 'ERROR',
-							'message' => 'ERROR UPDATING NEW PASSWORD!'
+							'message' => 'DATA NOT FOUND!'
 						);
 					}
-				}else{
+					break;
+				case 'fetchAll':
+					$this->db->select('*');
+					$this->db->from('user_account_details');
+
+					$get = $this->db->get('');
+					if($get->num_rows() > 0 ){
+						$response = array(
+							'status' => 'SUCCESS',
+							'message' => 'SUCCESSFULLY FETCHED DATA!',
+							'payload' => $get->result()
+						);
+					}else{
+						$response = array(
+							'status' => 'ERROR',
+							'message' => 'DATA NOT FOUND!'
+						);
+					}
+					
+					break;
+				default:
 					$response = array(
 						'status' => 'ERROR',
-						'message' => 'PASSWORD DID NOT MATCH!'
+						'message' => 'METHOD CANNOT BE EMPTY!'
 					);
-				}
-			}else{
-				$response = array(
-					'status' => 'ERROR',
-					'message' => 'ALL FIELDS ARE REQUIRED!'
-				);
+				break;
 			}
 		}else{
 			$response = array(
@@ -169,5 +222,53 @@ class User_accounts_model extends CI_Model {
 		}
 		return json_encode($response);
 	}
+	// public function forgotPassword($payload){
+	// 	if($payload != null){
+	// 		$required_param = 3;
+	// 		if(isset($payload->EMAIL) && !empty($payload->EMAIL)){
+	// 			$required_param--;
+	// 		}
+	// 		if(isset($payload->NEW_PASSWORD) && !empty($payload->NEW_PASSWORD)){
+	// 			$required_param--;
+	// 		}
+	// 		if(isset($payload->RETYPE_PASSWORD) && !empty($payload->RETYPE_PASSWORD)){
+	// 			$required_param--;
+	// 		}
+	// 		if($required_param == 0){
+	// 			if($payload->NEW_PASSWORD == $payload->RETYPE_PASSWORD){
+	// 				$this->db->set('UAM_PASSWORD', $this->encryption->encrypt($payload->NEW_PASSWORD));
+	// 				$this->db->where('UAM_EMAIL', $payload->EMAIL);
+	// 				$update = $this->db->update('user_account_main');
+	// 				if($this->db->affected_rows() > 0){
+	// 					$response = array(
+	// 						'status' => 'SUCCESS',
+	// 						'message' => 'SUCCESSFULLY CHANGED PASSWORD!'
+	// 					);
+	// 				}else{
+	// 					$response = array(
+	// 						'status' => 'ERROR',
+	// 						'message' => 'ERROR UPDATING NEW PASSWORD!'
+	// 					);
+	// 				}
+	// 			}else{
+	// 				$response = array(
+	// 					'status' => 'ERROR',
+	// 					'message' => 'PASSWORD DID NOT MATCH!'
+	// 				);
+	// 			}
+	// 		}else{
+	// 			$response = array(
+	// 				'status' => 'ERROR',
+	// 				'message' => 'ALL FIELDS ARE REQUIRED!'
+	// 			);
+	// 		}
+	// 	}else{
+	// 		$response = array(
+	// 			'status' => 'ERROR',
+	// 			'message' => 'PLEASE CHECK YOUR DATA!'
+	// 		);
+	// 	}
+	// 	return json_encode($response);
+	// }
 
 }

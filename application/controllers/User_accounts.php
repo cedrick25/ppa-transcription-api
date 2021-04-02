@@ -13,6 +13,10 @@ class User_accounts extends CI_Controller {
 		$payload = json_decode(file_get_contents('php://input'));
 		echo $this->User_accounts_model->upsertUserAccounts($payload);
 	}
+	public function upsertUserAccountsDetails(){
+		$payload = json_decode(file_get_contents('php://input'));
+		echo $this->User_accounts_model->upsertUserAccountsDetails($payload);
+	}
 	public function forgotPassword(){
 		$payload = json_decode(file_get_contents('php://input'));
 		echo $this->User_accounts_model->forgotPassword($payload);
