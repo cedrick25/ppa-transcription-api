@@ -14,9 +14,11 @@ class User_accounts extends MY_Controller {
 		if ($payload != null) {
 			$data = array();
 			$required_param = 5;
-			$this->db->where('UA_USREMAILADDRESS', $payload->UA_USREMAILADDRESS);
-			$checkEmailIfExisting = $this->db->get('user_acounts');
-			if($checkEmailIfExisting->num_rows() > 0 ){
+			$where = [
+				'UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS,
+			];
+			$checkEmailIfExisting = $this->User_accounts_model->get($where);
+			if($checkEmailIfExisting){
 				$response = array(
 					'status' => 'ERROR',
 					'message' => 'EMAIL ALREADY EXISTING!'
@@ -48,7 +50,7 @@ class User_accounts extends MY_Controller {
 				if($password == $retype_password){
 					$data = array_merge($data, array('UA_USRPASSWORD' => $this->encryption->encrypt($payload->UA_USRPASSWORD)));
 					$user= $this->User_accounts_model->create($data);
-					// $insert = $this->db->insert('user_acounts', $data);
+					// $insert = $this->db->insert('user_accounts', $data);
 					if($user){
 						$response = array(
 							'status' => 'SUCCESS',
@@ -66,6 +68,60 @@ class User_accounts extends MY_Controller {
 					$response = array(
 						'status' => 'ERROR',
 						'message' => 'PASSWORD DID NOT MATCH!'
+					);
+				}
+			}else{
+				$response = array(
+					'status' => 'ERROR',
+					'message' => 'ALL FIELDS ARE REQUIRED!'
+				);
+			}
+		} else {
+			$response = array(
+				'status' => 'ERROR',
+				'message' => 'PLEASE CHECK YOUR DATA!'
+			);
+		}
+		echo json_encode($response);
+	}
+	public function insertUserAccountDetails()
+	{
+		$payload = json_decode(file_get_contents('php://input'));
+		if ($payload != null) {
+			$data = array();
+			$required_param = 4;
+			if(isset($payload->UA_ID) && !empty($payload->UA_ID)){
+				$data = array_merge($data, array('UA_ID' => $payload->UA_ID));
+				$required_param--;
+			}
+			if(isset($payload->UAD_FNAME) && !empty($payload->UAD_FNAME)){
+				$data = array_merge($data, array('UAD_FNAME' => $payload->UAD_FNAME));
+				$required_param--;
+			}
+			if(isset($payload->UAD_MNAME) && !empty($payload->UAD_MNAME)){
+				$data = array_merge($data, array('UAD_MNAME' => $payload->UAD_MNAME));
+				$required_param--;
+			}
+			if(isset($payload->UAD_LNAME) && !empty($payload->UAD_LNAME)){
+				$data = array_merge($data, array('UAD_LNAME' => $payload->UAD_LNAME));
+				$required_param--;
+			}
+			if(isset($payload->UAD_SNAME) && !empty($payload->UAD_SNAME)){
+				$data = array_merge($data, array('UAD_SNAME' => $payload->UAD_SNAME));
+			}
+			if($required_param == 0){
+				$user= $this->User_account_details_model->create($data);
+				if($user){
+					$response = array(
+						'status' => 'SUCCESS',
+						'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
+						// 'payload' => $this->db->insert_id()
+						'payload' => $user
+					);
+				}else{
+					$response = array(
+						'status' => 'ERROR',
+						'message' => 'ERROR ON INSERTING USER ACCOUNT!'
 					);
 				}
 			}else{
@@ -108,12 +164,59 @@ class User_accounts extends MY_Controller {
 		}
 		echo json_encode($response);
 	}
+	
+	public function fetchUserAccountDetailsByID()
+	{
+		$payload = json_decode(file_get_contents('php://input'));
+
+		if ($payload != null) {
+			$user= $this->User_account_details_model->get($payload->UAD_ID);
+
+			if($user){
+				$response = array(
+					'status' => 'SUCCESS',
+					'message' => 'SUCCESS FETCHING USER DATA!',
+					'payload' => $user
+				);
+			}else{
+				$response = array(
+					'status'=>'ERROR',
+					'message'=>'ERROR FETCHING'
+				);
+			}
+		} else {
+			$response = array(
+				'status' => 'ERROR',
+				'message' => 'PLEASE CHECK YOUR DATA!'
+			);
+		}
+		echo json_encode($response);
+	}
 	public function fetchAllUserAccounts(){
 		
         $join = [
             ['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT']
         ];
 		$useraccount = $this->User_accounts_model->list_all(null, null, null, null, $join, null);
+
+		if($useraccount){
+			$response = array(
+				'status' => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING USER DATA!',
+				'payload' => $useraccount
+			);
+		}else{
+			$response = array(
+				'status'=>'ERROR',
+				'message'=>'ERROR FETCHING'
+			);
+		}
+		echo json_encode($response);
+	}
+	
+	public function fetchAllUserAccountsDetails(){
+        
+		$useraccount = $this->User_account_details_model->list_all();
 
 		if($useraccount){
 			$response = array(
@@ -138,14 +241,39 @@ class User_accounts extends MY_Controller {
 				'message'	=> 'The useremail or password you entered did not match our records. Please double-check and try again.'
 			);
 		}else{
-			// $testing = $this->encryption->decrypt("676f58c1bff17d6658aa3d84e1fbe2d70a7d553d7f8321defa5cae741583d965ca7a9763ef1b8e748e64f5b7d373904be6f925b7195a60dd35c3280f1a5cfd0egs/l9evO6O59GgU/4kbOYXbFcXvzLJdX0180ZQO0B0Y=");
-			// echo $testing;
+
+			// $this->db->where('UA_USREMAILADDRESS', $payload->UA_USREMAILADDRESS);
+			// $email = $this->db->get('user_accounts');
+			// if($email->num_rows() > 0 ){
+			// 	$response = array(
+			// 		"UA_USRPASSWORD" => $email->row()->UA_USRPASSWORD,
+			// 	);
+			// }else{
+			// 	$response = array(
+			// 		'status'=>'ERROR',
+			// 		'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
+			// 	);
+			// }
+
 			$where = [
 				'user_accounts.UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS,
 			];
 			$result = $this->User_accounts_model->get($where);
 			if($result){
-				$response = $result->UA_USRPASSWORD;
+				$userpass = $this->encryption->decrypt($result['UA_USRPASSWORD']);
+				if ($userpass == $payload->UA_USRPASSWORD) {
+						$response = array(
+							'status' => 'SUCCESS',
+							'message' => 'SUCCESS FETCHING USER DATA!',
+							'payload' => $result
+						);
+				} else {
+					$response = array(
+						'status'=>'ERROR',
+						'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
+					);
+				}
+				
 			}else{
 				$response = array(
 					'status'=>'ERROR',
