@@ -241,31 +241,29 @@ class User_accounts extends MY_Controller {
 				'message'	=> 'The useremail or password you entered did not match our records. Please double-check and try again.'
 			);
 		}else{
-
-			// $this->db->where('UA_USREMAILADDRESS', $payload->UA_USREMAILADDRESS);
-			// $email = $this->db->get('user_accounts');
-			// if($email->num_rows() > 0 ){
-			// 	$response = array(
-			// 		"UA_USRPASSWORD" => $email->row()->UA_USRPASSWORD,
-			// 	);
-			// }else{
-			// 	$response = array(
-			// 		'status'=>'ERROR',
-			// 		'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
-			// 	);
-			// }
-
+			$join = [
+				['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT']
+			];
 			$where = [
 				'user_accounts.UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS,
 			];
-			$result = $this->User_accounts_model->get($where);
+			$result = $this->User_accounts_model->get($where, null,$join);
 			if($result){
 				$userpass = $this->encryption->decrypt($result['UA_USRPASSWORD']);
 				if ($userpass == $payload->UA_USRPASSWORD) {
+					$this->load->library('Authorization_Token');
+
+					$token_data['UA_USRPASSWORD'] = $result['UA_USRPASSWORD'];
+					$password_token = $this->authorization_token->generateToken($token_data);
+
 						$response = array(
 							'status' => 'SUCCESS',
 							'message' => 'SUCCESS FETCHING USER DATA!',
-							'payload' => $result
+							'payload' => array(
+								'role' => $result['USER_TYPE_DESCRIPTION'],
+								'token' => $password_token,
+								'email' => $result['UA_USREMAILADDRESS'],
+							)
 						);
 				} else {
 					$response = array(

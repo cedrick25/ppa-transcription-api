@@ -1,21 +1,4 @@
-<IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteBase /
-
-RewriteCond %{REQUEST_URI} ^system.*
-RewriteRule ^(.*)$ /index.php?/$1 [L]
-
-RewriteCond %{REQUEST_URI} ^application.*
-RewriteRule ^(.*)$ /index.php?/$1 [L]
-
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ index.php?/$1 [L]
-
-#RewriteCond %{REQUEST_FILENAME} -s
-#RewriteCond %{HTTP_COOKIE} !user_id=[^;]+ [NC] 
-#RewriteRule ^uploads/(.*)$ dl-file.php [QSA,L]
-
-#RewriteCond %{REQUEST_URI} !\.(jpg|png|pdf|doc|docx|xls|xlsx|ppt|pptx)$ 
-#RewriteRule ^uploads/(.*)$ application/views/errors/error_404.php [QSA,L]
-</IfModule>
+RewriteRule ^(.*)$ index.php/$1 [L]
