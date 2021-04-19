@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class User_accounts extends MY_Controller {
 	function __construct() {
         parent::__construct();
-       $this->load->helper('form');
+       	$this->load->helper('form');
         header('Access-Control-Allow-Origin: *');
 		header('Access-Control-Allow-Methods: GET, POST');
 		header("Access-Control-Allow-Headers: X-Requested-With");
@@ -143,25 +143,18 @@ class User_accounts extends MY_Controller {
 
 		if ($payload != null) {
 			
-			if ($payload->token != null) {
-				$user= $this->User_accounts_model->get($payload->UA_ID);
+			$user= $this->User_accounts_model->get($payload->UA_ID);
 
-				if($user){
-					$response = array(
-						'status' => 'SUCCESS',
-						'message' => 'SUCCESS FETCHING USER DATA!',
-						'payload' => $user
-					);
-				}else{
-					$response = array(
-						'status'=>'ERROR',
-						'message'=>'ERROR FETCHING'
-					);
-				}
-			} else {
+			if($user){
 				$response = array(
-					'status' => 'ERROR',
-					'message'=>'TOKEN IS REQUIRED'
+					'status' => 'SUCCESS',
+					'message' => 'SUCCESS FETCHING USER DATA!',
+					'payload' => $user
+				);
+			}else{
+				$response = array(
+					'status'=>'ERROR',
+					'message'=>'ERROR FETCHING'
 				);
 			}
 		} else {
@@ -178,26 +171,18 @@ class User_accounts extends MY_Controller {
 		$payload = json_decode(file_get_contents('php://input'));
 		
 		if($payload != null){
+			$user= $this->User_account_details_model->get($payload->UAD_ID);
 
-			if ($payload->token != null) {
-				$user= $this->User_account_details_model->get($payload->UAD_ID);
-
-				if($user){
-					$response = array(
-						'status' => 'SUCCESS',
-						'message' => 'SUCCESS FETCHING USER DATA!',
-						'payload' => $user
-					);
-				}else{
-					$response = array(
-						'status'=>'ERROR',
-						'message'=>'ERROR FETCHING'
-					);
-				}
-			} else {
+			if($user){
 				$response = array(
-					'status' => 'ERROR',
-					'message'=>'TOKEN IS REQUIRED'
+					'status' => 'SUCCESS',
+					'message' => 'SUCCESS FETCHING USER DATA!',
+					'payload' => $user
+				);
+			}else{
+				$response = array(
+					'status'=>'ERROR',
+					'message'=>'ERROR FETCHING'
 				);
 			}
 		}else{
@@ -209,32 +194,22 @@ class User_accounts extends MY_Controller {
 		echo json_encode($response);
 	}
 	public function fetchAllUserAccounts(){
-		
-		$payload = json_decode(file_get_contents('php://input'));
         
-		if($payload->token != null){
+		$join = [
+			['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT']
+		];
+		$useraccount = $this->User_accounts_model->list_all(null, null, null, null, $join, null);
 
-			$join = [
-				['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT']
-			];
-			$useraccount = $this->User_accounts_model->list_all(null, null, null, null, $join, null);
-
-			if($useraccount){
-				$response = array(
-					'status' => 'SUCCESS',
-					'message' => 'SUCCESS FETCHING USER DATA!',
-					'payload' => $useraccount
-				);
-			}else{
-				$response = array(
-					'status'=>'ERROR',
-					'message'=>'ERROR FETCHING'
-				);
-			}
+		if($useraccount){
+			$response = array(
+				'status' => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING USER DATA!',
+				'payload' => $useraccount
+			);
 		}else{
 			$response = array(
 				'status'=>'ERROR',
-			'message'=>'TOKEN IS REQUIRED'
+				'message'=>'ERROR FETCHING'
 			);
 		}
 		echo json_encode($response);
@@ -243,25 +218,18 @@ class User_accounts extends MY_Controller {
 	public function fetchAllUserAccountsDetails(){
 		$payload = json_decode(file_get_contents('php://input'));
         
-		if($payload->token != null){
-			$useraccount = $this->User_account_details_model->list_all();
+		$useraccount = $this->User_account_details_model->list_all();
 
-			if($useraccount){
-				$response = array(
-					'status' => 'SUCCESS',
-					'message' => 'SUCCESS FETCHING USER DATA!',
-					'payload' => $useraccount
-				);
-			}else{
-				$response = array(
-					'status'=>'ERROR',
-					'message'=>'ERROR FETCHING'
-				);
-			}
+		if($useraccount){
+			$response = array(
+				'status' => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING USER DATA!',
+				'payload' => $useraccount
+			);
 		}else{
 			$response = array(
 				'status'=>'ERROR',
-			'message'=>'TOKEN IS REQUIRED'
+				'message'=>'ERROR FETCHING'
 			);
 		}
 		echo json_encode($response);

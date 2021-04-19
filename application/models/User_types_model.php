@@ -8,5 +8,6 @@ class User_types_model extends MY_Model {
         parent::__construct();
         $this->primary_key = 'USER_TYPE_ID';
         $this->tbl         = 'user_types';
+        
     }
 }
