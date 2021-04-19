@@ -3,6 +3,48 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class User_accounts extends MY_Controller {
 
+	function __construct() {
+        parent::__construct();
+       	$this->load->helper('form');
+        header('Access-Control-Allow-Origin: *');
+		header('Access-Control-Allow-Methods: GET, POST');
+		header("Access-Control-Allow-Headers: X-Requested-With");
+
+		$this->load->library('Authorization_Token');
+        $headers = $this->input->request_headers(); 
+
+        $method = $this->router->fetch_method();  
+        if(!empty($method ) && $method == 'logInCredentials'){
+
+        }else{
+            if(!isset($headers['Authorization'])){
+                $response = array(
+                    'status' => 'Failed',
+                    'message' => 'Token not provided.'
+                );
+    
+                echo json_encode($response);
+
+                die;
+            }else{
+                $decodedToken = $this->authorization_token->validateToken($headers['Authorization']);
+            }
+    
+            $decodedToken = $this->authorization_token->validateToken($headers['Authorization']);
+            
+            if(!$decodedToken['status'] == TRUE){
+                
+                $response = array(
+                    'status' => 'Failed',
+                    'message' => 'Invalid Token.'
+                );
+    
+                echo json_encode($response);
+    
+                die;
+            }
+        }
+    }
 	public function insertUserAccount(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {

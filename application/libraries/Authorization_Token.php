@@ -96,13 +96,21 @@ class Authorization_Token
         $token_data = $this->tokenIsExist($headers);
         if($token_data['status'] === TRUE)
         {
+            // var_dump ($token_data);
             try
             {
                 /**
                  * Token Decode
                  */
                 try {
-                    $token_decode = JWT::decode($token_data['token'], $this->token_key, array($this->token_algorithm));
+                    echo $token_data['token'];
+                    echo "\n";
+                    $token_bearer = 'Bearer '.$this->token_key;
+                    echo $token_bearer;
+                    echo "\n";
+                    var_dump ($this->token_algorithm);
+                    $token_decode = JWT::decode($token_data['token'], $token_bearer, array($this->token_algorithm));
+                    // var_dump($token_decode);
                 }
                 catch(Exception $e) {
                     return ['status' => FALSE, 'message' => $e->getMessage()];
@@ -155,8 +163,14 @@ class Authorization_Token
     private function tokenIsExist($headers)
     {
         if(!empty($headers) AND is_array($headers)) {
+            // var_dump ($headers);
             foreach ($headers as $header_name => $header_value) {
                 if (strtolower(trim($header_name)) == strtolower(trim($this->token_header)))
+                    // echo $header_name;
+                    // echo '   ';
+                    // echo $this->token_header;
+                    // echo '   ';
+                    // echo $header_value;
                     return ['status' => TRUE, 'token' => $header_value];
             }
         }
