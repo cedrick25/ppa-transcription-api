@@ -2,13 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class User_types extends MY_Controller {
-	function __construct() {
-        parent::__construct();
-       	$this->load->helper('form');
-        header('Access-Control-Allow-Origin: *');
-		header('Access-Control-Allow-Methods: GET, POST');
-		header("Access-Control-Allow-Headers: X-Requested-With");
-    }
+    
 	public function insertUsertTypes(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
