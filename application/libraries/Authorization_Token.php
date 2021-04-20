@@ -103,13 +103,18 @@ class Authorization_Token
                  * Token Decode
                  */
                 try {
-                    echo $token_data['token'];
+                    // echo $token_data['token'];
+                    $test = str_replace("Bearer ", "", $token_data['token']);
+                    echo $test;
+                    // exit();
                     echo "\n";
-                    $token_bearer = 'Bearer '.$this->token_key;
-                    echo $token_bearer;
                     echo "\n";
-                    var_dump ($this->token_algorithm);
-                    $token_decode = JWT::decode($token_data['token'], $token_bearer, array($this->token_algorithm));
+                    echo $this->token_key;
+                    // $token_bearer = 'Bearer '.$this->token_key;
+                    // echo $token_bearer;
+                    echo "\n";
+                    echo "\n";
+                    $token_decode = JWT::decode($token_data['token'], $this->token_key, array($this->token_algorithm));
                     // var_dump($token_decode);
                 }
                 catch(Exception $e) {
@@ -163,13 +168,15 @@ class Authorization_Token
     private function tokenIsExist($headers)
     {
         if(!empty($headers) AND is_array($headers)) {
+            // echo count($headers);
+            // exit();
             // var_dump ($headers);
             foreach ($headers as $header_name => $header_value) {
                 if (strtolower(trim($header_name)) == strtolower(trim($this->token_header)))
                     // echo $header_name;
-                    // echo '   ';
+                    // echo "\n";
                     // echo $this->token_header;
-                    // echo '   ';
+                    // echo "\n";
                     // echo $header_value;
                     return ['status' => TRUE, 'token' => $header_value];
             }

@@ -28,10 +28,10 @@ class User_accounts extends MY_Controller {
                 die;
             }else{
                 $decodedToken = $this->authorization_token->validateToken($headers['Authorization']);
+
             }
     
             $decodedToken = $this->authorization_token->validateToken($headers['Authorization']);
-            
             if(!$decodedToken['status'] == TRUE){
                 
                 $response = array(
