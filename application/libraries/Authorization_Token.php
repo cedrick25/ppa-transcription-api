@@ -157,16 +157,8 @@ class Authorization_Token
     private function tokenIsExist($headers)
     {
         if(!empty($headers) AND is_array($headers)) {
-            // echo count($headers);
-            // exit();
-            // var_dump ($headers);
             foreach ($headers as $header_name => $header_value) {
                 if (strtolower(trim($header_name)) == strtolower(trim($this->token_header)))
-                    // echo $header_name;
-                    // echo "\n";
-                    // echo $this->token_header;
-                    // echo "\n";
-                    // echo $header_value;
                     return ['status' => TRUE, 'token' => $header_value];
             }
         }
