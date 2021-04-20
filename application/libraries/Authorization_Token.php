@@ -103,19 +103,8 @@ class Authorization_Token
                  * Token Decode
                  */
                 try {
-                    // echo $token_data['token'];
-                    $test = str_replace("Bearer ", "", $token_data['token']);
-                    echo $test;
-                    // exit();
-                    echo "\n";
-                    echo "\n";
-                    echo $this->token_key;
-                    // $token_bearer = 'Bearer '.$this->token_key;
-                    // echo $token_bearer;
-                    echo "\n";
-                    echo "\n";
-                    $token_decode = JWT::decode($token_data['token'], $this->token_key, array($this->token_algorithm));
-                    // var_dump($token_decode);
+                    $token = substr($token_data['token'], 7);
+                    $token_decode = JWT::decode($token, $this->token_key, array($this->token_algorithm));
                 }
                 catch(Exception $e) {
                     return ['status' => FALSE, 'message' => $e->getMessage()];
