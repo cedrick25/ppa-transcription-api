@@ -12,5 +12,36 @@ class MY_Controller extends CI_Controller {
         header('Content-Type: application/json');
 
         $this->load->helper('form');
+        
+		$this->load->library('Authorization_Token');
+        $headers = $this->input->request_headers(); 
+
+        $method = $this->router->fetch_method();  
+        if(!empty($method ) && $method == 'logInCredentials'){
+
+        }else{
+            if(!isset($headers['Authorization'])){
+                $response = array(
+                    'status' => 'Failed',
+                    'message' => 'Token not provided.'
+                );
+    
+                echo json_encode($response);
+
+                die;
+            }else{
+                $decodedToken = $this->authorization_token->validateToken();
+                if(!$decodedToken['status'] == TRUE){
+                    $response = array(
+                        'status' => 'Failed',
+                        'message' => 'Invalid Token.'
+                    );
+        
+                    echo json_encode($response);
+        
+                    die;
+                }
+            }
+        }
     }
 }

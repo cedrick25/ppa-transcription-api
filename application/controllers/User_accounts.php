@@ -10,36 +10,6 @@ class User_accounts extends MY_Controller {
 		header('Access-Control-Allow-Methods: GET, POST');
 		header("Access-Control-Allow-Headers: X-Requested-With");
 
-		$this->load->library('Authorization_Token');
-        $headers = $this->input->request_headers(); 
-
-        $method = $this->router->fetch_method();  
-        if(!empty($method ) && $method == 'logInCredentials'){
-
-        }else{
-            if(!isset($headers['Authorization'])){
-                $response = array(
-                    'status' => 'Failed',
-                    'message' => 'Token not provided.'
-                );
-    
-                echo json_encode($response);
-
-                die;
-            }else{
-                $decodedToken = $this->authorization_token->validateToken();
-                if(!$decodedToken['status'] == TRUE){
-                    $response = array(
-                        'status' => 'Failed',
-                        'message' => 'Invalid Token.'
-                    );
-        
-                    echo json_encode($response);
-        
-                    die;
-                }
-            }
-        }
     }
 	public function insertUserAccount(){
 		$payload = json_decode(file_get_contents('php://input'));
@@ -174,8 +144,13 @@ class User_accounts extends MY_Controller {
 		$payload = json_decode(file_get_contents('php://input'));
 
 		if ($payload != null) {
-			
-			$user= $this->User_accounts_model->get($payload->UA_ID);
+			$join = [
+				['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
+			];
+			$where = [
+				'user_accounts.UA_ID' => $payload->UA_ID,
+			];
+			$user= $this->User_accounts_model->get($where, null, $join);
 
 			if($user){
 				$response = array(
@@ -228,7 +203,8 @@ class User_accounts extends MY_Controller {
 	public function fetchAllUserAccounts(){
         
 		$join = [
-			['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT']
+			['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
+			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
 		$useraccount = $this->User_accounts_model->list_all(null, null, null, null, $join, null);
 
