@@ -255,6 +255,7 @@ class User_accounts extends MY_Controller {
 				if ($userpass == $payload->UA_USRPASSWORD) {
 					$this->load->library('Authorization_Token');
 
+					$token_data['UA_USREMAILADDRESS'] = $result['UA_USREMAILADDRESS'];
 					$token_data['UA_USRPASSWORD'] = $result['UA_USRPASSWORD'];
 					$password_token = $this->authorization_token->generateToken($token_data);
 
