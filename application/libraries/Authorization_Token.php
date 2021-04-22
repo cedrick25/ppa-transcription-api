@@ -66,7 +66,15 @@ class Authorization_Token
         if ($data AND is_array($data))
         {
             // add api time key in user array()
+            $timestamp_ms = time() * 1000;
+            $date = date('Y-m-d H:i:s', $timestamp_ms/1000);
+            $date_expire = date('Y-m-d H:i:s', strtotime($date . ' +1 day'));
+
             $data['API_TIME'] = time();
+            $data['API_TIME_MS'] = $timestamp_ms;
+            // $data['API_TOKEN_DATE_CREATED'] = $date;
+            // $data['API_TOKEN_DATE_EXPIRE'] = $date_expire;
+            $data['API_TIME_EXPIRE'] = strtotime($date_expire) * 1000;
 
             try {
                 return JWT::encode($data, $this->token_key, $this->token_algorithm);

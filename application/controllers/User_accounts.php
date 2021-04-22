@@ -3,6 +3,16 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class User_accounts extends MY_Controller {
 
+	function __construct() {
+        parent::__construct();
+       	$this->load->helper('form');
+		$this->load->helper('date');
+		date_default_timezone_set('Asia/Manila');
+        header('Access-Control-Allow-Origin: *');
+		header('Access-Control-Allow-Methods: GET, POST');
+		header("Access-Control-Allow-Headers: X-Requested-With");
+    }
+
 	public function insertUserAccount(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
@@ -103,6 +113,7 @@ class User_accounts extends MY_Controller {
 			if(isset($payload->UAD_SNAME) && !empty($payload->UAD_SNAME)){
 				$data = array_merge($data, array('UAD_SNAME' => $payload->UAD_SNAME));
 			}
+				$data = array_merge($data, array('UAD_CONTACT' => $payload->UAD_CONTACT));
 			if($required_param == 0){
 				$user= $this->User_account_details_model->create($data);
 				if($user){
@@ -255,6 +266,7 @@ class User_accounts extends MY_Controller {
 				if ($userpass == $payload->UA_USRPASSWORD) {
 					$this->load->library('Authorization_Token');
 
+					$token_data['UA_ID'] = $result['UA_ID'];
 					$token_data['UA_USREMAILADDRESS'] = $result['UA_USREMAILADDRESS'];
 					$token_data['UA_USRPASSWORD'] = $result['UA_USRPASSWORD'];
 					$password_token = $this->authorization_token->generateToken($token_data);
