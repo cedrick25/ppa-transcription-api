@@ -13,12 +13,14 @@ class MY_Controller extends CI_Controller {
         header('Access-Control-Allow-Headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization');
         header('Content-Type: application/json');
 
-        $this->load->helper('form');
-        
-		$this->load->library('Authorization_Token');
-        $headers = $this->input->request_headers(); 
+		date_default_timezone_set('Asia/Manila');
 
-        $method = $this->router->fetch_method();  
+        $this->load->helper(['date', 'form']);
+		$this->load->library('Authorization_Token');
+
+        $headers = $this->input->request_headers(); 
+        $method  = $this->router->fetch_method();  
+
         if(!empty($method ) && $method == 'logInCredentials'){
 
         }else{
