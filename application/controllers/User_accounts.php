@@ -273,6 +273,7 @@ class User_accounts extends MY_Controller {
 						'status'=>'ERROR',
 						'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
 					);
+					
 				}
 
 			}else{
