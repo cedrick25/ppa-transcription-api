@@ -5,16 +5,6 @@ use chriskacerguis\RestServer\RestController;
 
 class User_accounts extends RestController {
 
-	function __construct() {
-        parent::__construct();
-       	$this->load->helper('form');
-		$this->load->helper('date');
-		date_default_timezone_set('Asia/Manila');
-        header('Access-Control-Allow-Origin: *');
-		header('Access-Control-Allow-Methods: GET, POST');
-		header("Access-Control-Allow-Headers: X-Requested-With");
-    }
-
 	public function insertUserAccount(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {

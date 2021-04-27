@@ -2,13 +2,6 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Meetings extends MY_Controller {
-	function __construct() {
-        parent::__construct();
-       	$this->load->helper('form');
-        header('Access-Control-Allow-Origin: *');
-		header('Access-Control-Allow-Methods: GET, POST');
-		header("Access-Control-Allow-Headers: X-Requested-With");
-    }
 	
 	public function fetchAllMeetings(){
         
@@ -93,35 +86,31 @@ class Meetings extends MY_Controller {
 				'UA_ID' => $payload->UA_ID,
 			];
 			$checkIfExist = $this->Participants_model->get($where);
-			if($checkIfExist){
-				$response = array(
-					'status' => 'ERROR',
-					'message' => 'THIS PARTICIPANT ALREADY EXIST!'
-				);
-				echo json_encode($response);
+
+			if (!$checkIfExist) {
+				$data = array(
+                    'M_ID' => $payload->M_ID,
+                    'UA_ID' => $payload->UA_ID,
+                    'P_CREATED_AT' => date('Y-m-d')
+                );
+    
+                $joinMeeting = $this->Participants_model->create($data);
+    
+                if (!$joinMeeting) {
+                    $response = array(
+                        'status' => 'ERROR',
+                        'message' => 'ERROR ON INSERTING DATA!'
+                    );
+                }
+
+                echo json_encode($response);
 				exit();
 			}
 
-            $data = array(
-                'M_ID' => $payload->M_ID,
-                'UA_ID' => $payload->UA_ID,
-                'P_CREATED_AT' => date('Y-m-d')
+            $response = array(
+                'status' => 'SUCCESS',
+                'message' => 'SUCCESS INSERTING DATA!',
             );
-
-            $joinMeeting = $this->Participants_model->create($data);
-
-            if($joinMeeting){
-                $response = array(
-                    'status' => 'SUCCESS',
-                    'message' => 'SUCCESS INSERTING DATA!',
-                    'payload' => $joinMeeting
-                );
-            }else{
-                $response = array(
-                    'status' => 'ERROR',
-                    'message' => 'ERROR ON INSERTING DATA!'
-                );
-            }
         } else {
 			$response = array(
 				'status' => 'ERROR',
