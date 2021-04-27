@@ -5,7 +5,7 @@ class MY_Controller extends CI_Controller {
 
     function __construct() {
         parent::__construct();
-        
+
         header('Access-Control-Allow-Origin: *');
         header('Access-Control-Allow-Credentials: true');
 		header('Access-Control-Max-Age: 1000');

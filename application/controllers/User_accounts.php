@@ -1,7 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class User_accounts extends MY_Controller {
+use chriskacerguis\RestServer\RestController;
+
+class User_accounts extends RestController {
 
 	function __construct() {
         parent::__construct();
@@ -143,37 +145,28 @@ class User_accounts extends MY_Controller {
 		}
 		echo json_encode($response);
 	}
-	public function fetchUserAccountByID(){
-		$payload = json_decode(file_get_contents('php://input'));
+	public function fetchUserAccountByID_post(){
 
-		if ($payload != null) {
-			$join = [
-				['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
-			];
-			$where = [
-				'user_accounts.UA_ID' => $payload->UA_ID,
-			];
-			$user= $this->User_accounts_model->get($where, null, $join);
+		$join = [
+			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
+		];
+		$where = [
+			'user_accounts.UA_ID' => $this->get( 'id' ),
+		];
+		$user= $this->User_accounts_model->get($where, null, $join);
 
-			if($user){
-				$response = array(
-					'status' => 'SUCCESS',
-					'message' => 'SUCCESS FETCHING USER DATA!',
-					'payload' => $user
-				);
-			}else{
-				$response = array(
-					'status'=>'ERROR',
-					'message'=>'ERROR FETCHING'
-				);
-			}
-		} else {
-			$response = array(
-				'status' => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+		if($user){
+			$this->response( [
+				'status' => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING USER DATA!',
+				'payload' => $user
+			], 200);
+		}else{
+			$this->response( [
+				'status'=>'ERROR',
+				'message'=>'ERROR FETCHING'
+			], 404);
 		}
-		echo json_encode($response);
 	}
 	
 	public function fetchUserAccountDetailsByID()
@@ -203,7 +196,7 @@ class User_accounts extends MY_Controller {
 		}
 		echo json_encode($response);
 	}
-	public function fetchAllUserAccounts(){
+	public function fetchAllUserAccounts_get(){
         
 		$join = [
 			['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
@@ -212,18 +205,19 @@ class User_accounts extends MY_Controller {
 		$useraccount = $this->User_accounts_model->list_all(null, null, null, null, $join, null);
 
 		if($useraccount){
-			$response = array(
+			
+			$this->response( [
 				'status' => 'SUCCESS',
 				'message' => 'SUCCESS FETCHING USER DATA!',
 				'payload' => $useraccount
-			);
+			], 200 );
 		}else{
-			$response = array(
+			
+			$this->response( [
 				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING'
-			);
+				'message'=>'ERROR FETCHING',
+			], 404 );
 		}
-		echo json_encode($response);
 	}
 	
 	public function fetchAllUserAccountsDetails(){
@@ -245,14 +239,14 @@ class User_accounts extends MY_Controller {
 		}
 		echo json_encode($response);
 	}
-	public function logInCredentials(){
+	public function logInCredentials_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		
 		if(empty($payload->UA_USREMAILADDRESS) or empty($payload->UA_USRPASSWORD)){
-			$response = array(
-				'status'	=> 'FAILED',
-				'message'	=> 'The useremail or password you entered did not match our records. Please double-check and try again.'
-			);
+			$this->response( [
+				'status'=>"ERROR",
+				'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
+			], 404 );
 		}else{
 			$join = [
 				['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT']
@@ -270,8 +264,8 @@ class User_accounts extends MY_Controller {
 					$token_data['UA_USREMAILADDRESS'] = $result['UA_USREMAILADDRESS'];
 					$token_data['UA_USRPASSWORD'] = $result['UA_USRPASSWORD'];
 					$password_token = $this->authorization_token->generateToken($token_data);
-
-						$response = array(
+					
+						$this->response( [
 							'status' => 'SUCCESS',
 							'message' => 'SUCCESS FETCHING USER DATA!',
 							'payload' => array(
@@ -279,59 +273,21 @@ class User_accounts extends MY_Controller {
 								'token' => $password_token,
 								'email' => $result['UA_USREMAILADDRESS'],
 							)
-						);
+						], 200 );
 				} else {
-					$response = array(
-						'status'=>'ERROR',
+					$this->response( [
+						'status'=>"ERROR",
 						'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
-					);
-					
+					], 404 );
 				}
 
 			}else{
-				$response = array(
-					'status'=>'ERROR',
+				$this->response( [
+					'status'=>"ERROR",
 					'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
-				);
+				], 404 );
 			}
-
-				// $where = [
-				// 	'user_accounts.UA_USRPASSWORD' => $payload->UA_USRPASSWORD,
-				// ];
-
-				// echo $payload->UA_USREMAILADDRESS;
-				// echo $payload->UA_USRPASSWORD;
-				// $useraccount = $this->User_accounts_model->get($where);
-
-				// if($useraccount){
-				// 	$response = array(
-				// 		'status' => 'SUCCESS',
-				// 		'message' => 'SUCCESS FETCHING USER DATA!',
-				// 		'payload' => $useraccount
-				// 	);
-				// }else{
-				// 	$response = array(
-				// 		'status'=>'ERROR',
-				// 		'message'=>'ERROR FETCHING'
-				// 	);
-				// }
 		}
-		echo json_encode($response);
 
 	}
-
-
-	// public function upsertUserAccounts(){
-	// 	$payload = json_decode(file_get_contents('php://input'));
-	// 	echo $this->User_accounts_model->upsertUserAccounts($payload);
-	// }
-	// public function upsertUserAccountsDetails(){
-	// 	$payload = json_decode(file_get_contents('php://input'));
-	// 	echo $this->User_accounts_model->upsertUserAccountsDetails($payload);
-	// }
-	// public function forgotPassword(){
-	// 	$payload = json_decode(file_get_contents('php://input'));
-	// 	echo $this->User_accounts_model->forgotPassword($payload);
-	// }
-
 }
