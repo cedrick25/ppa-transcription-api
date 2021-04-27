@@ -9,7 +9,7 @@ class MY_Controller extends CI_Controller {
         header('Access-Control-Allow-Origin: *');
         header('Access-Control-Allow-Credentials: true');
 		header('Access-Control-Max-Age: 1000');
-		header('Access-Control-Allow-Methods: GET, POST');
+		header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
         header('Access-Control-Allow-Headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization');
         header('Content-Type: application/json');
 
