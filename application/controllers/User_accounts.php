@@ -134,7 +134,6 @@ class User_accounts extends RestController {
 	public function fetchUserAccountByID_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
-		// echo $userIDFromToken;
 
 		$join = [
 			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
