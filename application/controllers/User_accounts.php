@@ -176,7 +176,7 @@ class User_accounts extends RestController {
 		}
 	}
 	public function fetchAllUserAccounts_get(){
-        
+
 		$join = [
 			['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
 			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
