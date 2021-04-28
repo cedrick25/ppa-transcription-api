@@ -35,6 +35,9 @@ class MY_Controller extends CI_Controller {
                 die;
             }else{
                 $decodedToken = $this->authorization_token->validateToken();
+                // $userIDFromToken = $decodedToken['data']->UA_ID;
+                // echo $userIDFromToken;
+
                 if(!$decodedToken['status'] == TRUE){
                     $response = array(
                         'status' => 'Failed',

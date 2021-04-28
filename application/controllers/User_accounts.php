@@ -5,7 +5,7 @@ use chriskacerguis\RestServer\RestController;
 
 class User_accounts extends RestController {
 
-	public function insertUserAccount(){
+	public function insertUserAccount_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array();
@@ -15,11 +15,11 @@ class User_accounts extends RestController {
 			];
 			$checkEmailIfExisting = $this->User_accounts_model->get($where);
 			if($checkEmailIfExisting){
-				$response = array(
-					'status' => 'ERROR',
-					'message' => 'EMAIL ALREADY EXISTING!'
-				);
-				echo json_encode($response);
+					$this->response( [
+						'status' => 'ERROR',
+						'message' => 'EMAIL ALREADY EXISTING!',
+					], 404);
+				
 				exit();
 			}
 			if(isset($payload->UA_USREMAILADDRESS) && !empty($payload->UA_USREMAILADDRESS)){
@@ -46,50 +46,48 @@ class User_accounts extends RestController {
 				if($password == $retype_password){
 					$data = array_merge($data, array('UA_USRPASSWORD' => $this->encryption->encrypt($payload->UA_USRPASSWORD)));
 					$user= $this->User_accounts_model->create($data);
-					// $insert = $this->db->insert('user_accounts', $data);
 					if($user){
-						$response = array(
+						$this->response( [
 							'status' => 'SUCCESS',
 							'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
-							// 'payload' => $this->db->insert_id()
 							'payload' => $user
-						);
+						], 200);
 					}else{
-						$response = array(
-							'status' => 'ERROR',
+						$this->response( [
+							'status'=>'ERROR',
 							'message' => 'ERROR ON INSERTING USER ACCOUNT!'
-						);
+						], 404);
 					}
 				}else{
-					$response = array(
-						'status' => 'ERROR',
+					$this->response( [
+						'status'=>'ERROR',
 						'message' => 'PASSWORD DID NOT MATCH!'
-					);
+					], 404);
 				}
 			}else{
-				$response = array(
-					'status' => 'ERROR',
+				$this->response( [
+					'status'=>'ERROR',
 					'message' => 'ALL FIELDS ARE REQUIRED!'
-				);
+				], 404);
 			}
 		} else {
-			$response = array(
-				'status' => 'ERROR',
+			$this->response( [
+				'status'=>'ERROR',
 				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+			], 404);
 		}
 		echo json_encode($response);
 	}
-	public function insertUserAccountDetails()
+	public function insertUserAccountDetails_post()
 	{
+		
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->UA_ID;
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array();
-			$required_param = 4;
-			if(isset($payload->UA_ID) && !empty($payload->UA_ID)){
-				$data = array_merge($data, array('UA_ID' => $payload->UA_ID));
-				$required_param--;
-			}
+			$required_param = 3;
+			$data = array_merge($data, array('UA_ID' => $userIDFromToken));
 			if(isset($payload->UAD_FNAME) && !empty($payload->UAD_FNAME)){
 				$data = array_merge($data, array('UAD_FNAME' => $payload->UAD_FNAME));
 				$required_param--;
@@ -109,39 +107,40 @@ class User_accounts extends RestController {
 			if($required_param == 0){
 				$user= $this->User_account_details_model->create($data);
 				if($user){
-					$response = array(
+					$this->response( [
 						'status' => 'SUCCESS',
-						'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
-						// 'payload' => $this->db->insert_id()
+						'message' => 'SUCCESS INSERTING USER ACCOUNTS DETAILS!',
 						'payload' => $user
-					);
+					], 200);
 				}else{
-					$response = array(
-						'status' => 'ERROR',
-						'message' => 'ERROR ON INSERTING USER ACCOUNT!'
-					);
+					$this->response( [
+						'status'=>'ERROR',
+						'message' => 'ERROR ON INSERTING USER ACCOUNT DETAILS!'
+					], 404);
 				}
 			}else{
-				$response = array(
-					'status' => 'ERROR',
+				$this->response( [
+					'status'=>'ERROR',
 					'message' => 'ALL FIELDS ARE REQUIRED!'
-				);
+				], 404);
 			}
 		} else {
-			$response = array(
-				'status' => 'ERROR',
+			$this->response( [
+				'status'=>'ERROR',
 				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+			], 404);
 		}
-		echo json_encode($response);
 	}
-	public function fetchUserAccountByID_post(){
+	public function fetchUserAccountByID_get(){
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->UA_ID;
+		// echo $userIDFromToken;
 
 		$join = [
 			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
 		$where = [
-			'user_accounts.UA_ID' => $this->get( 'id' ),
+			'user_accounts.UA_ID' => $userIDFromToken,
 		];
 		$user= $this->User_accounts_model->get($where, null, $join);
 
@@ -159,32 +158,22 @@ class User_accounts extends RestController {
 		}
 	}
 	
-	public function fetchUserAccountDetailsByID()
+	public function fetchUserAccountDetailsByID_get()
 	{
-		$payload = json_decode(file_get_contents('php://input'));
-		
-		if($payload != null){
-			$user= $this->User_account_details_model->get($payload->UAD_ID);
+		$user= $this->User_account_details_model->get($this->get( 'UAD_ID' ));
 
-			if($user){
-				$response = array(
-					'status' => 'SUCCESS',
-					'message' => 'SUCCESS FETCHING USER DATA!',
-					'payload' => $user
-				);
-			}else{
-				$response = array(
-					'status'=>'ERROR',
-					'message'=>'ERROR FETCHING'
-				);
-			}
+		if($user){
+			$this->response( [
+				'status' => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING USER DATA!',
+				'payload' => $user
+			], 200);
 		}else{
-			$response = array(
+			$this->response( [
 				'status'=>'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+				'message'=>'ERROR FETCHING'
+			], 404);
 		}
-		echo json_encode($response);
 	}
 	public function fetchAllUserAccounts_get(){
         
@@ -210,24 +199,24 @@ class User_accounts extends RestController {
 		}
 	}
 	
-	public function fetchAllUserAccountsDetails(){
-		$payload = json_decode(file_get_contents('php://input'));
+	public function fetchAllUserAccountsDetails_get(){
         
 		$useraccount = $this->User_account_details_model->list_all();
 
 		if($useraccount){
-			$response = array(
+			
+			$this->response( [
 				'status' => 'SUCCESS',
 				'message' => 'SUCCESS FETCHING USER DATA!',
 				'payload' => $useraccount
-			);
+			], 200 );
 		}else{
-			$response = array(
+			
+			$this->response( [
 				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING'
-			);
+				'message'=>'ERROR FETCHING',
+			], 404 );
 		}
-		echo json_encode($response);
 	}
 	public function logInCredentials_post(){
 		$payload = json_decode(file_get_contents('php://input'));

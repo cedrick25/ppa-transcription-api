@@ -1,34 +1,39 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Meetings extends MY_Controller {
+use chriskacerguis\RestServer\RestController;
+
+class Meetings extends RestController {
 	
-	public function fetchAllMeetings(){
+	public function fetchAllMeetings_get(){
         
 		$join = [
 			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
 		$meeting = $this->Meetings_model->list_all(null, null, null, null, $join, null);
 
-		if($meeting){
-			$response = array(
+        if($meeting){
+			$this->response( [
 				'status' => 'SUCCESS',
 				'message' => 'SUCCESS FETCHING USER DATA!',
 				'payload' => $meeting
-			);
+			], 200 );
 		}else{
-			$response = array(
+			$this->response( [
 				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING'
-			);
+				'message'=>'ERROR FETCHING',
+			], 404 );
 		}
-		echo json_encode($response);
 	}
-    public function createMeeting(){
+    public function createMeeting_post(){
 		$payload = json_decode(file_get_contents('php://input'));
+        
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->UA_ID;
+
 		if ($payload != null) {
 			$data = array();
-			$required_param = 4;
+			$required_param = 3;
 
 			if(isset($payload->M_NAME) && !empty($payload->M_NAME)){
 				$data = array_merge($data, array('M_NAME' => $payload->M_NAME));
@@ -42,211 +47,175 @@ class Meetings extends MY_Controller {
 				$data = array_merge($data, array('M_SCHEDULE_END' => $payload->M_SCHEDULE_END));
 				$required_param--;
 			}
-			if(isset($payload->UA_ID) && !empty($payload->UA_ID)){
-				$data = array_merge($data, array('UA_ID' => $payload->UA_ID));
-				$required_param--;
-			}
-            $data = array_merge($data, array('M_CREATED_AT' => date('Y-m-d')));
+            $data = array_merge($data, array('UA_ID' => $userIDFromToken));
+            $data = array_merge($data, array('M_CREATED_AT' => date('Y-m-d h:i:sa')));
             
 			if($required_param == 0){
                 $meeting = $this->Meetings_model->create($data);
 
                 if($meeting){
-                    $response = array(
+                    $this->response( [
                         'status' => 'SUCCESS',
                         'message' => 'SUCCESS INSERTING DATA!',
                         'payload' => $meeting
-                    );
+                    ], 200 );
                 }else{
-                    $response = array(
-                        'status' => 'ERROR',
+                    $this->response( [
+                        'status'=>'ERROR',
                         'message' => 'ERROR ON INSERTING DATA!'
-                    );
+                    ], 404 );
                 }
 			}else{
-				$response = array(
-					'status' => 'ERROR',
+                $this->response( [
+                    'status'=>'ERROR',
 					'message' => 'ALL FIELDS ARE REQUIRED!'
-				);
+                ], 404 );
 			}
         } else {
-			$response = array(
-				'status' => 'ERROR',
+            $this->response( [
+                'status'=>'ERROR',
 				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+            ], 404 );
 		}
-		echo json_encode($response);
     }
-    public function joinMeeting(){
-		$payload = json_decode(file_get_contents('php://input'));
-		if ($payload != null) {
+    public function joinMeeting_post(){
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->UA_ID;
+        
+        $where = [
+            'M_ID' => $this->get( 'M_ID' ),
+            'UA_ID' => $userIDFromToken,
+        ];
+        $checkIfExist = $this->Participants_model->get($where);
+        if (!$checkIfExist) {
             
-			$where = [
-				'M_ID' => $payload->M_ID,
-				'UA_ID' => $payload->UA_ID,
-			];
-			$checkIfExist = $this->Participants_model->get($where);
-
-			if (!$checkIfExist) {
-				$data = array(
-                    'M_ID' => $payload->M_ID,
-                    'UA_ID' => $payload->UA_ID,
-                    'P_CREATED_AT' => date('Y-m-d')
-                );
-    
-                $joinMeeting = $this->Participants_model->create($data);
-    
-                if (!$joinMeeting) {
-                    $response = array(
-                        'status' => 'ERROR',
-                        'message' => 'ERROR ON INSERTING DATA!'
-                    );
-                }
-
-                echo json_encode($response);
-				exit();
-			}
-
-            $response = array(
-                'status' => 'SUCCESS',
-                'message' => 'SUCCESS INSERTING DATA!',
+            $data = array(
+                'M_ID' => $this->get( 'M_ID' ),
+                'UA_ID' => $userIDFromToken,
+                'P_CREATED_AT' => date('Y-m-d h:i:sa')
             );
-        } else {
-			$response = array(
-				'status' => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
-		}
-		echo json_encode($response);
+
+            $joinMeeting = $this->Participants_model->create($data);
+
+            if ($joinMeeting) {
+				$this->response( [
+                    'status' => 'SUCCESS',
+                    'message' => 'SUCCESS JOIN MEETING!'
+				], 200 );
+            }
+
+        }else {
+            $this->response( [
+                'status' => 'ERROR',
+                'message' => 'USER ALREADY JOINED!',
+            ], 404 );
+        }
     }
-    public function insertTranscription(){
+    public function insertTranscription_post(){
 		$payload = json_decode(file_get_contents('php://input'));
+        
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->UA_ID;
+
 		if ($payload != null) {
             $data = array(
                 'M_ID' => $payload->M_ID,
-                'UA_ID' => $payload->UA_ID,
+                'UA_ID' => $userIDFromToken,
                 'S_TRANSCRIPTION' => $payload->S_TRANSCRIPTION,
-                'M_CREATED_AT' => date('Y-m-d')
+                'M_CREATED_AT' => date('Y-m-d h:i:sa')
             );
             $insertStatement = $this->Statements_model->create($data);
-
             if($insertStatement){
-                $response = array(
+                $this->response( [
                     'status' => 'SUCCESS',
                     'message' => 'SUCCESS INSERTING DATA!',
                     'payload' => $insertStatement
-                );
+                ], 200 );
             }else{
-                $response = array(
-                    'status' => 'ERROR',
+                $this->response( [
+                    'status'=>'ERROR',
                     'message' => 'ERROR ON INSERTING DATA!'
-                );
+                ], 404 );
             }
         } else {
-			$response = array(
-				'status' => 'ERROR',
+            $this->response( [
+                'status'=>'ERROR',
 				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+            ], 404 );
 		}
-		echo json_encode($response);
     }
-    public function listAllTranscription(){
-		$payload = json_decode(file_get_contents('php://input'));
-		if ($payload != null) {
-
-			$join = [
-				['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
-			];
-			$where = [
-				'statements.M_ID' => $payload->M_ID,
-			];
-            $listAllTranscription = $this->Statements_model->list_all($where, null, null, null, $join);
-
-            if($listAllTranscription){
-                    $response = array(
-                    'status' => 'SUCCESS',
-                    'message' => 'SUCCESS FETCHING DATA!',
-                    'payload' => $listAllTranscription
-                );
-            }else{
-                $response = array(
-                    'status' => 'ERROR',
-                    'message' => 'ERROR ON FETCHING DATA!'
-                );
-            }
-        } else {
-			$response = array(
-				'status' => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
-		}
-		echo json_encode($response);
+    public function listAllTranscriptionByMeetingID_get(){
+        $join = [
+            ['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
+        ];
+        $where = [
+            'statements.M_ID' => $this->get( 'M_ID' ),
+        ];
+        $listAllTranscription = $this->Statements_model->list_all($where, null, null, null, $join);
+        if($listAllTranscription){
+            $this->response( [
+                'status' => 'SUCCESS',
+                'message' => 'SUCCESS FETCHING DATA!',
+                'payload' => $listAllTranscription
+            ], 200 );
+        }else{
+            $this->response( [
+                'status'=>'ERROR',
+                'message' => 'ERROR ON FETCHING DATA!'
+            ], 404 );
+        }
+        
     }
-    public function listAllTranscriptionByUserID(){
-		$payload = json_decode(file_get_contents('php://input'));
-		if ($payload != null) {
+    public function listAllTranscriptionByUserID_get(){
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->UA_ID;
 
-			$join = [
-				['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
-			];
-			$where = [
-				'statements.M_ID' => $payload->M_ID,
-				'statements.UA_ID' => $payload->UA_ID,
-			];
-            $listAllTranscription = $this->Statements_model->list_all($where, null, null, null, $join);
+        $join = [
+            ['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
+        ];
+        $where = [
+            'statements.M_ID' => $this->get( 'M_ID' ),
+            'statements.UA_ID' => $userIDFromToken,
+        ];
+        $listAllTranscription = $this->Statements_model->list_all($where, null, null, null, $join);
 
-            if($listAllTranscription){
-                    $response = array(
-                    'status' => 'SUCCESS',
-                    'message' => 'SUCCESS FETCHING DATA!',
-                    'payload' => $listAllTranscription
-                );
-            }else{
-                $response = array(
-                    'status' => 'ERROR',
-                    'message' => 'ERROR ON FETCHING DATA!'
-                );
-            }
-        } else {
-			$response = array(
-				'status' => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
-		}
-		echo json_encode($response);
+        if($listAllTranscription){
+            $this->response( [
+                'status' => 'SUCCESS',
+                'message' => 'SUCCESS FETCHING DATA!',
+                'payload' => $listAllTranscription
+            ], 200 );
+        }else{
+            $this->response( [
+                'status'=>'ERROR',
+                'message' => 'ERROR ON FETCHING DATA!'
+            ], 404 );
+        }
+     
     }
-    public function listAllParticipantsByM_ID(){
-		$payload = json_decode(file_get_contents('php://input'));
-		if ($payload != null) {
-            $join = [
-				['user_account_details', 'participants.UA_ID = user_account_details.UA_ID', 'LEFT']
-			];
-			$where = [
-				'participants.M_ID' => $payload->M_ID,
-			];
-            $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, null, null, null, $join);
-
-            if($listAllParticipantsByM_ID){
-                    $response = array(
-                    'status' => 'SUCCESS',
-                    'message' => 'SUCCESS FETCHING DATA!',
-                    'payload' => $listAllParticipantsByM_ID
-                );
-            }else{
-                $response = array(
-                    'status' => 'ERROR',
-                    'message' => 'ERROR ON FETCHING DATA!'
-                );
-            }
-        } else {
-			$response = array(
-				'status' => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
-		}
-		echo json_encode($response);
+    public function listAllParticipantsByM_ID_get(){
+        
+        $join = [
+            ['user_account_details', 'participants.UA_ID = user_account_details.UA_ID', 'LEFT']
+        ];
+        $where = [
+            'participants.M_ID' => $this->get( 'M_ID' ),
+        ];
+        $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, null, null, null, $join);
+        if($listAllParticipantsByM_ID){
+            $this->response( [
+                'status' => 'SUCCESS',
+                'message' => 'SUCCESS FETCHING DATA!',
+                'payload' => $listAllParticipantsByM_ID
+            ], 200 );
+        }else{
+            $this->response( [
+                'status'=>'ERROR',
+                'message' => 'ERROR ON FETCHING DATA!'
+            ], 404 );
+        }
     }
-    public function updateMeeting(){
+    public function updateMeeting_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
             $data = array(
@@ -260,23 +229,21 @@ class Meetings extends MY_Controller {
             $updateMeeting = $this->Meetings_model->update($data, $where);
 
             if($updateMeeting){
-                $response = array(
+                $this->response( [
                     'status' => 'SUCCESS',
                     'message' => 'SUCCESS UPDATING DATA!',
-                    // 'payload' => $updateMeeting
-                );
+                ], 200 );
             }else{
-                $response = array(
-                    'status' => 'ERROR',
+                $this->response( [
+                    'status'=>'ERROR',
                     'message' => 'ERROR ON UPDATING DATA!'
-                );
+                ], 404 );
             }
         } else {
-			$response = array(
-				'status' => 'ERROR',
+            $this->response( [
+                'status'=>'ERROR',
 				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+            ], 404 );
 		}
-		echo json_encode($response);
     }
 }

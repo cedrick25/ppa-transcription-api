@@ -1,9 +1,11 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class User_types extends MY_Controller {
+use chriskacerguis\RestServer\RestController;
+
+class User_types extends RestController {
     
-	public function insertUsertTypes(){
+	public function insertUsertTypes_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array(
@@ -12,68 +14,60 @@ class User_types extends MY_Controller {
 			$user= $this->User_types_model->create($data);
 
 			if($user){
-				$response = array(
+				$this->response( [
 					'status' => 'SUCCESS',
 					'message' => 'SUCCESS INSERTING USER TYPES!',
 					'payload' => $user
-				);
+				], 200 );
 			}else{
-				$response = array(
+				$this->response( [
 					'status'=>'ERROR',
-					'message'=>'ERROR FETCHING'
-				);
+					'message'=>'ERROR FETCHING',
+				], 404 );
 			}
 		} else {
-			$response = array(
-				'status' => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+			$this->response( [
+				'status'=>'ERROR',
+				'message'=>'ERROR PLEASE CHECK YOUR DATA',
+			], 404 );
 		}
-		echo json_encode($response);
 	}
-	public function fetchUsertypesByID(){
-		$payload = json_decode(file_get_contents('php://input'));
+	public function fetchUsertypesByID_get(){
 
-		if ($payload != null) {
-			$user= $this->User_types_model->get($payload->USER_TYPE_ID);
+		$user= $this->User_types_model->get($this->get( 'UT_ID' ));
 
-			if($user){
-				$response = array(
-					'status' => 'SUCCESS',
-					'message' => 'SUCCESS FETCHING USER TYPES!',
-					'payload' => $user
-				);
-			}else{
-				$response = array(
-					'status'=>'ERROR',
-					'message'=>'ERROR FETCHING'
-				);
-			}
-		} else {
-			$response = array(
-				'status' => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			);
+		if($user){
+			$this->response( [
+				'status' => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING USER TYPES!',
+				'payload' => $user
+			], 200 );
+		}else{
+			$this->response( [
+				'status'=>'ERROR',
+				'message'=>'ERROR FETCHING',
+			], 404 );
 		}
-		echo json_encode($response);
+		
 	}
-	public function fetchAllUsertypes(){
+	public function fetchAllUsertypes_get(){
 		
 		$user= $this->User_types_model->list_all();
 
 		if($user){
-			$response = array(
+			
+			$this->response( [
 				'status' => 'SUCCESS',
 				'message' => 'SUCCESS FETCHING USER TYPES!',
 				'payload' => $user
-			);
+			], 200 );
 		}else{
-			$response = array(
+			
+			$this->response( [
 				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING'
-			);
+				'message'=>'ERROR FETCHING',
+			], 404 );
 		}
-		echo json_encode($response);
 	}
 
 }
