@@ -180,14 +180,15 @@ class User_accounts extends RestController {
 			['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
 			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
-		$useraccount = $this->User_accounts_model->list_all(null, null, null, null, $join, null);
+		$useraccount = $this->User_accounts_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
 
 		if($useraccount){
-			
+
 			$this->response( [
 				'status' => 'SUCCESS',
 				'message' => 'SUCCESS FETCHING USER DATA!',
-				'payload' => $useraccount
+				'payload' => $useraccount,
+				'limit' => $this->get('limit')
 			], 200 );
 		}else{
 			

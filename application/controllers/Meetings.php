@@ -10,13 +10,18 @@ class Meetings extends RestController {
 		$join = [
 			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
-		$meeting = $this->Meetings_model->list_all(null, null, null, null, $join, null);
+		$meeting = $this->Meetings_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
 
         if($meeting){
 			$this->response( [
 				'status' => 'SUCCESS',
 				'message' => 'SUCCESS FETCHING USER DATA!',
-				'payload' => $meeting
+				'payload' => $meeting,
+                'limit' => $this->get('limit'),
+                'offset' => $this->get('offset'),
+                'like' => $this->get('like'),
+                'total' => count($meeting),
+                'totalPages' => ''
 			], 200 );
 		}else{
 			$this->response( [
@@ -78,7 +83,7 @@ class Meetings extends RestController {
             ], 404 );
 		}
     }
-    public function joinMeeting_post(){
+    public function joinMeeting_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
         
@@ -151,12 +156,17 @@ class Meetings extends RestController {
         $where = [
             'statements.M_ID' => $this->get( 'M_ID' ),
         ];
-        $listAllTranscription = $this->Statements_model->list_all($where, null, null, null, $join);
+        $listAllTranscription = $this->Statements_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
         if($listAllTranscription){
             $this->response( [
                 'status' => 'SUCCESS',
                 'message' => 'SUCCESS FETCHING DATA!',
-                'payload' => $listAllTranscription
+                'payload' => $listAllTranscription,
+                'limit' => $this->get('limit'),
+                'offset' => $this->get('offset'),
+                'like' => $this->get('like'),
+                'total' => count($listAllTranscription),
+                'totalPages' => ''
             ], 200 );
         }else{
             $this->response( [
@@ -177,13 +187,18 @@ class Meetings extends RestController {
             'statements.M_ID' => $this->get( 'M_ID' ),
             'statements.UA_ID' => $userIDFromToken,
         ];
-        $listAllTranscription = $this->Statements_model->list_all($where, null, null, null, $join);
+        $listAllTranscription = $this->Statements_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
 
         if($listAllTranscription){
             $this->response( [
                 'status' => 'SUCCESS',
                 'message' => 'SUCCESS FETCHING DATA!',
-                'payload' => $listAllTranscription
+                'payload' => $listAllTranscription,
+                'limit' => $this->get('limit'),
+                'offset' => $this->get('offset'),
+                'like' => $this->get('like'),
+                'total' => count($listAllTranscription),
+                'totalPages' => ''
             ], 200 );
         }else{
             $this->response( [
@@ -201,12 +216,17 @@ class Meetings extends RestController {
         $where = [
             'participants.M_ID' => $this->get( 'M_ID' ),
         ];
-        $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, null, null, null, $join);
+        $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
         if($listAllParticipantsByM_ID){
             $this->response( [
                 'status' => 'SUCCESS',
                 'message' => 'SUCCESS FETCHING DATA!',
-                'payload' => $listAllParticipantsByM_ID
+                'payload' => $listAllParticipantsByM_ID,
+                'limit' => $this->get('limit'),
+                'offset' => $this->get('offset'),
+                'like' => $this->get('like'),
+                'total' => count($listAllParticipantsByM_ID),
+                'totalPages' => ''
             ], 200 );
         }else{
             $this->response( [
