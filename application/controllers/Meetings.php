@@ -10,7 +10,9 @@ class Meetings extends RestController {
 		$join = [
 			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
-		$meeting = $this->Meetings_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
+        
+		$meeting = $this->Meetings_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => $this->get('like')]);
+		$meetingTotalPages = $this->Meetings_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
 
         if($meeting){
 			$this->response( [
@@ -21,7 +23,7 @@ class Meetings extends RestController {
                 'offset' => $this->get('offset'),
                 'like' => $this->get('like'),
                 'total' => count($meeting),
-                'totalPages' => ''
+                'totalPages' => $meetingTotalPages
 			], 200 );
 		}else{
 			$this->response( [
@@ -156,15 +158,19 @@ class Meetings extends RestController {
         $where = [
             'statements.M_ID' => $this->get( 'M_ID' ),
         ];
-        $listAllTranscription = $this->Statements_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
+        $limit = $this->get('limit');
+        $offset = $this->get('offset');
+        $like = $this->get('like');
+        
+        $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, null, $join, $like);
         if($listAllTranscription){
             $this->response( [
                 'status' => 'SUCCESS',
                 'message' => 'SUCCESS FETCHING DATA!',
                 'payload' => $listAllTranscription,
-                'limit' => $this->get('limit'),
-                'offset' => $this->get('offset'),
-                'like' => $this->get('like'),
+                'limit' => $limit,
+                'offset' => $offset,
+                'like' => $like,
                 'total' => count($listAllTranscription),
                 'totalPages' => ''
             ], 200 );
