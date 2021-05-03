@@ -11,7 +11,7 @@ class Meetings extends RestController {
 			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
         
-		$meeting = $this->Meetings_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => $this->get('like')]);
+		$meeting = $this->Meetings_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['meetings.M_NAME' , $this->get('like')], true]);
 		$meetingTotalPages = $this->Meetings_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
 
         if($meeting){
@@ -58,20 +58,56 @@ class Meetings extends RestController {
             $data = array_merge($data, array('M_CREATED_AT' => date('Y-m-d h:i:sa')));
             
 			if($required_param == 0){
-                $meeting = $this->Meetings_model->create($data);
+                $currentDate = date("Y-m-d h:i:sa");
+                // echo $currentDate; 
+                if($payload->M_SCHEDULE_START >= $currentDate){
+                    
+                    $whereStart = [
+                        'M_SCHEDULE_START' => $payload->M_SCHEDULE_START,
+                    ];
+                    // $whereEnd = [
+                        // 'M_SCHEDULE_END' => $payload->M_SCHEDULE_END,
+                    // ];
+                    $checkConflictScheduleStart = $this->Meetings_model->get($whereStart);
+                    // $checkConflictScheduleEnd = $this->Meetings_model->get($whereEnd);
 
-                if($meeting){
-                    $this->response( [
-                        'status' => 'SUCCESS',
-                        'message' => 'SUCCESS INSERTING DATA!',
-                        'payload' => $meeting
-                    ], 200 );
+                    if($checkConflictScheduleStart){
+                            $this->response( [
+                                'status' => 'ERROR',
+                                'message' => 'EXISTING SCHEDULE START!',
+                            ], 404);
+                        exit();
+                    }
+                    
+                    if ($payload->M_SCHEDULE_START < $payload->M_SCHEDULE_END) {
+                        
+                    } else {
+                        $this->response( [
+                            'status'=>'ERROR',
+                            'message' => 'SCHEDULE END MUST BE GREATER THAN SCHEDULE START!'
+                        ], 404 );
+                    }
+                    $meeting = $this->Meetings_model->create($data);
+                    if($meeting){
+                        $this->response( [
+                            'status' => 'SUCCESS',
+                            'message' => 'SUCCESS INSERTING DATA!',
+                            'payload' => $meeting
+                        ], 200 );
+                    }else{
+                        $this->response( [
+                            'status'=>'ERROR',
+                            'message' => 'ERROR ON INSERTING DATA!'
+                        ], 404 );
+                    }
+
                 }else{
                     $this->response( [
                         'status'=>'ERROR',
-                        'message' => 'ERROR ON INSERTING DATA!'
+                        'message' => 'SCHEDULE START MUST BE GREATER THAN EQUAL TO CURRENT DATE!'
                     ], 404 );
                 }
+                exit();
 			}else{
                 $this->response( [
                     'status'=>'ERROR',
@@ -162,7 +198,8 @@ class Meetings extends RestController {
         $offset = $this->get('offset');
         $like = $this->get('like');
         
-        $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, null, $join, $like);
+        $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, null, $join, $params = ['like' => ['statements.S_TRANSCRIPTION' , $like], true]);
+		$listAllTranscriptionTotalPages = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
         if($listAllTranscription){
             $this->response( [
                 'status' => 'SUCCESS',
@@ -172,7 +209,7 @@ class Meetings extends RestController {
                 'offset' => $offset,
                 'like' => $like,
                 'total' => count($listAllTranscription),
-                'totalPages' => ''
+                'totalPages' => $listAllTranscriptionTotalPages
             ], 200 );
         }else{
             $this->response( [
@@ -193,7 +230,8 @@ class Meetings extends RestController {
             'statements.M_ID' => $this->get( 'M_ID' ),
             'statements.UA_ID' => $userIDFromToken,
         ];
-        $listAllTranscription = $this->Statements_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
+        $listAllTranscription = $this->Statements_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['statements.S_TRANSCRIPTION' , $this->get('like')], true]);
+		$listAllTranscriptionTotalPages = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
 
         if($listAllTranscription){
             $this->response( [
@@ -204,7 +242,7 @@ class Meetings extends RestController {
                 'offset' => $this->get('offset'),
                 'like' => $this->get('like'),
                 'total' => count($listAllTranscription),
-                'totalPages' => ''
+                'totalPages' => $listAllTranscriptionTotalPages
             ], 200 );
         }else{
             $this->response( [
@@ -217,12 +255,14 @@ class Meetings extends RestController {
     public function listAllParticipantsByM_ID_get(){
         
         $join = [
-            ['user_account_details', 'participants.UA_ID = user_account_details.UA_ID', 'LEFT']
+            ['user_account_details', 'participants.UA_ID = user_account_details.UA_ID', 'LEFT'],
+            ['meetings', 'participants.M_ID = meetings.M_ID', '']
         ];
         $where = [
-            'participants.M_ID' => $this->get( 'M_ID' ),
+            'participants.M_ID' => $this->get('M_ID'),
         ];
-        $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
+        $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['meetings.M_NAME' , $this->get('like')], true]);
+		$listAllParticipantsByM_IDTotalPages = $this->Statements_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
         if($listAllParticipantsByM_ID){
             $this->response( [
                 'status' => 'SUCCESS',
@@ -232,7 +272,7 @@ class Meetings extends RestController {
                 'offset' => $this->get('offset'),
                 'like' => $this->get('like'),
                 'total' => count($listAllParticipantsByM_ID),
-                'totalPages' => ''
+                'totalPages' => $listAllParticipantsByM_IDTotalPages
             ], 200 );
         }else{
             $this->response( [
