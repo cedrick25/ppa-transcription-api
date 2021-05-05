@@ -11,9 +11,9 @@ class Meetings extends RestController {
 			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
         
+		$total = $this->Meetings_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
 		$meeting = $this->Meetings_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['meetings.M_NAME' , $this->get('like')], true]);
-		$meetingTotalPages = $this->Meetings_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
-
+        $totalPages = $total / $this->get('limit');
         if($meeting){
 			$this->response( [
 				'status' => 'SUCCESS',
@@ -22,8 +22,8 @@ class Meetings extends RestController {
                 'limit' => $this->get('limit'),
                 'offset' => $this->get('offset'),
                 'like' => $this->get('like'),
-                'total' => count($meeting),
-                'totalPages' => $meetingTotalPages
+                'total' => $total,
+                'totalPages' => $totalPages
 			], 200 );
 		}else{
 			$this->response( [
@@ -198,8 +198,9 @@ class Meetings extends RestController {
         $offset = $this->get('offset');
         $like = $this->get('like');
         
+		$total = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
         $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, null, $join, $params = ['like' => ['statements.S_TRANSCRIPTION' , $like], true]);
-		$listAllTranscriptionTotalPages = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
+        $totalPages = $total / $limit;
         if($listAllTranscription){
             $this->response( [
                 'status' => 'SUCCESS',
@@ -208,8 +209,8 @@ class Meetings extends RestController {
                 'limit' => $limit,
                 'offset' => $offset,
                 'like' => $like,
-                'total' => count($listAllTranscription),
-                'totalPages' => $listAllTranscriptionTotalPages
+                'total' => $total,
+                'totalPages' => $totalPages
             ], 200 );
         }else{
             $this->response( [
@@ -222,7 +223,6 @@ class Meetings extends RestController {
     public function listAllTranscriptionByUserID_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
-
         $join = [
             ['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
         ];
@@ -230,9 +230,10 @@ class Meetings extends RestController {
             'statements.M_ID' => $this->get( 'M_ID' ),
             'statements.UA_ID' => $userIDFromToken,
         ];
-        $listAllTranscription = $this->Statements_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['statements.S_TRANSCRIPTION' , $this->get('like')], true]);
-		$listAllTranscriptionTotalPages = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
-
+        $listAllTranscription = $this->Statements_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['statements.S_TRANSCRIPTION' , $this->get('like')]], true);
+		$total = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
+        $totalPages = $total / $this->get('limit');
+         
         if($listAllTranscription){
             $this->response( [
                 'status' => 'SUCCESS',
@@ -241,8 +242,8 @@ class Meetings extends RestController {
                 'limit' => $this->get('limit'),
                 'offset' => $this->get('offset'),
                 'like' => $this->get('like'),
-                'total' => count($listAllTranscription),
-                'totalPages' => $listAllTranscriptionTotalPages
+                'total' => $total,
+                'totalPages' => $totalPages
             ], 200 );
         }else{
             $this->response( [
@@ -262,7 +263,8 @@ class Meetings extends RestController {
             'participants.M_ID' => $this->get('M_ID'),
         ];
         $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['meetings.M_NAME' , $this->get('like')], true]);
-		$listAllParticipantsByM_IDTotalPages = $this->Statements_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
+		$total = $this->Participants_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
+        $totalPages = $total / $this->get('limit');
         if($listAllParticipantsByM_ID){
             $this->response( [
                 'status' => 'SUCCESS',
@@ -271,8 +273,8 @@ class Meetings extends RestController {
                 'limit' => $this->get('limit'),
                 'offset' => $this->get('offset'),
                 'like' => $this->get('like'),
-                'total' => count($listAllParticipantsByM_ID),
-                'totalPages' => $listAllParticipantsByM_IDTotalPages
+                'total' => $total,
+                'totalPages' => $totalPages
             ], 200 );
         }else{
             $this->response( [
