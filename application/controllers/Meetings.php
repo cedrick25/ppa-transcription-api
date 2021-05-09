@@ -6,32 +6,42 @@ use chriskacerguis\RestServer\RestController;
 class Meetings extends RestController {
 	
 	public function fetchAllMeetings_get(){
+        $limit  = $this->get('limit')  ?? null;
+        $offset = $this->get('offset') ?? null;
+        $like   = $this->get('like')   ?? null;
         
 		$join = [
 			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
         
-		$total = $this->Meetings_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
-		$meeting = $this->Meetings_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $params = ['like' => ['meetings.M_NAME' , $this->get('like')], true]);
-        $totalPages = $total / $this->get('limit');
-        if($meeting){
-			$this->response( [
-				'status' => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER DATA!',
-				'payload' => $meeting,
-                'limit' => $this->get('limit'),
-                'offset' => $this->get('offset'),
-                'like' => $this->get('like'),
-                'total' => $total,
-                'totalPages' => $totalPages
-			], 200 );
-		}else{
-			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING',
-			], 404 );
+        $params = [
+            'like'     => ['meetings.M_NAME', $like],
+            'group_by' => 'meetings.M_ID',
+        ];
+
+		$meetings   = $this->Meetings_model->list_all(null, $limit, $offset, null, $join, $params);
+		$total      = $this->Meetings_model->list_all(null, null, null, null, null, array_merge($params, ['return_count' => true]));
+        $totalPages = $limit ? ceil($total / $limit) : 1;
+
+        if ($meetings) {
+			$this->response([
+				'status'     => 'SUCCESS',
+				'message'    => 'SUCCESS FETCHING USER DATA!',
+				'payload'    => $meetings,
+                'total'      => $total,
+                'totalPages' => $totalPages,
+                'limit'      => $limit,
+                'offset'     => $offset,
+                'like'       => $like,
+			], 200);
+		} else {
+			$this->response([
+				'status'  => 'ERROR',
+				'message' => 'ERROR FETCHING',
+			], 404);
 		}
 	}
+
     public function createMeeting_post(){
 		$payload = json_decode(file_get_contents('php://input'));
         
@@ -121,6 +131,7 @@ class Meetings extends RestController {
             ], 404 );
 		}
     }
+
     public function joinMeeting_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
