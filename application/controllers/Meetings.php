@@ -44,91 +44,99 @@ class Meetings extends RestController {
 
     public function createMeeting_post(){
 		$payload = json_decode(file_get_contents('php://input'));
-        
-		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->UA_ID;
 
 		if ($payload != null) {
-			$data = array();
-			$required_param = 3;
+            $data   = (array) $payload;
+            $config = [
+                [
+                    'field' => 'M_NAME',
+                    'label' => 'Meeting Name',
+                    'rules' => 'required|min_length[3]',
+                ],
+                [
+                    'field' => 'M_SCHEDULE_DATE',
+                    'label' => 'Meeting Schedule Date',
+                    'rules' => 'required',
+                ],
+                [
+                    'field' => 'M_SCHEDULE_START',
+                    'label' => 'Meeting Start Time',
+                    'rules' => 'required',
+                ],
+                [
+                    'field' => 'M_SCHEDULE_END',
+                    'label' => 'Meeting End Time',
+                    'rules' => 'required',
+                ],
+            ];
 
-			if(isset($payload->M_NAME) && !empty($payload->M_NAME)){
-				$data = array_merge($data, array('M_NAME' => $payload->M_NAME));
-				$required_param--;
-			}
-			if(isset($payload->M_SCHEDULE_START) && !empty($payload->M_SCHEDULE_START)){
-				$data = array_merge($data, array('M_SCHEDULE_START' => $payload->M_SCHEDULE_START));
-				$required_param--;
-			}
-			if(isset($payload->M_SCHEDULE_END) && !empty($payload->M_SCHEDULE_END)){
-				$data = array_merge($data, array('M_SCHEDULE_END' => $payload->M_SCHEDULE_END));
-				$required_param--;
-			}
-            $data = array_merge($data, array('UA_ID' => $userIDFromToken));
-            $data = array_merge($data, array('M_CREATED_AT' => date('Y-m-d h:i:sa')));
+            $this->form_validation->set_data($data);
+            $this->form_validation->set_rules($config);
+
+            if (!$this->form_validation->run()) $this->response([
+                'status'  => 'ERROR',
+                'message' => validation_errors(),
+                // 'errors'  => $this->form_validation->error_array()
+            ], 400);
+
+            $token  = $this->authorization_token->validateToken();
+            $userID = $token['data']->UA_ID;
             
-			if($required_param == 0){
-                $currentDate = date("Y-m-d h:i:sa");
-                // echo $currentDate; 
-                if($payload->M_SCHEDULE_START >= $currentDate){
-                    
-                    $whereStart = [
-                        'M_SCHEDULE_START' => $payload->M_SCHEDULE_START,
-                    ];
-                    // $whereEnd = [
-                        // 'M_SCHEDULE_END' => $payload->M_SCHEDULE_END,
-                    // ];
-                    $checkConflictScheduleStart = $this->Meetings_model->get($whereStart);
-                    // $checkConflictScheduleEnd = $this->Meetings_model->get($whereEnd);
+            $data['UA_ID'] = $userID;
+            $data['M_CREATED_AT'] = date('Y-m-d h:i:sa');
 
-                    if($checkConflictScheduleStart){
-                            $this->response( [
-                                'status' => 'ERROR',
-                                'message' => 'EXISTING SCHEDULE START!',
-                            ], 404);
-                        exit();
-                    }
-                    
-                    if ($payload->M_SCHEDULE_START < $payload->M_SCHEDULE_END) {
-                        
-                    } else {
-                        $this->response( [
-                            'status'=>'ERROR',
-                            'message' => 'SCHEDULE END MUST BE GREATER THAN SCHEDULE START!'
-                        ], 404 );
-                    }
-                    $meeting = $this->Meetings_model->create($data);
-                    if($meeting){
-                        $this->response( [
-                            'status' => 'SUCCESS',
-                            'message' => 'SUCCESS INSERTING DATA!',
-                            'payload' => $meeting
-                        ], 200 );
-                    }else{
-                        $this->response( [
-                            'status'=>'ERROR',
-                            'message' => 'ERROR ON INSERTING DATA!'
-                        ], 404 );
-                    }
+            // Convert Dates to 24H format
+            $data['M_SCHEDULE_START'] = date('H:i', strtotime($payload->M_SCHEDULE_START));
+            $data['M_SCHEDULE_END']   = date('H:i', strtotime($payload->M_SCHEDULE_END));
 
-                }else{
+            $startDateTime   = $data['M_SCHEDULE_DATE'] . ' ' . $data['M_SCHEDULE_START'];
+            $currentDateTime = date('Y/m/d H:i');
+
+            // echo $currentDateTime; 
+            if($startDateTime >= $currentDateTime){
+                $whereStart = [
+                    'M_SCHEDULE_START' => $payload->M_SCHEDULE_START,
+                ];
+                // $whereEnd = [
+                    // 'M_SCHEDULE_END' => $payload->M_SCHEDULE_END,
+                // ];
+                $checkConflictScheduleStart = $this->Meetings_model->get($whereStart);
+                // $checkConflictScheduleEnd = $this->Meetings_model->get($whereEnd);
+
+                if($checkConflictScheduleStart){
+                        $this->response( [
+                            'status' => 'ERROR',
+                            'message' => 'EXISTING SCHEDULE START!',
+                        ], 404);
+                    exit();
+                }
+
+                $meeting = $this->Meetings_model->create($data);
+
+                if ($meeting) {
+                    $this->response( [
+                        'status' => 'SUCCESS',
+                        'message' => 'SUCCESS INSERTING DATA!',
+                        'payload' => $meeting
+                    ], 200 );
+                } else {
                     $this->response( [
                         'status'=>'ERROR',
-                        'message' => 'SCHEDULE START MUST BE GREATER THAN EQUAL TO CURRENT DATE!'
-                    ], 404 );
+                        'message' => 'ERROR ON INSERTING DATA!'
+                    ], 400 );
                 }
-                exit();
-			}else{
+
+            } else {
                 $this->response( [
                     'status'=>'ERROR',
-					'message' => 'ALL FIELDS ARE REQUIRED!'
-                ], 404 );
-			}
+                    'message' => 'SCHEDULE START MUST BE GREATER THAN EQUAL TO CURRENT DATE!',
+                ], 400 );
+            }
         } else {
             $this->response( [
                 'status'=>'ERROR',
 				'message' => 'PLEASE CHECK YOUR DATA!'
-            ], 404 );
+            ], 400 );
 		}
     }
 
