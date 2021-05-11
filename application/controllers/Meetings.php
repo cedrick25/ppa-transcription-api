@@ -76,7 +76,7 @@ class Meetings extends RestController {
             if (!$this->form_validation->run()) $this->response([
                 'status'  => 'ERROR',
                 'message' => validation_errors(),
-                // 'errors'  => $this->form_validation->error_array()
+                'errors'  => $this->form_validation->error_array()
             ], 400);
 
             $token  = $this->authorization_token->validateToken();
@@ -90,7 +90,7 @@ class Meetings extends RestController {
             $data['M_SCHEDULE_END']   = date('H:i', strtotime($payload->M_SCHEDULE_END));
 
             $startDateTime   = $data['M_SCHEDULE_DATE'] . ' ' . $data['M_SCHEDULE_START'];
-            $currentDateTime = date('Y/m/d H:i');
+            $currentDateTime = date('Y-m-d H:i');
 
             // echo $currentDateTime; 
             if($startDateTime >= $currentDateTime){
@@ -130,6 +130,7 @@ class Meetings extends RestController {
                 $this->response( [
                     'status'=>'ERROR',
                     'message' => 'SCHEDULE START MUST BE GREATER THAN EQUAL TO CURRENT DATE!',
+                    'tes' => $startDateTime . $currentDateTime
                 ], 400 );
             }
         } else {
