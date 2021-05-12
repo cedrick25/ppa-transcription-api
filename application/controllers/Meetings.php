@@ -93,31 +93,40 @@ class Meetings extends RestController {
             $currentDateTime = date('Y-m-d H:i');
 
             if($startDateTime >= $currentDateTime){
-                $whereStart = [
-                    'M_SCHEDULE_START' => $payload->M_SCHEDULE_START,
-                ];
-                $checkConflictScheduleStart = $this->Meetings_model->get($whereStart);
 
-                if($checkConflictScheduleStart){
+                if ($data['M_SCHEDULE_END'] > $data['M_SCHEDULE_START']) {
+
+                    $whereStart = [
+                        'M_SCHEDULE_START' => $payload->M_SCHEDULE_START,
+                    ];
+                    $checkConflictScheduleStart = $this->Meetings_model->get($whereStart);
+    
+                    if($checkConflictScheduleStart){
+                            $this->response( [
+                                'status'  => 'ERROR',
+                                'message' => 'EXISTING SCHEDULE START!',
+                            ], 400);
+                        exit();
+                    }
+    
+                    $meeting = $this->Meetings_model->create($data);
+    
+                    if ($meeting) {
                         $this->response( [
-                            'status'  => 'ERROR',
-                            'message' => 'EXISTING SCHEDULE START!',
-                        ], 400);
-                    exit();
-                }
-
-                $meeting = $this->Meetings_model->create($data);
-
-                if ($meeting) {
-                    $this->response( [
-                        'status'  => 'SUCCESS',
-                        'message' => 'SUCCESS INSERTING DATA!',
-                        'payload' => $meeting
-                    ], 200 );
+                            'status'  => 'SUCCESS',
+                            'message' => 'SUCCESS INSERTING DATA!',
+                            'payload' => $meeting
+                        ], 200 );
+                    } else {
+                        $this->response( [
+                            'status'  =>'ERROR',
+                            'message' => 'ERROR ON INSERTING DATA!'
+                        ], 400 );
+                    }
                 } else {
                     $this->response( [
                         'status'  =>'ERROR',
-                        'message' => 'ERROR ON INSERTING DATA!'
+                        'message' => 'SCHEDULE END MUST BE GREATER THAN TO SCHEDULE START!',
                     ], 400 );
                 }
 
@@ -125,7 +134,7 @@ class Meetings extends RestController {
                 $this->response( [
                     'status'  =>'ERROR',
                     'message' => 'SCHEDULE START MUST BE GREATER THAN EQUAL TO CURRENT DATE!',
-                    'tes'     => $startDateTime . $currentDateTime
+                    'test'     => $startDateTime . ' ' . $currentDateTime
                 ], 400 );
             }
         } else {
