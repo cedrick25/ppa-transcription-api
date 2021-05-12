@@ -157,9 +157,9 @@ class Meetings extends RestController {
         if (!$checkIfExist) {
             
             $data = array(
-                'M_ID'          => $this->get( 'M_ID' ),
-                'UA_ID'         => $userIDFromToken,
-                'P_CREATED_AT'  => date('Y-m-d h:i:sa')
+                'M_ID'          =>      $this->get( 'M_ID' ),
+                'UA_ID'         =>      $userIDFromToken,
+                'P_CREATED_AT'  =>      date('Y-m-d h:i:sa')
             );
 
             $joinMeeting = $this->Participants_model->create($data);
@@ -232,14 +232,14 @@ class Meetings extends RestController {
         $totalPages = $limit ? ceil($total / $limit) : 1;
         if($listAllTranscription){
             $this->response( [
-                'status'     => 'SUCCESS',
-                'message'    => 'SUCCESS FETCHING DATA!',
-                'payload'    => $listAllTranscription,
-                'limit'      => $limit,
-                'offset'     => $offset,
-                'like'       => $like,
-                'total'      => $total,
-                'totalPages' => $totalPages
+                'status'     =>     'SUCCESS',
+                'message'    =>     'SUCCESS FETCHING DATA!',
+                'payload'    =>     $listAllTranscription,
+                'limit'      =>     $limit,
+                'offset'     =>     $offset,
+                'like'       =>     $like,
+                'total'      =>     $total,
+                'totalPages' =>     $totalPages
             ], 200 );
         }else{
             $this->response( [
