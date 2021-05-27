@@ -9,7 +9,6 @@ class Meetings extends RestController {
         $limit  = $this->get('limit')  ?? null;
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
-        
 		$join = [
 			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
@@ -165,6 +164,12 @@ class Meetings extends RestController {
             $joinMeeting = $this->Participants_model->create($data);
 
             if ($joinMeeting) {
+                $data = array(
+                    'UL_UA_ID' => $userIDFromToken,
+                    'UL_DESCRIPTION' => "USER JOINED MEETING",
+                    'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+                );
+                $userLogs= $this->User_logs_model->create($data);
 				$this->response( [
                     'status'  => 'SUCCESS',
                     'message' => 'SUCCESS JOIN MEETING!'
@@ -193,6 +198,13 @@ class Meetings extends RestController {
             );
             $insertStatement = $this->Statements_model->create($data);
             if($insertStatement){
+
+                $data = array(
+                    'UL_UA_ID' => $userIDFromToken,
+                    'UL_DESCRIPTION' => "INSERTING TRANSCRIPTION",
+                    'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+                );
+                $userLogs= $this->User_logs_model->create($data);
                 $this->response( [
                     'status'  => 'SUCCESS',
                     'message' => 'SUCCESS INSERTING DATA!',

@@ -47,11 +47,20 @@ class User_accounts extends RestController {
 					$data = array_merge($data, array('UA_USRPASSWORD' => $this->encryption->encrypt($payload->UA_USRPASSWORD)));
 					$user= $this->User_accounts_model->create($data);
 					if($user){
+
+						$userlogsData = array(
+							'UL_UA_ID' => $user['UA_ID'],
+							'UL_DESCRIPTION' => "NEW ACCOUNT CREATED ( $payload->UA_USRNAME )",
+							'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+						);
+						$userLogs= $this->User_logs_model->create($userlogsData);
+						// var_dump ($userLogs);
 						$this->response( [
 							'status' => 'SUCCESS',
 							'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
 							'payload' => $user
 						], 200);
+						
 					}else{
 						$this->response( [
 							'status'=>'ERROR',
@@ -220,7 +229,6 @@ class User_accounts extends RestController {
 	}
 	public function logInCredentials_post(){
 		$payload = json_decode(file_get_contents('php://input'));
-		
 		if(empty($payload->UA_USREMAILADDRESS) or empty($payload->UA_USRPASSWORD)){
 			$this->response( [
 				'status'=>"ERROR",
@@ -237,6 +245,14 @@ class User_accounts extends RestController {
 			if($result){
 				$userpass = $this->encryption->decrypt($result['UA_USRPASSWORD']);
 				if ($userpass == $payload->UA_USRPASSWORD) {
+					
+					$data = array(
+						'UL_UA_ID' => $result['UA_ID'],
+						'UL_DESCRIPTION' => "LOGGED IN USER",
+						'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+					);
+					$userLogs= $this->User_logs_model->create($data);
+
 					$this->load->library('Authorization_Token');
 
 					$token_data['UA_ID'] = $result['UA_ID'];
@@ -253,6 +269,7 @@ class User_accounts extends RestController {
 								'email' => $result['UA_USREMAILADDRESS'],
 							)
 						], 200 );
+
 				} else {
 					$this->response( [
 						'status'=>"ERROR",

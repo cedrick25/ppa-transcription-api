@@ -20,7 +20,6 @@ class MY_Controller extends CI_Controller {
 
         $headers = $this->input->request_headers(); 
         $method  = $this->router->fetch_method();  
-
         if(!empty($method ) && $method == 'logInCredentials'){
 
         }else{
