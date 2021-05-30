@@ -14,6 +14,14 @@ class User_types extends RestController {
 			$user= $this->User_types_model->create($data);
 
 			if($user){
+
+				$data = array(
+					'UL_UA_ID' => "",
+					'UL_DESCRIPTION' => "USERTYPES CREATED ( $payload->USER_TYPE_DESCRIPTION )",
+					'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+				);
+				$userLogs= $this->User_logs_model->create($data);
+
 				$this->response( [
 					'status' => 'SUCCESS',
 					'message' => 'SUCCESS INSERTING USER TYPES!',
