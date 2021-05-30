@@ -94,34 +94,74 @@ class Meetings extends RestController {
             if($startDateTime >= $currentDateTime){
 
                 if ($data['M_SCHEDULE_END'] > $data['M_SCHEDULE_START']) {
-
-                    $whereStart = [
-                        'M_SCHEDULE_START' => $payload->M_SCHEDULE_START,
+                    
+                    $conflict = 0;
+                    $whereStartBetween = [
+                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_START,
+                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_START,
                     ];
-                    $checkConflictScheduleStart = $this->Meetings_model->get($whereStart);
-    
-                    if($checkConflictScheduleStart){
-                            $this->response( [
-                                'status'  => 'ERROR',
-                                'message' => 'EXISTING SCHEDULE START!',
-                            ], 400);
-                        exit();
+                    $checkConflictStartBetween = $this->Meetings_model->list_all($whereStartBetween);
+                    
+                    if($checkConflictStartBetween){
+                        $conflict ++;
+                        // $this->response( [
+                        //     'status'  => 'SUCCESS',
+                        //     'message' => 'CONFLICT SCHEDULE START!',
+                        //     'payload' => $checkConflictStartBetween
+                        // ], 200);
                     }
-    
-                    $meeting = $this->Meetings_model->create($data);
-    
-                    if ($meeting) {
+
+                    $whereEndBetween = [
+                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_END,
+                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_END,
+                    ];
+                    $checkConflictEndBetween = $this->Meetings_model->list_all($whereEndBetween);
+                    
+                    if($checkConflictEndBetween){
+                        $conflict ++;
+                        //     $this->response( [
+                        //     'status'  => 'SUCCESS',
+                        //     'message' => 'CONFLICT SCHEDULE END!',
+                        //     'payload' => $checkConflictEndBetween
+                        // ], 200);
+                    }
+
+                    $whereNotBetween = [
+                        'M_SCHEDULE_START >='   => $payload->M_SCHEDULE_START,
+                        'M_SCHEDULE_END <='     => $payload->M_SCHEDULE_END,
+                    ];
+                    $checkConflictNotBetween = $this->Meetings_model->list_all($whereNotBetween);
+                    
+                    if($checkConflictNotBetween){
+                        $conflict ++;
+                        // $this->response( [
+                        //     'status'  => 'SUCCESS',
+                        //     'message' => 'CONFLICT SCHEDULE NOT BETWEEN!',
+                        //     'payload' => $checkConflictNotBetween
+                        // ], 200);
+                    }
+                    echo $conflict;
+                    if($conflict == 0){
+                        $data = array(
+                            'UL_UA_ID' => $userID,
+                            'UL_DESCRIPTION' => "USER CREATED MEETING",
+                            'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+                        );
+                        $userLogs= $this->User_logs_model->create($data);
+
+                        $meeting = $this->Meetings_model->create($data);
                         $this->response( [
                             'status'  => 'SUCCESS',
                             'message' => 'SUCCESS INSERTING DATA!',
                             'payload' => $meeting
                         ], 200 );
-                    } else {
+                    }else{
                         $this->response( [
                             'status'  =>'ERROR',
-                            'message' => 'ERROR ON INSERTING DATA!'
+                            'message' => 'CONFLICT SCHEDULE!'
                         ], 400 );
                     }
+                    
                 } else {
                     $this->response( [
                         'status'  =>'ERROR',
@@ -132,8 +172,8 @@ class Meetings extends RestController {
             } else {
                 $this->response( [
                     'status'  =>'ERROR',
-                    'message' => 'SCHEDULE START MUST BE GREATER THAN EQUAL TO CURRENT DATE!',
-                    'test'     => $startDateTime . ' ' . $currentDateTime
+                    'message' => 'SCHEDULE START MUST BE GREATER THAN OR EQUAL TO CURRENT DATE!',
+                    'conflict' => $startDateTime . ' ( Start ) | ' . $currentDateTime . ' ( Current Date )'
                 ], 400 );
             }
         } else {
