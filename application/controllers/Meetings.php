@@ -359,7 +359,7 @@ class Meetings extends RestController {
         ];
         $params = [
             'like'     => ['meetings.M_NAME', $like],
-            'group_by' => 'participants.P_ID',
+            'group_by' => 'participants.UA_ID',
         ];
         
         $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, $limit, $offset, null, $join, $params);
