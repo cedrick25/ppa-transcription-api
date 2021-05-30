@@ -140,7 +140,7 @@ class Meetings extends RestController {
                         //     'payload' => $checkConflictNotBetween
                         // ], 200);
                     }
-                    echo $conflict;
+                    // echo $conflict;
                     if($conflict == 0){
                         $data = array(
                             'UL_UA_ID' => $userID,
