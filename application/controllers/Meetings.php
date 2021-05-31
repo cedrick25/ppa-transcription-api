@@ -5,6 +5,26 @@ use chriskacerguis\RestServer\RestController;
 
 class Meetings extends RestController {
 	
+    public function fetchMeetingByID_get(){
+		$decodedToken = $this->authorization_token->validateToken();
+		$meetingId = $this->get('M_ID');
+
+		$meeting = $this->Meetings_model->get($meetingId);
+
+		if($meeting){
+			$this->response( [
+				'status' => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING DATA!',
+				'payload' => $meeting
+			], 200);
+		}else{
+			$this->response( [
+				'status'=>'ERROR',
+				'message'=>'ERROR FETCHING'
+			], 404);
+		}
+	}
+
 	public function fetchAllMeetings_get(){
         $limit  = $this->get('limit')  ?? null;
         $offset = $this->get('offset') ?? null;
