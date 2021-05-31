@@ -254,7 +254,7 @@ class Meetings extends RestController {
                 'M_ID' => $payload->M_ID,
                 'UA_ID' => $userIDFromToken,
                 'S_TRANSCRIPTION' => $payload->S_TRANSCRIPTION,
-                'M_CREATED_AT' => date('Y-m-d h:i:sa')
+                'S_CREATED_AT' => date('Y-m-d h:i:sa')
             );
             $insertStatement = $this->Statements_model->create($data);
             if($insertStatement){
@@ -299,7 +299,7 @@ class Meetings extends RestController {
             'group_by' => 'statements.S_ID',
         ];
         
-        $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, null, $join, $params);
+        $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, 'statements.S_CREATED_AT DESC', $join, $params);
 		$total = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
         $totalPages = $limit ? ceil($total / $limit) : 1;
         if($listAllTranscription){
