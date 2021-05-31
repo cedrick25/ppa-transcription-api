@@ -5,19 +5,33 @@ use chriskacerguis\RestServer\RestController;
 
 class User_logs extends RestController {
     public function fetchAllUserLogs_get(){
-        $limit      = $this->get('limit')  ?? null;
-        $offset     = $this->get('offset') ?? null;
-        $like       = $this->get('like')   ?? null;
-        $ul_ua_id   = $this->get('id')     ?? null;
+        $limit      = $this->get('limit')   ?? null;
+        $offset     = $this->get('offset')  ?? null;
+        $like       = $this->get('like')    ?? null;
+        $ul_ua_id   = $this->get('id')      ?? null;
+        $date_start = $this->get('start')   ?? null;
+        $date_end   = $this->get('end')     ?? null;
 
-        if ($ul_ua_id == null) {
-            $where = null;
-        } else {
+        if ($ul_ua_id != null && $date_start == null && $date_end == null) {
             $where = [
                 'UL_UA_ID' => $ul_ua_id,
             ];
+        } else if($ul_ua_id == null && $date_start != null && $date_end != null){
+            $where = [
+                'UL_CREATED_AT >=' => date('Y-m-d', strtotime($date_start)),
+                'UL_CREATED_AT <=' => date('Y-m-d', strtotime($date_end))
+            ];
+        } elseif($ul_ua_id != null && $date_start != null && $date_end != null){
+            $where = [
+                'UL_UA_ID' => $ul_ua_id,
+                'UL_CREATED_AT >=' => date('Y-m-d', strtotime($date_start)),
+                'UL_CREATED_AT <=' => date('Y-m-d', strtotime($date_end))
+            ];
+        } else{
+            $where = null;
         }
-        
+        // echo json_encode($where);
+        // exit();
 		$join = [
 			['user_account_details', 'user_logs.UL_UA_ID = user_account_details.UA_ID', 'LEFT']
 		];

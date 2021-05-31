@@ -50,8 +50,8 @@ class User_accounts extends RestController {
 
 						$userlogsData = array(
 							'UL_UA_ID' => $user['UA_ID'],
-							'UL_DESCRIPTION' => "NEW ACCOUNT CREATED ( $payload->UA_USRNAME )",
-							'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+							'UL_DESCRIPTION' => "New account created ( $payload->UA_USRNAME )",
+							'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
 						);
 						$userLogs= $this->User_logs_model->create($userlogsData);
 						// var_dump ($userLogs);
@@ -248,8 +248,8 @@ class User_accounts extends RestController {
 					
 					$data = array(
 						'UL_UA_ID' => $result['UA_ID'],
-						'UL_DESCRIPTION' => "LOGGED IN USER",
-						'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+						'UL_DESCRIPTION' => "Logged in user",
+						'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
 					);
 					$userLogs= $this->User_logs_model->create($data);
 

@@ -164,8 +164,8 @@ class Meetings extends RestController {
                     if($conflict == 0){
                         $data = array(
                             'UL_UA_ID' => $userID,
-                            'UL_DESCRIPTION' => "USER CREATED MEETING",
-                            'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+                            'UL_DESCRIPTION' => "User created meeting",
+                            'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
                         );
                         $userLogs= $this->User_logs_model->create($data);
 
@@ -226,8 +226,8 @@ class Meetings extends RestController {
             if ($joinMeeting) {
                 $data = array(
                     'UL_UA_ID' => $userIDFromToken,
-                    'UL_DESCRIPTION' => "USER JOINED MEETING",
-                    'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+                    'UL_DESCRIPTION' => "User joined meeting",
+                    'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs= $this->User_logs_model->create($data);
 				$this->response( [
@@ -261,8 +261,8 @@ class Meetings extends RestController {
 
                 $data = array(
                     'UL_UA_ID' => $userIDFromToken,
-                    'UL_DESCRIPTION' => "INSERTING TRANSCRIPTION",
-                    'UL_CREATED_AT' => date('Y-m-d h:i:sa'),
+                    'UL_DESCRIPTION' => "Inserted transcription",
+                    'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs= $this->User_logs_model->create($data);
                 $this->response( [
@@ -284,16 +284,27 @@ class Meetings extends RestController {
 		}
     }
     public function listAllTranscriptionByMeetingID_get(){
-        $limit  = $this->get('limit')  ?? null;
-        $offset = $this->get('offset') ?? null;
-        $like   = $this->get('like')   ?? null;
+        $limit      = $this->get('limit')  ?? null;
+        $offset     = $this->get('offset') ?? null;
+        $like       = $this->get('like')   ?? null;
+        $date_start = $this->get('start')  ?? null;
+        $date_end   = $this->get('end')    ?? null;
 
         $join = [
             ['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
         ];
-        $where = [
-            'statements.M_ID' => $this->get( 'M_ID' ),
-        ];
+        if ($date_start == null && $date_end == null) {
+            $where = [
+                'statements.M_ID' => $this->get( 'M_ID' ),
+            ];
+        } else {
+            $where = [
+                'statements.M_ID' => $this->get( 'M_ID' ),
+                'M_CREATED_AT >=' => date('Y-m-d', strtotime($date_start)),
+                'M_CREATED_AT <=' => date('Y-m-d', strtotime($date_end))
+            ];
+        }
+        
         $params = [
             'like'     => ['statements.S_TRANSCRIPTION', $like],
             'group_by' => 'statements.S_ID',
