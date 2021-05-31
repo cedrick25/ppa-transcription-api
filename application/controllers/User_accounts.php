@@ -54,7 +54,25 @@ class User_accounts extends RestController {
 							'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
 						);
 						$userLogs= $this->User_logs_model->create($userlogsData);
-						// var_dump ($userLogs);
+
+						$dataDetails = array();
+						$dataDetails = array_merge($dataDetails, array('UA_ID' => $user['UA_ID']));
+						if(isset($payload->UAD_FNAME) && !empty($payload->UAD_FNAME)){
+							$dataDetails = array_merge($dataDetails, array('UAD_FNAME' => $payload->UAD_FNAME));
+						}
+						if(isset($payload->UAD_MNAME) && !empty($payload->UAD_MNAME)){
+							$dataDetails = array_merge($dataDetails, array('UAD_MNAME' => $payload->UAD_MNAME));
+						}
+						if(isset($payload->UAD_LNAME) && !empty($payload->UAD_LNAME)){
+							$dataDetails = array_merge($dataDetails, array('UAD_LNAME' => $payload->UAD_LNAME));
+						}
+						if(isset($payload->UAD_SNAME) && !empty($payload->UAD_SNAME)){
+							$dataDetails = array_merge($dataDetails, array('UAD_SNAME' => $payload->UAD_SNAME));
+						}
+						$dataDetails = array_merge($dataDetails, array('UAD_CONTACT' => $payload->UAD_CONTACT));
+						
+						$this->insertUserAccountDetails_post($dataDetails);
+
 						$this->response( [
 							'status' => 'SUCCESS',
 							'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
@@ -87,58 +105,9 @@ class User_accounts extends RestController {
 		}
 		echo json_encode($response);
 	}
-	public function insertUserAccountDetails_post()
+	public function insertUserAccountDetails_post($dataDetails)
 	{
-		
-		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->UA_ID;
-		$payload = json_decode(file_get_contents('php://input'));
-		if ($payload != null) {
-			$data = array();
-			$required_param = 3;
-			$data = array_merge($data, array('UA_ID' => $userIDFromToken));
-			if(isset($payload->UAD_FNAME) && !empty($payload->UAD_FNAME)){
-				$data = array_merge($data, array('UAD_FNAME' => $payload->UAD_FNAME));
-				$required_param--;
-			}
-			if(isset($payload->UAD_MNAME) && !empty($payload->UAD_MNAME)){
-				$data = array_merge($data, array('UAD_MNAME' => $payload->UAD_MNAME));
-				$required_param--;
-			}
-			if(isset($payload->UAD_LNAME) && !empty($payload->UAD_LNAME)){
-				$data = array_merge($data, array('UAD_LNAME' => $payload->UAD_LNAME));
-				$required_param--;
-			}
-			if(isset($payload->UAD_SNAME) && !empty($payload->UAD_SNAME)){
-				$data = array_merge($data, array('UAD_SNAME' => $payload->UAD_SNAME));
-			}
-				$data = array_merge($data, array('UAD_CONTACT' => $payload->UAD_CONTACT));
-			if($required_param == 0){
-				$user= $this->User_account_details_model->create($data);
-				if($user){
-					$this->response( [
-						'status' => 'SUCCESS',
-						'message' => 'SUCCESS INSERTING USER ACCOUNTS DETAILS!',
-						'payload' => $user
-					], 200);
-				}else{
-					$this->response( [
-						'status'=>'ERROR',
-						'message' => 'ERROR ON INSERTING USER ACCOUNT DETAILS!'
-					], 404);
-				}
-			}else{
-				$this->response( [
-					'status'=>'ERROR',
-					'message' => 'ALL FIELDS ARE REQUIRED!'
-				], 404);
-			}
-		} else {
-			$this->response( [
-				'status'=>'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
-			], 404);
-		}
+		$userDetails = $this->User_account_details_model->create($dataDetails);
 	}
 	public function fetchUserAccountByID_get(){
 		$decodedToken = $this->authorization_token->validateToken();
@@ -172,9 +141,9 @@ class User_accounts extends RestController {
 
 		if($user){
 			$this->response( [
-				'status' => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER DATA!',
-				'payload' => $user
+				'status' 	=> 'SUCCESS',
+				'message' 	=> 'SUCCESS FETCHING USER DATA!',
+				'payload' 	=> $user
 			], 200);
 		}else{
 			$this->response( [
@@ -184,55 +153,38 @@ class User_accounts extends RestController {
 		}
 	}
 	public function fetchAllUserAccounts_get(){
+        $limit      = $this->get('limit')  ?? null;
+        $offset     = $this->get('offset') ?? null;
+        $like       = $this->get('like')   ?? null;
 
 		$join = [
-			['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
-			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
+			['user_types', 				'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 	'LEFT'],
+			['user_account_details', 	'user_accounts.UA_ID = user_account_details.UA_ID', 		'LEFT']
 		];
-		$useraccount = $this->User_accounts_model->list_all(null, $this->get('limit'), $this->get('offset'), null, $join, $this->get('like'));
+		$useraccount = $this->User_accounts_model->list_all(null, $limit, $offset, null, $join, like);
 
 		if($useraccount){
-
 			$this->response( [
-				'status' => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER DATA!',
-				'payload' => $useraccount,
-				'limit' => $this->get('limit')
+				'status' 	=> 	'SUCCESS',
+				'message' 	=> 	'SUCCESS FETCHING USER DATA!',
+				'payload' 	=> 	$useraccount,
+				'limit' 	=> 	$limit
 			], 200 );
 		}else{
 			
 			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING',
+				'status'	=>	'ERROR',
+				'message'	=>	'ERROR FETCHING',
 			], 404 );
 		}
 	}
 	
-	public function fetchAllUserAccountsDetails_get(){
-        
-		$useraccount = $this->User_account_details_model->list_all();
-
-		if($useraccount){
-			
-			$this->response( [
-				'status' => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER DATA!',
-				'payload' => $useraccount
-			], 200 );
-		}else{
-			
-			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING',
-			], 404 );
-		}
-	}
 	public function logInCredentials_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if(empty($payload->UA_USREMAILADDRESS) or empty($payload->UA_USRPASSWORD)){
 			$this->response( [
-				'status'=>"ERROR",
-				'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
+				'status'	=>	"ERROR",
+				'message'	=>	'The useremail or password you entered did not match our records. Please double-check and try again.'
 			], 404 );
 		}else{
 			$join = [
@@ -247,24 +199,24 @@ class User_accounts extends RestController {
 				if ($userpass == $payload->UA_USRPASSWORD) {
 					
 					$data = array(
-						'UL_UA_ID' => $result['UA_ID'],
-						'UL_DESCRIPTION' => "Logged in user",
-						'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+						'UL_UA_ID' 			=> 	$result['UA_ID'],
+						'UL_DESCRIPTION' 	=> 	"Logged in user",
+						'UL_CREATED_AT' 	=> 	date('Y-m-d H:i:sa'),
 					);
 					$userLogs= $this->User_logs_model->create($data);
 
 					$this->load->library('Authorization_Token');
 
-					$token_data['UA_ID'] = $result['UA_ID'];
-					$token_data['UA_USREMAILADDRESS'] = $result['UA_USREMAILADDRESS'];
-					$token_data['UA_USRPASSWORD'] = $result['UA_USRPASSWORD'];
+					$token_data['UA_ID'] 				= $result['UA_ID'];
+					$token_data['UA_USREMAILADDRESS'] 	= $result['UA_USREMAILADDRESS'];
+					$token_data['UA_USRPASSWORD'] 		= $result['UA_USRPASSWORD'];
 					$password_token = $this->authorization_token->generateToken($token_data);
 					
 						$this->response( [
-							'status' => 'SUCCESS',
-							'message' => 'SUCCESS FETCHING USER DATA!',
-							'payload' => array(
-								'role' => $result['USER_TYPE_DESCRIPTION'],
+							'status' 	=> 'SUCCESS',
+							'message' 	=> 'SUCCESS FETCHING USER DATA!',
+							'payload' 	=> array(
+								'role' 	=> $result['USER_TYPE_DESCRIPTION'],
 								'token' => $password_token,
 								'email' => $result['UA_USREMAILADDRESS'],
 							)

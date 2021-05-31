@@ -102,7 +102,7 @@ class Meetings extends RestController {
             $userID = $token['data']->UA_ID;
             
             $data['UA_ID'] = $userID;
-            $data['M_CREATED_AT'] = date('Y-m-d h:i:sa');
+            $data['M_CREATED_AT'] = date('Y-m-d H:i:sa');
 
             // Convert Dates to 24H format
             $data['M_SCHEDULE_START'] = date('H:i', strtotime($payload->M_SCHEDULE_START));
@@ -218,7 +218,7 @@ class Meetings extends RestController {
             $data = array(
                 'M_ID'          =>      $this->get( 'M_ID' ),
                 'UA_ID'         =>      $userIDFromToken,
-                'P_CREATED_AT'  =>      date('Y-m-d h:i:sa')
+                'P_CREATED_AT'  =>      date('Y-m-d H:i:sa')
             );
 
             $joinMeeting = $this->Participants_model->create($data);
@@ -254,7 +254,7 @@ class Meetings extends RestController {
                 'M_ID' => $payload->M_ID,
                 'UA_ID' => $userIDFromToken,
                 'S_TRANSCRIPTION' => $payload->S_TRANSCRIPTION,
-                'S_CREATED_AT' => date('Y-m-d h:i:sa')
+                'S_CREATED_AT' => date('Y-m-d H:i:sa')
             );
             $insertStatement = $this->Statements_model->create($data);
             if($insertStatement){
@@ -300,11 +300,12 @@ class Meetings extends RestController {
         } else {
             $where = [
                 'statements.M_ID' => $this->get( 'M_ID' ),
-                'M_CREATED_AT >=' => date('Y-m-d', strtotime($date_start)),
-                'M_CREATED_AT <=' => date('Y-m-d', strtotime($date_end))
+                // 'S_CREATED_AT >=' => date('H:i', strtotime($date_start)),
+                // 'S_CREATED_AT <=' => date('H:i', strtotime($date_end))
             ];
         }
-        
+        // echo json_encode($where);
+        // exit();
         $params = [
             'like'     => ['statements.S_TRANSCRIPTION', $like],
             'group_by' => 'statements.S_ID',
