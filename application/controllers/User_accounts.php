@@ -139,6 +139,14 @@ class User_accounts extends RestController {
             if($updateUserAccount){
 				$updateUserAccountDetails = $this->User_account_details_model->update($data2, $where);
 				if($updateUserAccountDetails){
+					
+					$userlogsData = array(
+						'UL_UA_ID' => $payload->UA_ID,
+						'UL_DESCRIPTION' => "User updated account details",
+						'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+					);
+					$userLogs= $this->User_logs_model->create($userlogsData);
+
 					$this->response( [
 						'status'  => 'SUCCESS',
 						'message' => 'SUCCESS UPDATING DATA!',

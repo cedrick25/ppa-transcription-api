@@ -418,14 +418,29 @@ class Meetings extends RestController {
         }
     }
     public function updateTranscription_post(){
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->UA_ID;
 		$payload = json_decode(file_get_contents('php://input'));
         if ($payload != null) {
             
             $data = array(
                 'S_TRANSCRIPTION' => $payload->S_TRANSCRIPTION
             );
-            $updateTranscription = $this->Statements_model->update($data, $payload->S_ID);
+            $where = [
+                'S_ID' => $payload->S_ID
+            ];
+            $userLogsGet = $this->Statements_model->get($where);
+            $updateTranscription = $this->Statements_model->update($data, $where);
             if($updateTranscription){
+                $userlogsData = array(
+                    'UL_UA_ID' => $userIDFromToken,
+                    'UL_DESCRIPTION' => "User updated transcription",
+                    'OLD_VALUES' => $userLogsGet['S_TRANSCRIPTION'],
+                    'NEW_VALUES' => $payload->S_TRANSCRIPTION,
+                    'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+                );
+                $userLogs= $this->User_logs_model->create($userlogsData);
+
                 $this->response( [
                     'status'  => 'SUCCESS',
                     'message' => 'SUCCESS UPDATING DATA!',
@@ -504,67 +519,50 @@ class Meetings extends RestController {
                     
                     $conflict = 0;
                     $whereStartBetween = [
-                        'M_SCHEDULE_DATE'       => $payload->M_SCHEDULE_DATE,
-                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_START,
-                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_START,
+                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
+                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_START)),
                     ];
                     $checkConflictStartBetween = $this->Meetings_model->list_all($whereStartBetween);
-                    
                     if($checkConflictStartBetween){
                         $conflict ++;
-                        // $this->response( [
-                        //     'status'  => 'SUCCESS',
-                        //     'message' => 'CONFLICT SCHEDULE START!',
-                        //     'payload' => $checkConflictStartBetween
-                        // ], 200);
                     }
 
                     $whereEndBetween = [
-                        'M_SCHEDULE_DATE'       => $payload->M_SCHEDULE_DATE,
-                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_END,
-                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_END,
+                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_END)),
+                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
                     ];
                     $checkConflictEndBetween = $this->Meetings_model->list_all($whereEndBetween);
-                    
                     if($checkConflictEndBetween){
                         $conflict ++;
-                        //     $this->response( [
-                        //     'status'  => 'SUCCESS',
-                        //     'message' => 'CONFLICT SCHEDULE END!',
-                        //     'payload' => $checkConflictEndBetween
-                        // ], 200);
                     }
 
                     $whereNotBetween = [
-                        'M_SCHEDULE_DATE'       => $payload->M_SCHEDULE_DATE,
-                        'M_SCHEDULE_START >='   => $payload->M_SCHEDULE_START,
-                        'M_SCHEDULE_END <='     => $payload->M_SCHEDULE_END,
+                        'M_SCHEDULE_START >='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
+                        'M_SCHEDULE_END <='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
                     ];
                     $checkConflictNotBetween = $this->Meetings_model->list_all($whereNotBetween);
-                    
                     if($checkConflictNotBetween){
                         $conflict ++;
-                        // $this->response( [
-                        //     'status'  => 'SUCCESS',
-                        //     'message' => 'CONFLICT SCHEDULE NOT BETWEEN!',
-                        //     'payload' => $checkConflictNotBetween
-                        // ], 200);
                     }
-                    echo $conflict;
-                    exit();
+
                     if($conflict == 0){
-                        $dataLogs = array(
+                        $where = [
+                            'M_ID' => $payload->M_ID
+                        ];
+                        $userLogsGet = $this->Meetings_model->get($where);
+                        $userlogsData = array(
                             'UL_UA_ID' => $userID,
                             'UL_DESCRIPTION' => "User updated meeting",
+                            'OLD_VALUES' => $userLogsGet['M_NAME']. " | " .$userLogsGet['M_SCHEDULE_DATE']. " | " .$userLogsGet['M_SCHEDULE_START']. " | " .$userLogsGet['M_SCHEDULE_END'],
+                            'NEW_VALUES' => $payload->M_NAME. " | " .$payload->M_SCHEDULE_DATE. " | " .date('H:i', strtotime($payload->M_SCHEDULE_START)). " | " .date('H:i', strtotime($payload->M_SCHEDULE_END)),
                             'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
                         );
-                        $userLogs= $this->User_logs_model->create($dataLogs);
+                        $userLogs= $this->User_logs_model->create($userlogsData);
 
                         $updateMeeting = $this->Meetings_model->update($data, $where);
                         $this->response( [
                             'status'  => 'SUCCESS',
                             'message' => 'SUCCESS UPDATING DATA!',
-                            'payload' => $meeting
                         ], 200 );
                     }else{
                         $this->response( [
