@@ -417,6 +417,32 @@ class Meetings extends RestController {
             ], 404 );
         }
     }
+    public function updateTranscription_post(){
+		$payload = json_decode(file_get_contents('php://input'));
+        if ($payload != null) {
+            
+            $data = array(
+                'S_TRANSCRIPTION' => $payload->S_TRANSCRIPTION
+            );
+            $updateTranscription = $this->Statements_model->update($data, $payload->S_ID);
+            if($updateTranscription){
+                $this->response( [
+                    'status'  => 'SUCCESS',
+                    'message' => 'SUCCESS UPDATING DATA!',
+                ], 200 );
+            }else{
+                $this->response( [
+                    'status'  => 'ERROR',
+                    'message' => 'ERROR ON UPDATING DATA!'
+                ], 404 );
+            }     
+        } else {
+            $this->response( [
+                'status'  => 'ERROR',
+				'message' => 'PLEASE CHECK YOUR DATA!'
+            ], 404 );
+		}
+    }
     public function updateMeeting_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
