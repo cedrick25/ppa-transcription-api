@@ -69,7 +69,7 @@ class User_accounts extends RestController {
 							
 							$userlogsData = array(
 								'UL_UA_ID' => $user['UA_ID'],
-								'UL_DESCRIPTION' => "New account created ( $payload->UA_USRNAME )",
+								'UL_DESCRIPTION' => "New account created",
 								'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
 							);
 							$userLogs= $this->User_logs_model->create($userlogsData);
