@@ -48,13 +48,6 @@ class User_accounts extends RestController {
 					$user= $this->User_accounts_model->create($data);
 					if($user){
 
-						$userlogsData = array(
-							'UL_UA_ID' => $user['UA_ID'],
-							'UL_DESCRIPTION' => "New account created ( $payload->UA_USRNAME )",
-							'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
-						);
-						$userLogs= $this->User_logs_model->create($userlogsData);
-
 						$dataDetails = array();
 						$dataDetails = array_merge($dataDetails, array('UA_ID' => $user['UA_ID']));
 						if(isset($payload->UAD_FNAME) && !empty($payload->UAD_FNAME)){
@@ -71,9 +64,16 @@ class User_accounts extends RestController {
 						}
 						$dataDetails = array_merge($dataDetails, array('UAD_CONTACT' => $payload->UAD_CONTACT));
 						
-						// $this->insertUserAccountDetails_post($dataDetails);
 						$userDetails = $this->User_account_details_model->create($dataDetails);
 						if($userDetails){
+							
+							$userlogsData = array(
+								'UL_UA_ID' => $user['UA_ID'],
+								'UL_DESCRIPTION' => "New account created ( $payload->UA_USRNAME )",
+								'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+							);
+							$userLogs= $this->User_logs_model->create($userlogsData);
+
 							$this->response( [
 								'status' => 'SUCCESS',
 								'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
@@ -106,16 +106,69 @@ class User_accounts extends RestController {
 		}
 		echo json_encode($response);
 	}
-	// public function insertUserAccountDetails_post($dataDetails)
-	// {
-	// 	$userDetails = $this->User_account_details_model->create($dataDetails);
-	// }
+	public function updateUserAccountByUserID_post(){
+		$payload = json_decode(file_get_contents('php://input'));
+		if ($payload != null) {
+			$UA_USREMAILADDRESS  = $payload->UA_USREMAILADDRESS  ?? null;
+			$UA_USRNAME  		 = $payload->UA_USRNAME  		 ?? null;
+			$UA_USER_TYPE_ID  	 = $payload->UA_USER_TYPE_ID  	 ?? null;
+
+			$UAD_FNAME    = $payload->UAD_FNAME    ?? null;
+			$UAD_MNAME    = $payload->UAD_MNAME    ?? null;
+			$UAD_LNAME    = $payload->UAD_LNAME    ?? null;
+			$UAD_SNAME    = $payload->UAD_SNAME    ?? null;
+			$UAD_CONTACT  = $payload->UAD_CONTACT  ?? null;
+
+            $data = array(
+                'UA_USREMAILADDRESS' => $UA_USREMAILADDRESS,
+                'UA_USRNAME' 		 => $UA_USRNAME,
+                'UA_USER_TYPE_ID' 	 => $UA_USER_TYPE_ID,
+            );
+            $data2 = array(
+                'UAD_FNAME' 	 => $UAD_FNAME,
+                'UAD_MNAME' 	 => $UAD_MNAME,
+                'UAD_LNAME' 	 => $UAD_LNAME,
+                'UAD_SNAME' 	 => $UAD_SNAME,
+                'UAD_CONTACT' 	 => $UAD_CONTACT,
+            );
+            $where = [
+                'UA_ID' => $payload->UA_ID,
+            ];
+			$updateUserAccount= $this->User_accounts_model->update($data, $where);
+
+            if($updateUserAccount){
+				$updateUserAccountDetails = $this->User_account_details_model->update($data2, $where);
+				if($updateUserAccountDetails){
+					$this->response( [
+						'status'  => 'SUCCESS',
+						'message' => 'SUCCESS UPDATING DATA!',
+					], 200 );
+				}else{
+					$this->response( [
+						'status'  => 'ERROR',
+						'message' => 'ERROR ON UPDATING DATA DETAILS!'
+					], 404 );
+				}
+            }else{
+                $this->response( [
+                    'status'  => 'ERROR',
+                    'message' => 'ERROR ON UPDATING DATA ACCOUNT!'
+                ], 404 );
+            }
+        } else {
+            $this->response( [
+                'status'  => 'ERROR',
+				'message' => 'PLEASE CHECK YOUR DATA!'
+            ], 404 );
+		}
+	}
 	public function fetchUserAccountByID_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
-
+		
 		$join = [
-			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
+			['user_types', 				'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 	'LEFT'],
+			['user_account_details', 	'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
 		];
 		$where = [
 			'user_accounts.UA_ID' => $userIDFromToken,
@@ -135,24 +188,6 @@ class User_accounts extends RestController {
 			], 404);
 		}
 	}
-	
-	public function fetchUserAccountDetailsByID_get()
-	{
-		$user= $this->User_account_details_model->get($this->get( 'UAD_ID' ));
-
-		if($user){
-			$this->response( [
-				'status' 	=> 'SUCCESS',
-				'message' 	=> 'SUCCESS FETCHING USER DATA!',
-				'payload' 	=> $user
-			], 200);
-		}else{
-			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING'
-			], 404);
-		}
-	}
 	public function fetchAllUserAccounts_get(){
         $limit      = $this->get('limit')  ?? null;
         $offset     = $this->get('offset') ?? null;
@@ -162,15 +197,26 @@ class User_accounts extends RestController {
 			['user_types', 				'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 	'LEFT'],
 			['user_account_details', 	'user_accounts.UA_ID = user_account_details.UA_ID', 		'LEFT']
 		];
-		$useraccount = $this->User_accounts_model->list_all(null, $limit, $offset, null, $join, like);
+		$params = [
+            'like'     => ['user_accounts.UA_USRNAME', $like],
+            'group_by' => 'user_accounts.UA_ID',
+        ];
+		
+		$useraccount = $this->User_accounts_model->list_all(null, $limit, $offset, null, $join, $params);
+		$total = $this->User_accounts_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
+        $totalPages = $limit ? ceil($total / $limit) : 1;
 
 		if($useraccount){
 			$this->response( [
-				'status' 	=> 	'SUCCESS',
-				'message' 	=> 	'SUCCESS FETCHING USER DATA!',
-				'payload' 	=> 	$useraccount,
-				'limit' 	=> 	$limit
-			], 200 );
+                'status'     =>     'SUCCESS',
+                'message'    =>     'SUCCESS FETCHING DATA!',
+                'payload'    =>     $useraccount,
+                'limit'      =>     $limit,
+                'offset'     =>     $offset,
+                'like'       =>     $like,
+                'total'      =>     $total,
+                'totalPages' =>     $totalPages
+            ], 200 );
 		}else{
 			
 			$this->response( [
