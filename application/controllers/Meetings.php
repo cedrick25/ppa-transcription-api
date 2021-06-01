@@ -34,12 +34,25 @@ class Meetings extends RestController {
 		];
         
         $params = [
-            'like'     => ['meetings.M_NAME', $like],
+            'like'     => [
+                ['meetings.M_NAME', $like],
+                ['user_account_details.UAD_FNAME', $like, null, 'or'],
+                ['user_account_details.UAD_LNAME', $like, null, 'or'],
+            ],
             'group_by' => 'meetings.M_ID',
+            'select'   => '
+                meetings.M_ID,
+                meetings.M_NAME,
+                meetings.M_SCHEDULE_DATE,
+                meetings.M_SCHEDULE_START,
+                meetings.M_SCHEDULE_END,
+                user_account_details.UAD_FNAME,
+                user_account_details.UAD_LNAME,
+            '
         ];
 
 		$meetings   = $this->Meetings_model->list_all(null, $limit, $offset, null, $join, $params);
-		$total      = $this->Meetings_model->list_all(null, null, null, null, null, array_merge($params, ['return_count' => true]));
+		$total      = $this->Meetings_model->list_all(null, null, null, null, $join, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
         if ($meetings) {
