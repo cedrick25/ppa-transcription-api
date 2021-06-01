@@ -198,7 +198,12 @@ class User_accounts extends RestController {
 			['user_account_details', 	'user_accounts.UA_ID = user_account_details.UA_ID', 		'LEFT']
 		];
 		$params = [
-            'like'     => ['user_accounts.UA_USRNAME', $like],
+            'like'     => [
+                ['user_accounts.UA_USREMAILADDRESS', $like],
+                ['user_account_details.UAD_FNAME', $like, null, 'or'],
+                ['user_account_details.UAD_LNAME', $like, null, 'or'],
+                ['user_types.USER_TYPE_DESCRIPTION', $like, null, 'or'],
+            ],
             'group_by' => 'user_accounts.UA_ID',
         ];
 		
