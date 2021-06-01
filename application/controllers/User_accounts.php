@@ -71,14 +71,15 @@ class User_accounts extends RestController {
 						}
 						$dataDetails = array_merge($dataDetails, array('UAD_CONTACT' => $payload->UAD_CONTACT));
 						
-						$this->insertUserAccountDetails_post($dataDetails);
-
-						$this->response( [
-							'status' => 'SUCCESS',
-							'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
-							'payload' => $user
-						], 200);
-						
+						// $this->insertUserAccountDetails_post($dataDetails);
+						$userDetails = $this->User_account_details_model->create($dataDetails);
+						if($userDetails){
+							$this->response( [
+								'status' => 'SUCCESS',
+								'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
+								'payload' => $user
+							], 200);
+						}
 					}else{
 						$this->response( [
 							'status'=>'ERROR',
@@ -105,10 +106,10 @@ class User_accounts extends RestController {
 		}
 		echo json_encode($response);
 	}
-	public function insertUserAccountDetails_post($dataDetails)
-	{
-		$userDetails = $this->User_account_details_model->create($dataDetails);
-	}
+	// public function insertUserAccountDetails_post($dataDetails)
+	// {
+	// 	$userDetails = $this->User_account_details_model->create($dataDetails);
+	// }
 	public function fetchUserAccountByID_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
