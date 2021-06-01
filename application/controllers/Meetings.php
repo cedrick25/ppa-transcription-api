@@ -117,8 +117,8 @@ class Meetings extends RestController {
                     
                     $conflict = 0;
                     $whereStartBetween = [
-                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_START,
-                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_START,
+                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
+                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_START)),
                     ];
                     $checkConflictStartBetween = $this->Meetings_model->list_all($whereStartBetween);
                     
@@ -132,8 +132,8 @@ class Meetings extends RestController {
                     }
 
                     $whereEndBetween = [
-                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_END,
-                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_END,
+                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_END)),
+                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
                     ];
                     $checkConflictEndBetween = $this->Meetings_model->list_all($whereEndBetween);
                     
@@ -147,8 +147,8 @@ class Meetings extends RestController {
                     }
 
                     $whereNotBetween = [
-                        'M_SCHEDULE_START >='   => $payload->M_SCHEDULE_START,
-                        'M_SCHEDULE_END <='     => $payload->M_SCHEDULE_END,
+                        'M_SCHEDULE_START >='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
+                        'M_SCHEDULE_END <='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
                     ];
                     $checkConflictNotBetween = $this->Meetings_model->list_all($whereNotBetween);
                     
@@ -161,13 +161,14 @@ class Meetings extends RestController {
                         // ], 200);
                     }
                     // echo $conflict;
+                    // exit();
                     if($conflict == 0){
-                        $data = array(
+                        $dataLogs = array(
                             'UL_UA_ID' => $userID,
                             'UL_DESCRIPTION' => "User created meeting",
                             'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
                         );
-                        $userLogs= $this->User_logs_model->create($data);
+                        $userLogs= $this->User_logs_model->create($dataLogs);
 
                         $meeting = $this->Meetings_model->create($data);
                         $this->response( [
@@ -419,27 +420,150 @@ class Meetings extends RestController {
     public function updateMeeting_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
-            $data = array(
-                'M_NAME' => $payload->M_NAME,
-                'M_SCHEDULE_START' => $payload->M_SCHEDULE_START,
-                'M_SCHEDULE_END' => $payload->M_SCHEDULE_END,
-            );
-            $where = [
-                'M_ID' => $payload->M_ID,
+            
+            $data   = (array) $payload;
+            $config = [
+                [
+                    'field' => 'M_ID',
+                    'label' => 'Meeting ID',
+                    'rules' => 'required',
+                ],
+                [
+                    'field' => 'M_NAME',
+                    'label' => 'Meeting Name',
+                    'rules' => 'required|min_length[3]',
+                ],
+                [
+                    'field' => 'M_SCHEDULE_DATE',
+                    'label' => 'Meeting Schedule Date',
+                    'rules' => 'required',
+                ],
+                [
+                    'field' => 'M_SCHEDULE_START',
+                    'label' => 'Meeting Start Time',
+                    'rules' => 'required',
+                ],
+                [
+                    'field' => 'M_SCHEDULE_END',
+                    'label' => 'Meeting End Time',
+                    'rules' => 'required',
+                ],
             ];
-            $updateMeeting = $this->Meetings_model->update($data, $where);
 
-            if($updateMeeting){
+            $this->form_validation->set_data($data);
+            $this->form_validation->set_rules($config);
+
+            if (!$this->form_validation->run()) $this->response([
+                'status'  => 'ERROR',
+                'message' => validation_errors(),
+                'errors'  => $this->form_validation->error_array()
+            ], 400);
+
+            $token  = $this->authorization_token->validateToken();
+            $userID = $token['data']->UA_ID;
+            
+            $data['UA_ID'] = $userID;
+            $data['M_CREATED_AT'] = date('Y-m-d H:i:sa');
+
+            // Convert Dates to 24H format
+            $data['M_SCHEDULE_START'] = date('H:i', strtotime($payload->M_SCHEDULE_START));
+            $data['M_SCHEDULE_END']   = date('H:i', strtotime($payload->M_SCHEDULE_END));
+
+            $startDateTime   = $data['M_SCHEDULE_DATE'] . ' ' . $data['M_SCHEDULE_START'];
+            $currentDateTime = date('Y-m-d H:i');
+
+            if($startDateTime >= $currentDateTime){
+
+                if ($data['M_SCHEDULE_END'] > $data['M_SCHEDULE_START']) {
+                    
+                    $conflict = 0;
+                    $whereStartBetween = [
+                        'M_SCHEDULE_DATE'       => $payload->M_SCHEDULE_DATE,
+                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_START,
+                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_START,
+                    ];
+                    $checkConflictStartBetween = $this->Meetings_model->list_all($whereStartBetween);
+                    
+                    if($checkConflictStartBetween){
+                        $conflict ++;
+                        // $this->response( [
+                        //     'status'  => 'SUCCESS',
+                        //     'message' => 'CONFLICT SCHEDULE START!',
+                        //     'payload' => $checkConflictStartBetween
+                        // ], 200);
+                    }
+
+                    $whereEndBetween = [
+                        'M_SCHEDULE_DATE'       => $payload->M_SCHEDULE_DATE,
+                        'M_SCHEDULE_START <='   => $payload->M_SCHEDULE_END,
+                        'M_SCHEDULE_END >='     => $payload->M_SCHEDULE_END,
+                    ];
+                    $checkConflictEndBetween = $this->Meetings_model->list_all($whereEndBetween);
+                    
+                    if($checkConflictEndBetween){
+                        $conflict ++;
+                        //     $this->response( [
+                        //     'status'  => 'SUCCESS',
+                        //     'message' => 'CONFLICT SCHEDULE END!',
+                        //     'payload' => $checkConflictEndBetween
+                        // ], 200);
+                    }
+
+                    $whereNotBetween = [
+                        'M_SCHEDULE_DATE'       => $payload->M_SCHEDULE_DATE,
+                        'M_SCHEDULE_START >='   => $payload->M_SCHEDULE_START,
+                        'M_SCHEDULE_END <='     => $payload->M_SCHEDULE_END,
+                    ];
+                    $checkConflictNotBetween = $this->Meetings_model->list_all($whereNotBetween);
+                    
+                    if($checkConflictNotBetween){
+                        $conflict ++;
+                        // $this->response( [
+                        //     'status'  => 'SUCCESS',
+                        //     'message' => 'CONFLICT SCHEDULE NOT BETWEEN!',
+                        //     'payload' => $checkConflictNotBetween
+                        // ], 200);
+                    }
+                    echo $conflict;
+                    exit();
+                    if($conflict == 0){
+                        $dataLogs = array(
+                            'UL_UA_ID' => $userID,
+                            'UL_DESCRIPTION' => "User updated meeting",
+                            'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+                        );
+                        $userLogs= $this->User_logs_model->create($dataLogs);
+
+                        $updateMeeting = $this->Meetings_model->update($data, $where);
+                        $this->response( [
+                            'status'  => 'SUCCESS',
+                            'message' => 'SUCCESS UPDATING DATA!',
+                            'payload' => $meeting
+                        ], 200 );
+                    }else{
+                        $this->response( [
+                            'status'  =>'ERROR',
+                            'message' => 'CONFLICT SCHEDULE!'
+                        ], 400 );
+                    }
+                    
+                } else {
+                    $this->response( [
+                        'status'  =>'ERROR',
+                        'message' => 'SCHEDULE END MUST BE GREATER THAN TO SCHEDULE START!',
+                    ], 400 );
+                }
+
+            } else {
                 $this->response( [
-                    'status' => 'SUCCESS',
-                    'message' => 'SUCCESS UPDATING DATA!',
-                ], 200 );
-            }else{
-                $this->response( [
-                    'status'=>'ERROR',
-                    'message' => 'ERROR ON UPDATING DATA!'
-                ], 404 );
+                    'status'  =>'ERROR',
+                    'message' => 'SCHEDULE START MUST BE GREATER THAN OR EQUAL TO CURRENT DATE!',
+                    'conflict' => $startDateTime . ' ( Start ) | ' . $currentDateTime . ' ( Current Date )'
+                ], 400 );
             }
+
+
+            
         } else {
             $this->response( [
                 'status'=>'ERROR',
