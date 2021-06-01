@@ -9,7 +9,7 @@ class User_accounts extends RestController {
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array();
-			$required_param = 5;
+			$required_param = 4;
 			$where = [
 				'UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS,
 			];
@@ -26,10 +26,10 @@ class User_accounts extends RestController {
 				$data = array_merge($data, array('UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS));
 				$required_param--;
 			}
-			if(isset($payload->UA_USRNAME) && !empty($payload->UA_USRNAME)){
-				$data = array_merge($data, array('UA_USRNAME' => $payload->UA_USRNAME));
-				$required_param--;
-			}
+			// if(isset($payload->UA_USRNAME) && !empty($payload->UA_USRNAME)){
+			// 	$data = array_merge($data, array('UA_USRNAME' => $payload->UA_USRNAME));
+			// 	$required_param--;
+			// }
 			if(isset($payload->UA_USER_TYPE_ID) && !empty($payload->UA_USER_TYPE_ID)){
 				$data = array_merge($data, array('UA_USER_TYPE_ID' => $payload->UA_USER_TYPE_ID));
 				$required_param--;
