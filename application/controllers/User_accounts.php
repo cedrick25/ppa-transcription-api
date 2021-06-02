@@ -271,7 +271,7 @@ class User_accounts extends RestController {
 		}
 	}
 	
-	public function logInCredentials_post(){
+	public function login_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if(empty($payload->UA_USREMAILADDRESS) or empty($payload->UA_USRPASSWORD)){
 			$this->response( [
@@ -302,6 +302,7 @@ class User_accounts extends RestController {
 					$token_data['UA_ID'] 				= $result['UA_ID'];
 					$token_data['UA_USREMAILADDRESS'] 	= $result['UA_USREMAILADDRESS'];
 					$token_data['UA_USRPASSWORD'] 		= $result['UA_USRPASSWORD'];
+					$token_data['UA_USER_TYPE_ID'] 		= $result['UA_USER_TYPE_ID'];
 					$password_token = $this->authorization_token->generateToken($token_data);
 					
 						$this->response( [
