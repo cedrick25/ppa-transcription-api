@@ -271,7 +271,8 @@ class User_accounts extends RestController {
 			], 404 );
 		}else{
 			$join = [
-				['user_types', 'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT']
+				['user_types',           'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
+				['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID',        'LEFT'],
 			];
 			$where = [
 				'user_accounts.UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS,
@@ -290,10 +291,12 @@ class User_accounts extends RestController {
 
 					$this->load->library('Authorization_Token');
 
-					$token_data['UA_ID'] 				= $result['UA_ID'];
-					$token_data['UA_USREMAILADDRESS'] 	= $result['UA_USREMAILADDRESS'];
-					$token_data['UA_USRPASSWORD'] 		= $result['UA_USRPASSWORD'];
-					$token_data['UA_USER_TYPE_ID'] 		= $result['UA_USER_TYPE_ID'];
+					$token_data['UA_ID'] 			  = $result['UA_ID'];
+					$token_data['UA_USREMAILADDRESS'] = $result['UA_USREMAILADDRESS'];
+					$token_data['UA_USRPASSWORD'] 	  = $result['UA_USRPASSWORD'];
+					$token_data['UA_USER_TYPE_ID'] 	  = $result['UA_USER_TYPE_ID'];
+					$token_data['UAD_FNAME'] 		  = $result['UAD_FNAME'];
+					$token_data['UAD_LNAME'] 		  = $result['UAD_LNAME'];
 					$password_token = $this->authorization_token->generateToken($token_data);
 					
 						$this->response( [
