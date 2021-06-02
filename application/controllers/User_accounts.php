@@ -4,7 +4,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 use chriskacerguis\RestServer\RestController;
 
 class User_accounts extends RestController {
-
 	public function insert_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
@@ -16,8 +15,8 @@ class User_accounts extends RestController {
 			$checkEmailIfExisting = $this->User_accounts_model->get($where);
 			if($checkEmailIfExisting){
 					$this->response( [
-						'status' => 'ERROR',
-						'message' => 'EMAIL ALREADY EXISTING!',
+						'status' => 'Eror',
+						'message' => 'Email already existing!',
 					], 404);
 				
 				exit();
@@ -75,33 +74,33 @@ class User_accounts extends RestController {
 							$userLogs= $this->User_logs_model->create($userlogsData);
 
 							$this->response( [
-								'status' => 'SUCCESS',
-								'message' => 'SUCCESS INSERTING USER ACCOUNTS!',
+								'status' => 'Success',
+								'message' => 'Success inserting user account!',
 								'payload' => $user
 							], 200);
 						}
 					}else{
 						$this->response( [
-							'status'=>'ERROR',
-							'message' => 'ERROR ON INSERTING USER ACCOUNT!'
+							'status'=>'Error',
+							'message' => 'Error on inserting user account!'
 						], 404);
 					}
 				}else{
 					$this->response( [
-						'status'=>'ERROR',
-						'message' => 'PASSWORD DID NOT MATCH!'
+						'status'=>'Error',
+						'message' => 'Password did not match!'
 					], 404);
 				}
 			}else{
 				$this->response( [
-					'status'=>'ERROR',
-					'message' => 'ALL FIELDS ARE REQUIRED!'
+					'status'=>'Error',
+					'message' => 'All fields are required!'
 				], 404);
 			}
 		} else {
 			$this->response( [
-				'status'=>'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
+				'status'=>'Error',
+				'message' => 'Please check your data!'
 			], 404);
 		}
 		echo json_encode($response);
@@ -128,48 +127,40 @@ class User_accounts extends RestController {
                 'UAD_FNAME' 	 => $UAD_FNAME,
                 'UAD_MNAME' 	 => $UAD_MNAME,
                 'UAD_LNAME' 	 => $UAD_LNAME,
-                'UAD_SNAME' 	 => $UAD_SNAME,
                 'UAD_CONTACT' 	 => $UAD_CONTACT,
             );
             $where = [
                 'UA_ID' => $payload->UA_ID,
             ];
 			$updateUserAccount= $this->User_accounts_model->update($data, $where);
+			$updateUserAccountDetails = $this->User_account_details_model->update($data2, $where);
+			if($updateUserAccount || $updateUserAccountDetails){
+				
+				$userLogsGet = $this->Meetings_model->get($where);
+				$userlogsData = array(
+					'UL_UA_ID' => $payload->UA_ID,
+					'UL_DESCRIPTION' => "User updated account details",
+					'OLD_VALUES' => '',
+					'NEW_VALUES' => '',
+					'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+				);
+				$userLogs= $this->User_logs_model->create($userlogsData);
 
-            if($updateUserAccount){
-				$updateUserAccountDetails = $this->User_account_details_model->update($data2, $where);
-				if($updateUserAccountDetails){
-					
-					$userLogsGet = $this->Meetings_model->get($where);
-					$userlogsData = array(
-						'UL_UA_ID' => $payload->UA_ID,
-						'UL_DESCRIPTION' => "User updated account details",
-						'OLD_VALUES' => '',
-						'NEW_VALUES' => '',
-						'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
-					);
-					$userLogs= $this->User_logs_model->create($userlogsData);
-
-					$this->response( [
-						'status'  => 'SUCCESS',
-						'message' => 'SUCCESS UPDATING DATA!',
-					], 200 );
-				}else{
-					$this->response( [
-						'status'  => 'ERROR',
-						'message' => 'ERROR ON UPDATING DATA DETAILS!'
-					], 404 );
-				}
-            }else{
-                $this->response( [
-                    'status'  => 'ERROR',
-                    'message' => 'ERROR ON UPDATING DATA ACCOUNT!'
-                ], 404 );
-            }
+				$this->response( [
+					'status'  => 'Success',
+					'message' => 'Success updating data!',
+				], 200 );
+			}else{
+				$this->response( [
+					'status'  => 'Error',
+					'message' => 'Error on updating data account!',
+				], 404 );
+			}
+		
         } else {
             $this->response( [
-                'status'  => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
+                'status'  => 'Error',
+				'message' => 'Please check your data!',
             ], 404 );
 		}
 	}

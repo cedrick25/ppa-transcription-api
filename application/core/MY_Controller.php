@@ -5,11 +5,12 @@ class MY_Controller extends CI_Controller {
 
     function __construct() {
         parent::__construct();
-
         header('Access-Control-Allow-Origin: *');
+        header("Access-Control-Allow-Headers: *");
         header('Access-Control-Allow-Credentials: true');
 		header('Access-Control-Max-Age: 1000');
 		header('Access-Control-Allow-Methods: GET, POST');
+		header('Access-Control-Allow-Methods: GET, PUT, POST, DELETE, HEAD');
         header('Access-Control-Allow-Headers: Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization');
         header('Content-Type: application/json');
 

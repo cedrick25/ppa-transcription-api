@@ -23,20 +23,20 @@ class User_types extends RestController {
 				$userLogs= $this->User_logs_model->create($data);
 
 				$this->response( [
-					'status' => 'SUCCESS',
-					'message' => 'SUCCESS INSERTING USER TYPES!',
+					'status' => 'Success',
+					'message' => 'Success inserting user types!',
 					'payload' => $user
 				], 200 );
 			}else{
 				$this->response( [
-					'status'=>'ERROR',
-					'message'=>'ERROR FETCHING',
+					'status'=>'Error',
+					'message'=>'Error fetching',
 				], 404 );
 			}
 		} else {
 			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR PLEASE CHECK YOUR DATA',
+				'status'=>'Error',
+				'message'=>'Error please check your data!',
 			], 404 );
 		}
 	}
@@ -46,14 +46,14 @@ class User_types extends RestController {
 
 		if($user){
 			$this->response( [
-				'status' => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER TYPES!',
+				'status' => 'Success',
+				'message' => 'Success fetching user types!',
 				'payload' => $user
 			], 200 );
 		}else{
 			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING',
+				'status'=>'Error',
+				'message'=>'Error fetching',
 			], 404 );
 		}
 		
@@ -63,17 +63,15 @@ class User_types extends RestController {
 		$user= $this->User_types_model->list_all();
 
 		if($user){
-			
 			$this->response( [
-				'status' => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER TYPES!',
+				'status' => 'Success',
+				'message' => 'Success fetching user types!',
 				'payload' => $user
 			], 200 );
 		}else{
-			
 			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING',
+				'status'=>'Error',
+				'message'=>'Error fetching',
 			], 404 );
 		}
 	}

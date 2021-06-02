@@ -492,19 +492,19 @@ class Meetings extends RestController {
                 $userLogs= $this->User_logs_model->create($userlogsData);
 
                 $this->response( [
-                    'status'  => 'SUCCESS',
-                    'message' => 'SUCCESS UPDATING DATA!',
+                    'status'  => 'Success',
+                    'message' => 'Success updating data!',
                 ], 200 );
             }else{
                 $this->response( [
-                    'status'  => 'ERROR',
-                    'message' => 'ERROR ON UPDATING DATA!'
+                    'status'  => 'Error',
+                    'message' => 'Error updating data!'
                 ], 404 );
             }     
         } else {
             $this->response( [
-                'status'  => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
+                'status'  => 'Error',
+				'message' => 'Please check your data!'
             ], 404 );
 		}
     }
@@ -567,7 +567,16 @@ class Meetings extends RestController {
             if($startDateTime >= $currentDateTime){
 
                 if ($data['M_SCHEDULE_END'] > $data['M_SCHEDULE_START']) {
-                    
+                    $dataClear = array(
+                        'M_SCHEDULE_START' 	 => "",
+                        'M_SCHEDULE_END' 	 => "",
+                    );
+                    $where = [
+                        'M_ID' => $payload->M_ID
+                    ];
+                    $userLogsGet = $this->Meetings_model->get($where);
+                    $clearMeetingSched = $this->Meetings_model->update($dataClear, $where);
+
                     $conflict = 0;
                     $whereStartBetween = [
                         'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
@@ -597,10 +606,6 @@ class Meetings extends RestController {
                     }
 
                     if($conflict == 0){
-                        $where = [
-                            'M_ID' => $payload->M_ID
-                        ];
-                        $userLogsGet = $this->Meetings_model->get($where);
                         $userlogsData = array(
                             'UL_UA_ID' => $userID,
                             'UL_DESCRIPTION' => "User updated meeting",
@@ -612,13 +617,13 @@ class Meetings extends RestController {
 
                         $updateMeeting = $this->Meetings_model->update($data, $where);
                         $this->response( [
-                            'status'  => 'SUCCESS',
-                            'message' => 'SUCCESS UPDATING DATA!',
+                            'status'  => 'Success',
+                            'message' => 'Success updating data!',
                         ], 200 );
                     }else{
                         $this->response( [
-                            'status'  =>'ERROR',
-                            'message' => 'CONFLICT SCHEDULE!'
+                            'status'  =>'Error',
+                            'message' => 'Conflict Schedule!'
                         ], 400 );
                     }
                     
