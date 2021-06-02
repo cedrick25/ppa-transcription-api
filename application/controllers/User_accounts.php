@@ -5,7 +5,7 @@ use chriskacerguis\RestServer\RestController;
 
 class User_accounts extends RestController {
 
-	public function insertUserAccount_post(){
+	public function insert_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array();
@@ -106,11 +106,11 @@ class User_accounts extends RestController {
 		}
 		echo json_encode($response);
 	}
-	public function updateUserAccountByUserID_post(){
+	public function update_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$UA_USREMAILADDRESS  = $payload->UA_USREMAILADDRESS  ?? null;
-			$UA_USRNAME  		 = $payload->UA_USRNAME  		 ?? null;
+			// $UA_USRNAME  		 = $payload->UA_USRNAME  		 ?? null;
 			$UA_USER_TYPE_ID  	 = $payload->UA_USER_TYPE_ID  	 ?? null;
 
 			$UAD_FNAME    = $payload->UAD_FNAME    ?? null;
@@ -121,7 +121,7 @@ class User_accounts extends RestController {
 
             $data = array(
                 'UA_USREMAILADDRESS' => $UA_USREMAILADDRESS,
-                'UA_USRNAME' 		 => $UA_USRNAME,
+                // 'UA_USRNAME' 		 => $UA_USRNAME,
                 'UA_USER_TYPE_ID' 	 => $UA_USER_TYPE_ID,
             );
             $data2 = array(
@@ -142,7 +142,7 @@ class User_accounts extends RestController {
 					
 					$userLogsGet = $this->Meetings_model->get($where);
 					$userlogsData = array(
-						'UL_UA_ID' => $userID,
+						'UL_UA_ID' => $payload->UA_ID,
 						'UL_DESCRIPTION' => "User updated account details",
 						'OLD_VALUES' => '',
 						'NEW_VALUES' => '',
@@ -173,7 +173,7 @@ class User_accounts extends RestController {
             ], 404 );
 		}
 	}
-	public function fetchUserAccountByID_get(){
+	public function profile_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
 		
@@ -199,6 +199,35 @@ class User_accounts extends RestController {
 			], 404);
 		}
 	}
+
+	public function get_get(){
+		$decodedToken = $this->authorization_token->validateToken();
+		$userID = $this->get('UA_ID');
+		
+		$join  = [
+			['user_types', 		     'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
+			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID',        'LEFT']
+		];
+		$where = [
+			'user_accounts.UA_ID' => $userID,
+		];
+
+		$user = $this->User_accounts_model->get($where, null, $join);
+
+		if ($user) {
+			$this->response([
+				'status'  => 'SUCCESS',
+				'message' => 'SUCCESS FETCHING USER DATA!',
+				'payload' => $user
+			], 200);
+		} else {
+			$this->response( [
+				'status'  => 'ERROR',
+				'message' => 'ERROR FETCHING'
+			], 404);
+		}
+	}
+
 	public function fetchAllUserAccounts_get(){
         $limit      = $this->get('limit')  ?? null;
         $offset     = $this->get('offset') ?? null;
