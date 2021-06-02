@@ -51,8 +51,8 @@ class User_logs extends RestController {
 
         if ($user_logs) {
 			$this->response([
-				'status'     => 'SUCCESS',
-				'message'    => 'SUCCESS FETCHING USER LOGS!',
+				'status'     => 'Success',
+				'message'    => 'Success fetching user logs!',
 				'payload'    => $user_logs,
                 'total'      => $total,
                 'totalPages' => $totalPages,
@@ -62,8 +62,8 @@ class User_logs extends RestController {
 			], 200);
 		} else {
 			$this->response([
-				'status'  => 'ERROR',
-				'message' => 'ERROR FETCHING',
+				'status'  => 'Error',
+				'message' => 'Error fetching',
 			], 400);
 		}
 	}

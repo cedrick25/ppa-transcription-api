@@ -23,14 +23,14 @@ class Meetings extends RestController {
 
 		if($meeting){
 			$this->response( [
-				'status'  => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING DATA!',
+				'status'  => 'Success',
+				'message' => 'Success fetching data!',
 				'payload' => $meeting
 			], 200);
 		}else{
 			$this->response( [
-				'status'  => 'ERROR',
-				'message' => 'ERROR FETCHING'
+				'status'  => 'Error',
+				'message' => 'Error fetching'
 			], 404);
 		}
 	}
@@ -69,8 +69,8 @@ class Meetings extends RestController {
 
         if ($meetings) {
 			$this->response([
-				'status'     => 'SUCCESS',
-				'message'    => 'SUCCESS FETCHING USER DATA!',
+				'status'  => 'Success',
+				'message' => 'Success fetching data',
 				'payload'    => $meetings,
                 'total'      => $total,
                 'totalPages' => $totalPages,
@@ -80,8 +80,8 @@ class Meetings extends RestController {
 			], 200);
 		} else {
 			$this->response([
-				'status'  => 'ERROR',
-				'message' => 'ERROR FETCHING',
+				'status'  => 'Error',
+				'message' => 'Error fetching',
 			], 400);
 		}
     }
@@ -149,11 +149,6 @@ class Meetings extends RestController {
                     
                     if($checkConflictStartBetween){
                         $conflict ++;
-                        // $this->response( [
-                        //     'status'  => 'SUCCESS',
-                        //     'message' => 'CONFLICT SCHEDULE START!',
-                        //     'payload' => $checkConflictStartBetween
-                        // ], 200);
                     }
 
                     $whereEndBetween = [
@@ -164,11 +159,6 @@ class Meetings extends RestController {
                     
                     if($checkConflictEndBetween){
                         $conflict ++;
-                        //     $this->response( [
-                        //     'status'  => 'SUCCESS',
-                        //     'message' => 'CONFLICT SCHEDULE END!',
-                        //     'payload' => $checkConflictEndBetween
-                        // ], 200);
                     }
 
                     $whereNotBetween = [
@@ -179,14 +169,7 @@ class Meetings extends RestController {
                     
                     if($checkConflictNotBetween){
                         $conflict ++;
-                        // $this->response( [
-                        //     'status'  => 'SUCCESS',
-                        //     'message' => 'CONFLICT SCHEDULE NOT BETWEEN!',
-                        //     'payload' => $checkConflictNotBetween
-                        // ], 200);
                     }
-                    // echo $conflict;
-                    // exit();
                     if($conflict == 0){
                         $dataLogs = array(
                             'UL_UA_ID' => $userID,
@@ -197,35 +180,35 @@ class Meetings extends RestController {
 
                         $meeting = $this->Meetings_model->create($data);
                         $this->response( [
-                            'status'  => 'SUCCESS',
-                            'message' => 'SUCCESS INSERTING DATA!',
+                            'status'  => 'Sucess',
+                            'message' => 'Success inserting data!',
                             'payload' => $meeting
                         ], 200 );
                     }else{
                         $this->response( [
-                            'status'  =>'ERROR',
-                            'message' => 'CONFLICT SCHEDULE!'
+                            'status'  =>'Error',
+                            'message' => 'Conflict schedule!'
                         ], 400 );
                     }
                     
                 } else {
                     $this->response( [
-                        'status'  =>'ERROR',
-                        'message' => 'SCHEDULE END MUST BE GREATER THAN TO SCHEDULE START!',
+                        'status'  =>'Error',
+                        'message' => 'Schedule end must be greater than to schedule start!',
                     ], 400 );
                 }
 
             } else {
                 $this->response( [
-                    'status'  =>'ERROR',
-                    'message' => 'SCHEDULE START MUST BE GREATER THAN OR EQUAL TO CURRENT DATE!',
+                    'status'  =>'Error ',
+                    'message' => 'Schedule start must be greater than or equal to current date!',
                     'conflict' => $startDateTime . ' ( Start ) | ' . $currentDateTime . ' ( Current Date )'
                 ], 400 );
             }
         } else {
             $this->response( [
-                'status'  => 'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
+                'status'  => 'Error',
+				'message' => 'Please check your data!'
             ], 400 );
 		}
     }
@@ -257,15 +240,15 @@ class Meetings extends RestController {
                 );
                 $userLogs= $this->User_logs_model->create($data);
 				$this->response( [
-                    'status'  => 'SUCCESS',
-                    'message' => 'SUCCESS JOIN MEETING!'
+                    'status'  => 'Success',
+                    'message' => 'Success join meeting!'
 				], 200 );
             }
 
         }else {
             $this->response( [
-                'status'  => 'ERROR',
-                'message' => 'USER ALREADY JOINED!',
+                'status'  => 'Error',
+                'message' => 'User already joined!',
             ], 400 );
         }
     }
@@ -292,20 +275,20 @@ class Meetings extends RestController {
                 );
                 $userLogs= $this->User_logs_model->create($data);
                 $this->response( [
-                    'status'  => 'SUCCESS',
-                    'message' => 'SUCCESS INSERTING DATA!',
+                    'status'  => 'Success',
+                    'message' => 'Success inserting data!',
                     'payload' => $insertStatement
                 ], 200 );
             }else{
                 $this->response( [
-                    'status'=>'ERROR',
-                    'message' => 'ERROR ON INSERTING DATA!'
+                    'status'=>'Error',
+                    'message' => 'Error on inserting data!'
                 ], 400 );
             }
         } else {
             $this->response( [
-                'status'=>'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
+                'status'=>'Error',
+				'message' => 'Please check your data!'
             ], 400 );
 		}
     }
@@ -353,8 +336,8 @@ class Meetings extends RestController {
         $totalPages = $limit ? ceil($total / $limit) : 1;
         if($listAllTranscription){
             $this->response( [
-                'status'     =>     'SUCCESS',
-                'message'    =>     'SUCCESS FETCHING DATA!',
+                'status'     =>     'Success',
+                'message'    =>     'Success fetching data!',
                 'payload'    =>     $listAllTranscription,
                 'limit'      =>     $limit,
                 'offset'     =>     $offset,
@@ -364,8 +347,8 @@ class Meetings extends RestController {
             ], 200 );
         }else{
             $this->response( [
-                'status'=>'ERROR',
-                'message' => 'ERROR ON FETCHING DATA!'
+                'status'=>'Error',
+                'message' => 'Error on fetching data!'
             ], 404 );
         }
         
@@ -398,8 +381,8 @@ class Meetings extends RestController {
          
         if($listAllTranscription){
             $this->response( [
-                'status'     => 'SUCCESS',
-                'message'    => 'SUCCESS FETCHING DATA!',
+                'status'     =>     'Success',
+                'message'    =>     'Success fetching data!',
                 'payload'    => $listAllTranscription,
                 'limit'      => $limit,
                 'offset'     => $offset,
@@ -409,8 +392,8 @@ class Meetings extends RestController {
             ], 200 );
         }else{
             $this->response( [
-                'status'=>'ERROR',
-                'message' => 'ERROR ON FETCHING DATA!'
+                'status'=>'Error',
+                'message' => 'Error fetching data!'
             ], 404 );
         }
      
@@ -450,8 +433,8 @@ class Meetings extends RestController {
 
         if($listAllParticipantsByM_ID){
             $this->response( [
-                'status'     => 'SUCCESS',
-                'message'    => 'SUCCESS FETCHING DATA!',
+                'status'     => 'Success',
+                'message'    => 'Success fetching data!',
                 'payload'    => $listAllParticipantsByM_ID,
                 'limit'      => $limit,
                 'offset'     => $offset,
@@ -461,8 +444,8 @@ class Meetings extends RestController {
             ], 200 );
         }else{
             $this->response( [
-                'status'  =>'ERROR',
-                'message' => 'ERROR ON FETCHING DATA!'
+                'status'  =>'Error',
+                'message' => 'Error on fetching data!'
             ], 404 );
         }
     }
@@ -629,15 +612,15 @@ class Meetings extends RestController {
                     
                 } else {
                     $this->response( [
-                        'status'  =>'ERROR',
-                        'message' => 'SCHEDULE END MUST BE GREATER THAN TO SCHEDULE START!',
+                        'status'  =>'Error',
+                        'message' => 'Schedule end must be greater than to schedule start!',
                     ], 400 );
                 }
 
             } else {
                 $this->response( [
-                    'status'  =>'ERROR',
-                    'message' => 'SCHEDULE START MUST BE GREATER THAN OR EQUAL TO CURRENT DATE!',
+                    'status'  =>'Error',
+                    'message' => 'Schedule start must be greater than or equal to current date!',
                     'conflict' => $startDateTime . ' ( Start ) | ' . $currentDateTime . ' ( Current Date )'
                 ], 400 );
             }
@@ -646,8 +629,8 @@ class Meetings extends RestController {
             
         } else {
             $this->response( [
-                'status'=>'ERROR',
-				'message' => 'PLEASE CHECK YOUR DATA!'
+                'status'=>'Error',
+				'message' => 'Please check your data!'
             ], 404 );
 		}
     }

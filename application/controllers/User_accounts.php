@@ -179,14 +179,14 @@ class User_accounts extends RestController {
 
 		if($user){
 			$this->response( [
-				'status' => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER DATA!',
+				'status' => 'Success',
+				'message' => 'Success fetching user data!',
 				'payload' => $user
 			], 200);
 		}else{
 			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING'
+				'status'=>'Error',
+				'message'=>'Error fetching'
 			], 404);
 		}
 	}
@@ -207,14 +207,14 @@ class User_accounts extends RestController {
 
 		if ($user) {
 			$this->response([
-				'status'  => 'SUCCESS',
-				'message' => 'SUCCESS FETCHING USER DATA!',
+				'status'  => 'Success',
+				'message' => 'Success fetching user data!',
 				'payload' => $user
 			], 200);
 		} else {
 			$this->response( [
-				'status'  => 'ERROR',
-				'message' => 'ERROR FETCHING'
+				'status'  => 'Error',
+				'message' => 'Error fetching'
 			], 404);
 		}
 	}
@@ -244,8 +244,8 @@ class User_accounts extends RestController {
 
 		if($useraccount){
 			$this->response( [
-                'status'     =>     'SUCCESS',
-                'message'    =>     'SUCCESS FETCHING DATA!',
+                'status'     =>     'Success',
+                'message'    =>     'Success fetching data!',
                 'payload'    =>     $useraccount,
                 'limit'      =>     $limit,
                 'offset'     =>     $offset,
@@ -256,8 +256,8 @@ class User_accounts extends RestController {
 		}else{
 			
 			$this->response( [
-				'status'	=>	'ERROR',
-				'message'	=>	'ERROR FETCHING',
+				'status'	=>	'Error',
+				'message'	=>	'Error fetching',
 			], 404 );
 		}
 	}
@@ -297,8 +297,8 @@ class User_accounts extends RestController {
 					$password_token = $this->authorization_token->generateToken($token_data);
 					
 						$this->response( [
-							'status' 	=> 'SUCCESS',
-							'message' 	=> 'SUCCESS FETCHING USER DATA!',
+							'status' 	=> 'Success',
+							'message' 	=> 'Success fetching user data!',
 							'payload' 	=> array(
 								'role' 	=> $result['USER_TYPE_DESCRIPTION'],
 								'token' => $password_token,
@@ -308,14 +308,14 @@ class User_accounts extends RestController {
 
 				} else {
 					$this->response( [
-						'status'=>"ERROR",
+						'status'=>"Error",
 						'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
 					], 404 );
 				}
 
 			}else{
 				$this->response( [
-					'status'=>"ERROR",
+					'status'=>"Error",
 					'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
 				], 404 );
 			}
