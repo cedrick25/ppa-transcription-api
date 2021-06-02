@@ -40,7 +40,8 @@ class Meetings extends RestController {
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
 		$join = [
-			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT']
+			['user_accounts',        'meetings.UA_ID = user_accounts.UA_ID',        'LEFT'],
+			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT'],
 		];
         
         $params = [
@@ -56,6 +57,7 @@ class Meetings extends RestController {
                 meetings.M_SCHEDULE_DATE,
                 meetings.M_SCHEDULE_START,
                 meetings.M_SCHEDULE_END,
+                user_accounts.UA_ID,
                 user_account_details.UAD_FNAME,
                 user_account_details.UAD_LNAME,
             '
