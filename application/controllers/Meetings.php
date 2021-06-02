@@ -5,27 +5,37 @@ use chriskacerguis\RestServer\RestController;
 
 class Meetings extends RestController {
 	
-    public function fetchMeetingByID_get(){
+	public function get_get(){
+        $meetingId = $this->get('M_ID');
+
+        if (isset($meetingId)) {
+            $this->getByID($meetingId);
+        } else {
+            $this->getAll();
+        }
+	}
+
+    public function getByID(){
 		$decodedToken = $this->authorization_token->validateToken();
-		$meetingId = $this->get('M_ID');
+		$meetingId    = $this->get('M_ID');
 
 		$meeting = $this->Meetings_model->get($meetingId);
 
 		if($meeting){
 			$this->response( [
-				'status' => 'SUCCESS',
+				'status'  => 'SUCCESS',
 				'message' => 'SUCCESS FETCHING DATA!',
 				'payload' => $meeting
 			], 200);
 		}else{
 			$this->response( [
-				'status'=>'ERROR',
-				'message'=>'ERROR FETCHING'
+				'status'  => 'ERROR',
+				'message' => 'ERROR FETCHING'
 			], 404);
 		}
 	}
 
-	public function fetchAllMeetings_get(){
+    public function getAll() {
         $limit  = $this->get('limit')  ?? null;
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
@@ -72,9 +82,9 @@ class Meetings extends RestController {
 				'message' => 'ERROR FETCHING',
 			], 400);
 		}
-	}
+    }
 
-    public function createMeeting_post(){
+    public function create_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 
 		if ($payload != null) {
@@ -218,7 +228,7 @@ class Meetings extends RestController {
 		}
     }
 
-    public function joinMeeting_get(){
+    public function join_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
         
@@ -257,7 +267,7 @@ class Meetings extends RestController {
             ], 400 );
         }
     }
-    public function insertTranscription_post(){
+    public function record_post(){
 		$payload = json_decode(file_get_contents('php://input'));
         
 		$decodedToken = $this->authorization_token->validateToken();
@@ -297,7 +307,18 @@ class Meetings extends RestController {
             ], 400 );
 		}
     }
-    public function listAllTranscriptionByMeetingID_get(){
+
+    public function statements_get(){
+        $meetingId = $this->get('M_ID');
+
+        if (isset($meetingId)) {
+            $this->getStatementsByMeeetingID($meetingId);
+        } else {
+            // $this->getAllStatements();
+        }
+	}
+
+    public function getStatementsByMeeetingID(){
         $limit      = $this->get('limit')  ?? null;
         $offset     = $this->get('offset') ?? null;
         $like       = $this->get('like')   ?? null;
@@ -347,8 +368,10 @@ class Meetings extends RestController {
         }
         
     }
-    public function listAllTranscriptionByUserID_get(){
-		$decodedToken = $this->authorization_token->validateToken();
+
+
+    public function myStatements(){
+		$decodedToken    = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
         
         $limit  = $this->get('limit')  ?? null;
@@ -390,7 +413,18 @@ class Meetings extends RestController {
         }
      
     }
-    public function listAllParticipantsByM_ID_get(){
+
+    public function participants_get(){
+        $meetingId = $this->get('M_ID');
+
+        if (isset($meetingId)) {
+            $this->getParticipantsByMeeetingID($meetingId);
+        } else {
+            // $this->getAllStatements();
+        }
+	}
+
+    public function getParticipantsByMeeetingID(){
         
         $limit  = $this->get('limit')  ?? null;
         $offset = $this->get('offset') ?? null;
@@ -430,6 +464,7 @@ class Meetings extends RestController {
             ], 404 );
         }
     }
+
     public function updateTranscription_post(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->UA_ID;
@@ -471,7 +506,8 @@ class Meetings extends RestController {
             ], 404 );
 		}
     }
-    public function updateMeeting_post(){
+
+    public function update_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
             

@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 use chriskacerguis\RestServer\RestController;
 
 class User_logs extends RestController {
-    public function fetchAllUserLogs_get(){
+    public function get_get(){
         $limit      = $this->get('limit')   ?? null;
         $offset     = $this->get('offset')  ?? null;
         $like       = $this->get('like')    ?? null;
