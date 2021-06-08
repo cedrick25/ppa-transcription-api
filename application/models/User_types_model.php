@@ -6,7 +6,7 @@ class User_types_model extends MY_Model {
     public function __construct()
     {
         parent::__construct();
-        $this->primary_key = 'USER_TYPE_ID';
+        $this->primary_key = 'user_type_id';
         $this->tbl         = 'user_types';
         
     }

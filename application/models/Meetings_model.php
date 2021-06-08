@@ -6,7 +6,7 @@ class Meetings_model extends MY_Model {
     public function __construct()
     {
         parent::__construct();
-        $this->primary_key = 'M_ID';
+        $this->primary_key = 'meeting_id';
         $this->tbl         = 'meetings';
         
     }

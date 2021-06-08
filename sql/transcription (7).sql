@@ -94,7 +94,7 @@ INSERT INTO `user_accounts` (`user_account_id`, `UA_USRPASSWORD`, `UA_USREMAILAD
 --
 
 CREATE TABLE `user_details` (
-  `UAD_ID` int(11) NOT NULL,
+  `user_detail_id` int(11) NOT NULL,
   `user_account_id` int(11) NOT NULL,
   `first_name` varchar(250) NOT NULL,
   `UAD_MNAME` varchar(250) NOT NULL,
@@ -108,7 +108,7 @@ CREATE TABLE `user_details` (
 -- Dumping data for table `user_details`
 --
 
-INSERT INTO `user_details` (`UAD_ID`, `user_account_id`, `first_name`, `UAD_MNAME`, `last_name`, `UAD_SNAME`, `UAD_CONTACT`, `UAD_DATECREATED`) VALUES
+INSERT INTO `user_details` (`user_detail_id`, `user_account_id`, `first_name`, `UAD_MNAME`, `last_name`, `UAD_SNAME`, `UAD_CONTACT`, `UAD_DATECREATED`) VALUES
 (1, 1, 'Juan', 'Dela', 'Cruz', '', NULL, '2021-06-02 05:02:37');
 
 -- --------------------------------------------------------
@@ -183,7 +183,7 @@ ALTER TABLE `user_accounts`
 -- Indexes for table `user_details`
 --
 ALTER TABLE `user_details`
-  ADD PRIMARY KEY (`UAD_ID`);
+  ADD PRIMARY KEY (`user_detail_id`);
 
 --
 -- Indexes for table `user_logs`
@@ -229,7 +229,7 @@ ALTER TABLE `user_accounts`
 -- AUTO_INCREMENT for table `user_details`
 --
 ALTER TABLE `user_details`
-  MODIFY `UAD_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `user_detail_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `user_logs`
