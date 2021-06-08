@@ -9,16 +9,16 @@ class User_types extends RestController {
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array(
-				'USER_TYPE_DESCRIPTION' => $payload->USER_TYPE_DESCRIPTION
+				'user_type_description' => $payload->user_type_description
 			);
 			$user= $this->User_types_model->create($data);
 
 			if($user){
 
 				$data = array(
-					'UL_UA_ID' => "",
-					'UL_DESCRIPTION' => "Usertypes Created ( $payload->USER_TYPE_DESCRIPTION )",
-					'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+					'user_account_id' => "",
+					'user_log_description' => "Usertypes Created ( $payload->user_type_description )",
+					'created_at' => date('Y-m-d H:i:sa'),
 				);
 				$userLogs= $this->User_logs_model->create($data);
 
@@ -42,7 +42,7 @@ class User_types extends RestController {
 	}
 	public function fetchUsertypesByID_get(){
 
-		$user= $this->User_types_model->get($this->get( 'UT_ID' ));
+		$user= $this->User_types_model->get($this->get( 'user_type_id' ));
 
 		if($user){
 			$this->response( [

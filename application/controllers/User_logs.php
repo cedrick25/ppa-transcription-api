@@ -8,30 +8,38 @@ class User_logs extends RestController {
         $limit      = $this->get('limit')   ?? null;
         $offset     = $this->get('offset')  ?? null;
         $like       = $this->get('like')    ?? null;
-        $ul_ua_id   = $this->get('user_id') ?? null;
+        $ul_user_account_id   = $this->get('user_id') ?? null;
         $date_start = $this->get('start')   ?? null;
         $date_end   = $this->get('end')     ?? null;
 
         $where = [];
 
-        if ($ul_ua_id)   $where['UL_UA_ID']         = $ul_ua_id;
-        if ($date_start) $where['UL_CREATED_AT >='] = date('Y-m-d', strtotime($date_start));
-        if ($date_end)   $where['UL_CREATED_AT <='] = date('Y-m-d', strtotime($date_end));
+        if ($ul_user_account_id)   $where['user_account_id']         = $ul_user_account_id;
+        if ($date_start) $where['created_at >='] = date('Y-m-d', strtotime($date_start));
+        if ($date_end)   $where['created_at <='] = date('Y-m-d', strtotime($date_end));
 
 		$join = [
-			['user_account_details', 'user_logs.UL_UA_ID = user_account_details.UA_ID', 'LEFT']
+			['user_details', 'user_logs.user_account_id = user_details.user_account_id', 'LEFT']
 		];
         
         $params = [
             'like'     => [
-                ['user_logs.UL_DESCRIPTION',       $like],
-                ['user_account_details.UAD_FNAME', $like, null, 'or'],
-                ['user_account_details.UAD_LNAME', $like, null, 'or'],
+                ['user_logs.user_log_description',       $like],
+                ['user_details.first_name', $like, null, 'or'],
+                ['user_details.last_name', $like, null, 'or'],
             ],
-            'group_by' => 'user_logs.UL_ID',
+            'group_by' => 'user_logs.user_log_id',
+            'select'   => '
+                user_logs.user_account_id,
+                user_logs.user_log_id,
+                user_logs.user_log_description,
+                user_details.first_name,
+                user_details.last_name,
+                user_logs.created_at,
+            '
         ];
 
-		$user_logs   = $this->User_logs_model->list_all($where, $limit, $offset, 'user_logs.UL_CREATED_AT DESC', $join, $params);
+		$user_logs   = $this->User_logs_model->list_all($where, $limit, $offset, 'user_logs.created_at DESC', $join, $params);
 		$total       = $this->User_logs_model->list_all(null, null, null, null, $join, array_merge($params, ['return_count' => true]));
         $totalPages  = $limit ? ceil($total / $limit) : 1;
 

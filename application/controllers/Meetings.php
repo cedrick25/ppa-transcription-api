@@ -6,7 +6,7 @@ use chriskacerguis\RestServer\RestController;
 class Meetings extends RestController {
 	
 	public function get_get(){
-        $meetingId = $this->get('M_ID');
+        $meetingId = $this->get('meeting_id');
 
         if (isset($meetingId)) {
             $this->getByID($meetingId);
@@ -17,18 +17,18 @@ class Meetings extends RestController {
 
     public function getByID(){
 		$decodedToken = $this->authorization_token->validateToken();
-		$meetingId    = $this->get('M_ID');
+		$meetingId    = $this->get('meeting_id');
 
 		$meeting = $this->Meetings_model->get($meetingId);
 
-		if($meeting){
-			$this->response( [
+		if ($meeting) {
+			$this->response([
 				'status'  => 'Success',
 				'message' => 'Success fetching data!',
 				'payload' => $meeting
 			], 200);
-		}else{
-			$this->response( [
+		} else {
+			$this->response([
 				'status'  => 'Error',
 				'message' => 'Error fetching'
 			], 404);
@@ -40,26 +40,26 @@ class Meetings extends RestController {
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
 		$join = [
-			['user_accounts',        'meetings.UA_ID = user_accounts.UA_ID',        'LEFT'],
-			['user_account_details', 'meetings.UA_ID = user_account_details.UA_ID', 'LEFT'],
+			['user_accounts',        'meetings.user_account_id = user_accounts.user_account_id',        'LEFT'],
+			['user_details', 'meetings.user_account_id = user_details.user_account_id', 'LEFT'],
 		];
         
         $params = [
             'like'     => [
-                ['meetings.M_NAME', $like],
-                ['user_account_details.UAD_FNAME', $like, null, 'or'],
-                ['user_account_details.UAD_LNAME', $like, null, 'or'],
+                ['meetings.meeting_name', $like],
+                ['user_details.first_name', $like, null, 'or'],
+                ['user_details.last_name', $like, null, 'or'],
             ],
-            'group_by' => 'meetings.M_ID',
+            'group_by' => 'meetings.meeting_id',
             'select'   => '
-                meetings.M_ID,
-                meetings.M_NAME,
-                meetings.M_SCHEDULE_DATE,
-                meetings.M_SCHEDULE_START,
-                meetings.M_SCHEDULE_END,
-                user_accounts.UA_ID,
-                user_account_details.UAD_FNAME,
-                user_account_details.UAD_LNAME,
+                meetings.meeting_id,
+                meetings.meeting_name,
+                meetings.schedule_date,
+                meetings.schedule_start,
+                meetings.schedule_end,
+                user_accounts.user_account_id,
+                user_details.first_name,
+                user_details.last_name,
             '
         ];
 
@@ -93,22 +93,22 @@ class Meetings extends RestController {
             $data   = (array) $payload;
             $config = [
                 [
-                    'field' => 'M_NAME',
+                    'field' => 'meeting_name',
                     'label' => 'Meeting Name',
                     'rules' => 'required|min_length[3]',
                 ],
                 [
-                    'field' => 'M_SCHEDULE_DATE',
+                    'field' => 'schedule_date',
                     'label' => 'Meeting Schedule Date',
                     'rules' => 'required',
                 ],
                 [
-                    'field' => 'M_SCHEDULE_START',
+                    'field' => 'schedule_start',
                     'label' => 'Meeting Start Time',
                     'rules' => 'required',
                 ],
                 [
-                    'field' => 'M_SCHEDULE_END',
+                    'field' => 'schedule_end',
                     'label' => 'Meeting End Time',
                     'rules' => 'required',
                 ],
@@ -124,26 +124,26 @@ class Meetings extends RestController {
             ], 400);
 
             $token  = $this->authorization_token->validateToken();
-            $userID = $token['data']->UA_ID;
+            $userID = $token['data']->user_account_id;
             
-            $data['UA_ID'] = $userID;
-            $data['M_CREATED_AT'] = date('Y-m-d H:i:sa');
+            $data['user_account_id'] = $userID;
+            $data['created_at'] = date('Y-m-d H:i:sa');
 
             // Convert Dates to 24H format
-            $data['M_SCHEDULE_START'] = date('H:i', strtotime($payload->M_SCHEDULE_START));
-            $data['M_SCHEDULE_END']   = date('H:i', strtotime($payload->M_SCHEDULE_END));
+            $data['schedule_start'] = date('H:i', strtotime($payload->schedule_start));
+            $data['schedule_end']   = date('H:i', strtotime($payload->schedule_end));
 
-            $startDateTime   = $data['M_SCHEDULE_DATE'] . ' ' . $data['M_SCHEDULE_START'];
+            $startDateTime   = $data['schedule_date'] . ' ' . $data['schedule_start'];
             $currentDateTime = date('Y-m-d H:i');
 
             if($startDateTime >= $currentDateTime){
 
-                if ($data['M_SCHEDULE_END'] > $data['M_SCHEDULE_START']) {
+                if ($data['schedule_end'] > $data['schedule_start']) {
                     
                     $conflict = 0;
                     $whereStartBetween = [
-                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
-                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_START)),
+                        'schedule_start <='   => date('H:i', strtotime($payload->schedule_start)),
+                        'schedule_end >='     => date('H:i', strtotime($payload->schedule_start)),
                     ];
                     $checkConflictStartBetween = $this->Meetings_model->list_all($whereStartBetween);
                     
@@ -152,8 +152,8 @@ class Meetings extends RestController {
                     }
 
                     $whereEndBetween = [
-                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_END)),
-                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
+                        'schedule_start <='   => date('H:i', strtotime($payload->schedule_end)),
+                        'schedule_end >='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
                     $checkConflictEndBetween = $this->Meetings_model->list_all($whereEndBetween);
                     
@@ -162,8 +162,8 @@ class Meetings extends RestController {
                     }
 
                     $whereNotBetween = [
-                        'M_SCHEDULE_START >='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
-                        'M_SCHEDULE_END <='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
+                        'schedule_start >='   => date('H:i', strtotime($payload->schedule_start)),
+                        'schedule_end <='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
                     $checkConflictNotBetween = $this->Meetings_model->list_all($whereNotBetween);
                     
@@ -172,9 +172,9 @@ class Meetings extends RestController {
                     }
                     if($conflict == 0){
                         $dataLogs = array(
-                            'UL_UA_ID' => $userID,
-                            'UL_DESCRIPTION' => "User created meeting",
-                            'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+                            'user_account_id' => $userID,
+                            'user_log_description' => "User created meeting",
+                            'created_at' => date('Y-m-d H:i:sa'),
                         );
                         $userLogs= $this->User_logs_model->create($dataLogs);
 
@@ -215,28 +215,28 @@ class Meetings extends RestController {
 
     public function join_get(){
 		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->UA_ID;
+		$userIDFromToken = $decodedToken['data']->user_account_id;
         
         $where = [
-            'M_ID'  => $this->get( 'M_ID' ),
-            'UA_ID' => $userIDFromToken,
+            'meeting_id'  => $this->get( 'meeting_id' ),
+            'user_account_id' => $userIDFromToken,
         ];
         $checkIfExist = $this->Participants_model->get($where);
         if (!$checkIfExist) {
             
             $data = array(
-                'M_ID'          =>      $this->get( 'M_ID' ),
-                'UA_ID'         =>      $userIDFromToken,
-                'P_CREATED_AT'  =>      date('Y-m-d H:i:sa')
+                'meeting_id'          =>      $this->get( 'meeting_id' ),
+                'user_account_id'         =>      $userIDFromToken,
+                'created_at'  =>      date('Y-m-d H:i:sa')
             );
 
             $joinMeeting = $this->Participants_model->create($data);
 
             if ($joinMeeting) {
                 $data = array(
-                    'UL_UA_ID' => $userIDFromToken,
-                    'UL_DESCRIPTION' => "User joined meeting",
-                    'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+                    'user_account_id' => $userIDFromToken,
+                    'user_log_description' => "User joined meeting",
+                    'created_at' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs= $this->User_logs_model->create($data);
 				$this->response( [
@@ -256,22 +256,22 @@ class Meetings extends RestController {
 		$payload = json_decode(file_get_contents('php://input'));
         
 		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->UA_ID;
+		$userIDFromToken = $decodedToken['data']->user_account_id;
 
 		if ($payload != null) {
             $data = array(
-                'M_ID' => $payload->M_ID,
-                'UA_ID' => $userIDFromToken,
-                'S_TRANSCRIPTION' => $payload->S_TRANSCRIPTION,
-                'S_CREATED_AT' => date('Y-m-d H:i:sa')
+                'meeting_id' => $payload->meeting_id,
+                'user_account_id' => $userIDFromToken,
+                'transcription' => $payload->transcription,
+                'created_at' => date('Y-m-d H:i:sa')
             );
             $insertStatement = $this->Statements_model->create($data);
             if($insertStatement){
 
                 $data = array(
-                    'UL_UA_ID' => $userIDFromToken,
-                    'UL_DESCRIPTION' => "Inserted transcription",
-                    'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+                    'user_account_id' => $userIDFromToken,
+                    'user_log_description' => "Inserted transcription",
+                    'created_at' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs= $this->User_logs_model->create($data);
                 $this->response( [
@@ -294,7 +294,7 @@ class Meetings extends RestController {
     }
 
     public function statements_get(){
-        $meetingId = $this->get('M_ID');
+        $meetingId = $this->get('meeting_id');
 
         if (isset($meetingId)) {
             $this->getStatementsByMeeetingID($meetingId);
@@ -311,27 +311,27 @@ class Meetings extends RestController {
         $date_end   = $this->get('end')    ?? null;
 
         $join = [
-            ['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
+            ['user_details', 'statements.user_account_id = user_details.user_account_id', 'LEFT']
         ];
         if ($date_start == null && $date_end == null) {
             $where = [
-                'statements.M_ID' => $this->get( 'M_ID' ),
+                'statements.meeting_id' => $this->get( 'meeting_id' ),
             ];
         } else {
             $where = [
-                'statements.M_ID' => $this->get( 'M_ID' ),
-                // 'S_CREATED_AT >=' => date('H:i', strtotime($date_start)),
-                // 'S_CREATED_AT <=' => date('H:i', strtotime($date_end))
+                'statements.meeting_id' => $this->get( 'meeting_id' ),
+                // 'created_at >=' => date('H:i', strtotime($date_start)),
+                // 'created_at <=' => date('H:i', strtotime($date_end))
             ];
         }
         // echo json_encode($where);
         // exit();
         $params = [
-            'like'     => ['statements.S_TRANSCRIPTION', $like],
-            'group_by' => 'statements.S_ID',
+            'like'     => ['statements.transcription', $like],
+            'group_by' => 'statements.statement_id',
         ];
         
-        $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, 'statements.S_CREATED_AT DESC', $join, $params);
+        $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, 'statements.created_at DESC', $join, $params);
 		$total = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
         $totalPages = $limit ? ceil($total / $limit) : 1;
         if($listAllTranscription){
@@ -357,22 +357,22 @@ class Meetings extends RestController {
 
     public function myStatements(){
 		$decodedToken    = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->UA_ID;
+		$userIDFromToken = $decodedToken['data']->user_account_id;
         
         $limit  = $this->get('limit')  ?? null;
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
 
         $join = [
-            ['user_account_details', 'statements.UA_ID = user_account_details.UA_ID', 'LEFT']
+            ['user_details', 'statements.user_account_id = user_details.user_account_id', 'LEFT']
         ];
         $where = [
-            'statements.M_ID'  => $this->get( 'M_ID' ),
-            'statements.UA_ID' => $userIDFromToken,
+            'statements.meeting_id'  => $this->get( 'meeting_id' ),
+            'statements.user_account_id' => $userIDFromToken,
         ];
         $params = [
-            'like'     => ['statements.S_TRANSCRIPTION', $like],
-            'group_by' => 'statements.S_ID',
+            'like'     => ['statements.transcription', $like],
+            'group_by' => 'statements.statement_id',
         ];
 
         $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, null, $join, $params);
@@ -400,7 +400,7 @@ class Meetings extends RestController {
     }
 
     public function participants_get(){
-        $meetingId = $this->get('M_ID');
+        $meetingId = $this->get('meeting_id');
 
         if (isset($meetingId)) {
             $this->getParticipantsByMeeetingID($meetingId);
@@ -416,26 +416,26 @@ class Meetings extends RestController {
         $like   = $this->get('like')   ?? null;
 
         $join = [
-            ['user_account_details', 'participants.UA_ID = user_account_details.UA_ID', 'LEFT'],
-            ['meetings', 'participants.M_ID = meetings.M_ID', 'LEFT']
+            ['user_details', 'participants.user_account_id = user_details.user_account_id', 'LEFT'],
+            ['meetings', 'participants.meeting_id = meetings.meeting_id', 'LEFT']
         ];
         $where = [
-            'participants.M_ID' => $this->get('M_ID'),
+            'participants.meeting_id' => $this->get('meeting_id'),
         ];
         $params = [
-            'like'     => ['meetings.M_NAME', $like],
-            'group_by' => 'participants.UA_ID',
+            'like'     => ['meetings.meeting_name', $like],
+            'group_by' => 'participants.user_account_id',
         ];
         
-        $listAllParticipantsByM_ID = $this->Participants_model->list_all($where, $limit, $offset, null, $join, $params);
+        $listAllParticipantsBymeeting_id = $this->Participants_model->list_all($where, $limit, $offset, null, $join, $params);
 		$total = $this->Participants_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
-        if($listAllParticipantsByM_ID){
+        if($listAllParticipantsBymeeting_id){
             $this->response( [
                 'status'     => 'Success',
                 'message'    => 'Success fetching data!',
-                'payload'    => $listAllParticipantsByM_ID,
+                'payload'    => $listAllParticipantsBymeeting_id,
                 'limit'      => $limit,
                 'offset'     => $offset,
                 'like'       => $like,
@@ -452,25 +452,25 @@ class Meetings extends RestController {
 
     public function updateTranscription_post(){
 		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->UA_ID;
+		$userIDFromToken = $decodedToken['data']->user_account_id;
 		$payload = json_decode(file_get_contents('php://input'));
         if ($payload != null) {
             
             $data = array(
-                'S_TRANSCRIPTION' => $payload->S_TRANSCRIPTION
+                'transcription' => $payload->transcription
             );
             $where = [
-                'S_ID' => $payload->S_ID
+                'statement_id' => $payload->statement_id
             ];
             $userLogsGet = $this->Statements_model->get($where);
             $updateTranscription = $this->Statements_model->update($data, $where);
             if($updateTranscription){
                 $userlogsData = array(
-                    'UL_UA_ID' => $userIDFromToken,
-                    'UL_DESCRIPTION' => "User updated transcription",
-                    'OLD_VALUES' => $userLogsGet['S_TRANSCRIPTION'],
-                    'NEW_VALUES' => $payload->S_TRANSCRIPTION,
-                    'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+                    'user_account_id' => $userIDFromToken,
+                    'user_log_description' => "User updated transcription",
+                    'old_values' => $userLogsGet['transcription'],
+                    'new_values' => $payload->transcription,
+                    'created_at' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs= $this->User_logs_model->create($userlogsData);
 
@@ -499,27 +499,27 @@ class Meetings extends RestController {
             $data   = (array) $payload;
             $config = [
                 [
-                    'field' => 'M_ID',
+                    'field' => 'meeting_id',
                     'label' => 'Meeting ID',
                     'rules' => 'required',
                 ],
                 [
-                    'field' => 'M_NAME',
+                    'field' => 'meeting_name',
                     'label' => 'Meeting Name',
                     'rules' => 'required|min_length[3]',
                 ],
                 [
-                    'field' => 'M_SCHEDULE_DATE',
+                    'field' => 'schedule_date',
                     'label' => 'Meeting Schedule Date',
                     'rules' => 'required',
                 ],
                 [
-                    'field' => 'M_SCHEDULE_START',
+                    'field' => 'schedule_start',
                     'label' => 'Meeting Start Time',
                     'rules' => 'required',
                 ],
                 [
-                    'field' => 'M_SCHEDULE_END',
+                    'field' => 'schedule_end',
                     'label' => 'Meeting End Time',
                     'rules' => 'required',
                 ],
@@ -535,35 +535,35 @@ class Meetings extends RestController {
             ], 400);
 
             $token  = $this->authorization_token->validateToken();
-            $userID = $token['data']->UA_ID;
+            $userID = $token['data']->user_account_id;
             
-            $data['UA_ID'] = $userID;
-            $data['M_CREATED_AT'] = date('Y-m-d H:i:sa');
+            $data['user_account_id'] = $userID;
+            $data['created_at'] = date('Y-m-d H:i:sa');
 
             // Convert Dates to 24H format
-            $data['M_SCHEDULE_START'] = date('H:i', strtotime($payload->M_SCHEDULE_START));
-            $data['M_SCHEDULE_END']   = date('H:i', strtotime($payload->M_SCHEDULE_END));
+            $data['schedule_start'] = date('H:i', strtotime($payload->schedule_start));
+            $data['schedule_end']   = date('H:i', strtotime($payload->schedule_end));
 
-            $startDateTime   = $data['M_SCHEDULE_DATE'] . ' ' . $data['M_SCHEDULE_START'];
+            $startDateTime   = $data['schedule_date'] . ' ' . $data['schedule_start'];
             $currentDateTime = date('Y-m-d H:i');
 
             if($startDateTime >= $currentDateTime){
 
-                if ($data['M_SCHEDULE_END'] > $data['M_SCHEDULE_START']) {
+                if ($data['schedule_end'] > $data['schedule_start']) {
                     $dataClear = array(
-                        'M_SCHEDULE_START' 	 => "",
-                        'M_SCHEDULE_END' 	 => "",
+                        'schedule_start' 	 => "",
+                        'schedule_end' 	 => "",
                     );
                     $where = [
-                        'M_ID' => $payload->M_ID
+                        'meeting_id' => $payload->meeting_id
                     ];
                     $userLogsGet = $this->Meetings_model->get($where);
                     $clearMeetingSched = $this->Meetings_model->update($dataClear, $where);
 
                     $conflict = 0;
                     $whereStartBetween = [
-                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
-                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_START)),
+                        'schedule_start <='   => date('H:i', strtotime($payload->schedule_start)),
+                        'schedule_end >='     => date('H:i', strtotime($payload->schedule_start)),
                     ];
                     $checkConflictStartBetween = $this->Meetings_model->list_all($whereStartBetween);
                     if($checkConflictStartBetween){
@@ -571,8 +571,8 @@ class Meetings extends RestController {
                     }
 
                     $whereEndBetween = [
-                        'M_SCHEDULE_START <='   => date('H:i', strtotime($payload->M_SCHEDULE_END)),
-                        'M_SCHEDULE_END >='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
+                        'schedule_start <='   => date('H:i', strtotime($payload->schedule_end)),
+                        'schedule_end >='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
                     $checkConflictEndBetween = $this->Meetings_model->list_all($whereEndBetween);
                     if($checkConflictEndBetween){
@@ -580,8 +580,8 @@ class Meetings extends RestController {
                     }
 
                     $whereNotBetween = [
-                        'M_SCHEDULE_START >='   => date('H:i', strtotime($payload->M_SCHEDULE_START)),
-                        'M_SCHEDULE_END <='     => date('H:i', strtotime($payload->M_SCHEDULE_END)),
+                        'schedule_start >='   => date('H:i', strtotime($payload->schedule_start)),
+                        'schedule_end <='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
                     $checkConflictNotBetween = $this->Meetings_model->list_all($whereNotBetween);
                     if($checkConflictNotBetween){
@@ -590,11 +590,11 @@ class Meetings extends RestController {
 
                     if($conflict == 0){
                         $userlogsData = array(
-                            'UL_UA_ID' => $userID,
-                            'UL_DESCRIPTION' => "User updated meeting",
-                            'OLD_VALUES' => $userLogsGet['M_NAME']. " | " .$userLogsGet['M_SCHEDULE_DATE']. " | " .$userLogsGet['M_SCHEDULE_START']. " | " .$userLogsGet['M_SCHEDULE_END'],
-                            'NEW_VALUES' => $payload->M_NAME. " | " .$payload->M_SCHEDULE_DATE. " | " .date('H:i', strtotime($payload->M_SCHEDULE_START)). " | " .date('H:i', strtotime($payload->M_SCHEDULE_END)),
-                            'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+                            'user_account_id' => $userID,
+                            'user_log_description' => "User updated meeting",
+                            'old_values' => $userLogsGet['meeting_name']. " | " .$userLogsGet['schedule_date']. " | " .$userLogsGet['schedule_start']. " | " .$userLogsGet['schedule_end'],
+                            'new_values' => $payload->meeting_name. " | " .$payload->schedule_date. " | " .date('H:i', strtotime($payload->schedule_start)). " | " .date('H:i', strtotime($payload->schedule_end)),
+                            'created_at' => date('Y-m-d H:i:sa'),
                         );
                         $userLogs= $this->User_logs_model->create($userlogsData);
 

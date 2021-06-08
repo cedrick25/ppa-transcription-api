@@ -33,7 +33,7 @@ CREATE TABLE `meetings` (
   `M_SCHEDULE_DATE` date DEFAULT NULL,
   `M_SCHEDULE_START` time NOT NULL,
   `M_SCHEDULE_END` time NOT NULL,
-  `UA_ID` int(11) NOT NULL,
+  `user_account_id` int(11) NOT NULL,
   `M_CREATED_AT` datetime NOT NULL,
   `M_UPDATED_AT` datetime NOT NULL,
   `M_DELETED_AT` datetime NOT NULL
@@ -48,7 +48,7 @@ CREATE TABLE `meetings` (
 CREATE TABLE `participants` (
   `P_ID` int(11) NOT NULL,
   `M_ID` int(11) NOT NULL,
-  `UA_ID` int(11) NOT NULL,
+  `user_account_id` int(11) NOT NULL,
   `P_CREATED_AT` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -61,7 +61,7 @@ CREATE TABLE `participants` (
 CREATE TABLE `statements` (
   `S_ID` int(11) NOT NULL,
   `M_ID` int(11) NOT NULL,
-  `UA_ID` int(11) NOT NULL,
+  `user_account_id` int(11) NOT NULL,
   `S_TRANSCRIPTION` longtext NOT NULL,
   `S_CREATED_AT` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -73,7 +73,7 @@ CREATE TABLE `statements` (
 --
 
 CREATE TABLE `user_accounts` (
-  `UA_ID` int(11) NOT NULL,
+  `user_account_id` int(11) NOT NULL,
   `UA_USRPASSWORD` varchar(250) NOT NULL,
   `UA_USREMAILADDRESS` varchar(250) NOT NULL,
   `UA_USER_TYPE_ID` int(11) NOT NULL,
@@ -84,31 +84,31 @@ CREATE TABLE `user_accounts` (
 -- Dumping data for table `user_accounts`
 --
 
-INSERT INTO `user_accounts` (`UA_ID`, `UA_USRPASSWORD`, `UA_USREMAILADDRESS`, `UA_USER_TYPE_ID`, `UA_STATUS`) VALUES
+INSERT INTO `user_accounts` (`user_account_id`, `UA_USRPASSWORD`, `UA_USREMAILADDRESS`, `UA_USER_TYPE_ID`, `UA_STATUS`) VALUES
 (1, '676f58c1bff17d6658aa3d84e1fbe2d70a7d553d7f8321defa5cae741583d965ca7a9763ef1b8e748e64f5b7d373904be6f925b7195a60dd35c3280f1a5cfd0egs/l9evO6O59GgU/4kbOYXbFcXvzLJdX0180ZQO0B0Y=', 'admin@probation.gov.ph', 1, 1);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `user_account_details`
+-- Table structure for table `user_details`
 --
 
-CREATE TABLE `user_account_details` (
+CREATE TABLE `user_details` (
   `UAD_ID` int(11) NOT NULL,
-  `UA_ID` int(11) NOT NULL,
-  `UAD_FNAME` varchar(250) NOT NULL,
+  `user_account_id` int(11) NOT NULL,
+  `first_name` varchar(250) NOT NULL,
   `UAD_MNAME` varchar(250) NOT NULL,
-  `UAD_LNAME` varchar(250) NOT NULL,
+  `last_name` varchar(250) NOT NULL,
   `UAD_SNAME` varchar(3) NOT NULL,
   `UAD_CONTACT` int(11) DEFAULT NULL,
   `UAD_DATECREATED` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
--- Dumping data for table `user_account_details`
+-- Dumping data for table `user_details`
 --
 
-INSERT INTO `user_account_details` (`UAD_ID`, `UA_ID`, `UAD_FNAME`, `UAD_MNAME`, `UAD_LNAME`, `UAD_SNAME`, `UAD_CONTACT`, `UAD_DATECREATED`) VALUES
+INSERT INTO `user_details` (`UAD_ID`, `user_account_id`, `first_name`, `UAD_MNAME`, `last_name`, `UAD_SNAME`, `UAD_CONTACT`, `UAD_DATECREATED`) VALUES
 (1, 1, 'Juan', 'Dela', 'Cruz', '', NULL, '2021-06-02 05:02:37');
 
 -- --------------------------------------------------------
@@ -118,9 +118,9 @@ INSERT INTO `user_account_details` (`UAD_ID`, `UA_ID`, `UAD_FNAME`, `UAD_MNAME`,
 --
 
 CREATE TABLE `user_logs` (
-  `UL_ID` int(11) NOT NULL,
-  `UL_DESCRIPTION` longtext NOT NULL,
-  `UL_UA_ID` int(11) NOT NULL,
+  `user_log_id` int(11) NOT NULL,
+  `user_log_description` longtext NOT NULL,
+  `UL_user_account_id` int(11) NOT NULL,
   `UL_CREATED_AT` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -128,7 +128,7 @@ CREATE TABLE `user_logs` (
 -- Dumping data for table `user_logs`
 --
 
-INSERT INTO `user_logs` (`UL_ID`, `UL_DESCRIPTION`, `UL_UA_ID`, `UL_CREATED_AT`) VALUES
+INSERT INTO `user_logs` (`user_log_id`, `user_log_description`, `UL_user_account_id`, `UL_CREATED_AT`) VALUES
 (1, 'Logged in user', 1, '2021-06-02 13:02:46');
 
 -- --------------------------------------------------------
@@ -177,19 +177,19 @@ ALTER TABLE `statements`
 -- Indexes for table `user_accounts`
 --
 ALTER TABLE `user_accounts`
-  ADD PRIMARY KEY (`UA_ID`);
+  ADD PRIMARY KEY (`user_account_id`);
 
 --
--- Indexes for table `user_account_details`
+-- Indexes for table `user_details`
 --
-ALTER TABLE `user_account_details`
+ALTER TABLE `user_details`
   ADD PRIMARY KEY (`UAD_ID`);
 
 --
 -- Indexes for table `user_logs`
 --
 ALTER TABLE `user_logs`
-  ADD PRIMARY KEY (`UL_ID`);
+  ADD PRIMARY KEY (`user_log_id`);
 
 --
 -- Indexes for table `user_types`
@@ -223,19 +223,19 @@ ALTER TABLE `statements`
 -- AUTO_INCREMENT for table `user_accounts`
 --
 ALTER TABLE `user_accounts`
-  MODIFY `UA_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `user_account_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `user_account_details`
+-- AUTO_INCREMENT for table `user_details`
 --
-ALTER TABLE `user_account_details`
+ALTER TABLE `user_details`
   MODIFY `UAD_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `user_logs`
 --
 ALTER TABLE `user_logs`
-  MODIFY `UL_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `user_log_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `user_types`

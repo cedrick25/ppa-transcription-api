@@ -10,7 +10,7 @@ class User_accounts extends RestController {
 			$data = array();
 			$required_param = 4;
 			$where = [
-				'UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS,
+				'email_address' => $payload->email_address,
 			];
 			$checkEmailIfExisting = $this->User_accounts_model->get($where);
 			if($checkEmailIfExisting){
@@ -21,55 +21,55 @@ class User_accounts extends RestController {
 				
 				exit();
 			}
-			if(isset($payload->UA_USREMAILADDRESS) && !empty($payload->UA_USREMAILADDRESS)){
-				$data = array_merge($data, array('UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS));
+			if(isset($payload->email_address) && !empty($payload->email_address)){
+				$data = array_merge($data, array('email_address' => $payload->email_address));
 				$required_param--;
 			}
 			// if(isset($payload->UA_USRNAME) && !empty($payload->UA_USRNAME)){
 			// 	$data = array_merge($data, array('UA_USRNAME' => $payload->UA_USRNAME));
 			// 	$required_param--;
 			// }
-			if(isset($payload->UA_USER_TYPE_ID) && !empty($payload->UA_USER_TYPE_ID)){
-				$data = array_merge($data, array('UA_USER_TYPE_ID' => $payload->UA_USER_TYPE_ID));
+			if(isset($payload->user_type_id) && !empty($payload->user_type_id)){
+				$data = array_merge($data, array('user_type_id' => $payload->user_type_id));
 				$required_param--;
 			}
-			if(isset($payload->UA_USRPASSWORD) && !empty($payload->UA_USRPASSWORD)){
-				$password = $payload->UA_USRPASSWORD;
+			if(isset($payload->password) && !empty($payload->password)){
+				$password = $payload->password;
 				$required_param--;
 			}
-			if(isset($payload->UA_REPASSWORD) && !empty($payload->UA_REPASSWORD)){
-				$retype_password = $payload->UA_REPASSWORD;
+			if(isset($payload->password_confirmation) && !empty($payload->password_confirmation)){
+				$retype_password = $payload->password_confirmation;
 				$required_param--;
 			}
 			if($required_param == 0){
 				if($password == $retype_password){
-					$data = array_merge($data, array('UA_USRPASSWORD' => $this->encryption->encrypt($payload->UA_USRPASSWORD)));
+					$data = array_merge($data, array('password' => $this->encryption->encrypt($payload->password)));
 					$user= $this->User_accounts_model->create($data);
 					if($user){
 
 						$dataDetails = array();
-						$dataDetails = array_merge($dataDetails, array('UA_ID' => $user['UA_ID']));
-						if(isset($payload->UAD_FNAME) && !empty($payload->UAD_FNAME)){
-							$dataDetails = array_merge($dataDetails, array('UAD_FNAME' => $payload->UAD_FNAME));
+						$dataDetails = array_merge($dataDetails, array('user_account_id' => $user['user_account_id']));
+						if(isset($payload->first_name) && !empty($payload->first_name)){
+							$dataDetails = array_merge($dataDetails, array('first_name' => $payload->first_name));
 						}
-						if(isset($payload->UAD_MNAME) && !empty($payload->UAD_MNAME)){
-							$dataDetails = array_merge($dataDetails, array('UAD_MNAME' => $payload->UAD_MNAME));
+						if(isset($payload->middle_name) && !empty($payload->middle_name)){
+							$dataDetails = array_merge($dataDetails, array('middle_name' => $payload->middle_name));
 						}
-						if(isset($payload->UAD_LNAME) && !empty($payload->UAD_LNAME)){
-							$dataDetails = array_merge($dataDetails, array('UAD_LNAME' => $payload->UAD_LNAME));
+						if(isset($payload->last_name) && !empty($payload->last_name)){
+							$dataDetails = array_merge($dataDetails, array('last_name' => $payload->last_name));
 						}
-						if(isset($payload->UAD_SNAME) && !empty($payload->UAD_SNAME)){
-							$dataDetails = array_merge($dataDetails, array('UAD_SNAME' => $payload->UAD_SNAME));
+						if(isset($payload->suffix) && !empty($payload->suffix)){
+							$dataDetails = array_merge($dataDetails, array('suffix' => $payload->suffix));
 						}
-						$dataDetails = array_merge($dataDetails, array('UAD_CONTACT' => $payload->UAD_CONTACT));
+						$dataDetails = array_merge($dataDetails, array('contact_number' => $payload->contact_number));
 						
-						$userDetails = $this->User_account_details_model->create($dataDetails);
+						$userDetails = $this->user_details_model->create($dataDetails);
 						if($userDetails){
 							
 							$userlogsData = array(
-								'UL_UA_ID' => $user['UA_ID'],
-								'UL_DESCRIPTION' => "New account created",
-								'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+								'user_account_id' => $user['user_account_id'],
+								'user_log_description' => "New account created",
+								'created_at' => date('Y-m-d H:i:sa'),
 							);
 							$userLogs= $this->User_logs_model->create($userlogsData);
 
@@ -108,41 +108,41 @@ class User_accounts extends RestController {
 	public function update_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
-			$UA_USREMAILADDRESS  = $payload->UA_USREMAILADDRESS  ?? null;
+			$email_address  = $payload->email_address  ?? null;
 			// $UA_USRNAME  		 = $payload->UA_USRNAME  		 ?? null;
-			$UA_USER_TYPE_ID  	 = $payload->UA_USER_TYPE_ID  	 ?? null;
+			$user_type_id  	 = $payload->user_type_id  	 ?? null;
 
-			$UAD_FNAME    = $payload->UAD_FNAME    ?? null;
-			$UAD_MNAME    = $payload->UAD_MNAME    ?? null;
-			$UAD_LNAME    = $payload->UAD_LNAME    ?? null;
-			$UAD_SNAME    = $payload->UAD_SNAME    ?? null;
-			$UAD_CONTACT  = $payload->UAD_CONTACT  ?? null;
+			$first_name    = $payload->first_name    ?? null;
+			$middle_name    = $payload->middle_name    ?? null;
+			$last_name    = $payload->last_name    ?? null;
+			$suffix    = $payload->suffix    ?? null;
+			$contact_number  = $payload->contact_number  ?? null;
 
             $data = array(
-                'UA_USREMAILADDRESS' => $UA_USREMAILADDRESS,
+                'email_address' => $email_address,
                 // 'UA_USRNAME' 		 => $UA_USRNAME,
-                'UA_USER_TYPE_ID' 	 => $UA_USER_TYPE_ID,
+                'user_type_id' 	 => $user_type_id,
             );
             $data2 = array(
-                'UAD_FNAME' 	 => $UAD_FNAME,
-                'UAD_MNAME' 	 => $UAD_MNAME,
-                'UAD_LNAME' 	 => $UAD_LNAME,
-                'UAD_CONTACT' 	 => $UAD_CONTACT,
+                'first_name' 	 => $first_name,
+                'middle_name' 	 => $middle_name,
+                'last_name' 	 => $last_name,
+                'contact_number' 	 => $contact_number,
             );
             $where = [
-                'UA_ID' => $payload->UA_ID,
+                'user_account_id' => $payload->user_account_id,
             ];
 			$updateUserAccount= $this->User_accounts_model->update($data, $where);
-			$updateUserAccountDetails = $this->User_account_details_model->update($data2, $where);
+			$updateUserAccountDetails = $this->user_details_model->update($data2, $where);
 			if($updateUserAccount || $updateUserAccountDetails){
 				
 				$userLogsGet = $this->Meetings_model->get($where);
 				$userlogsData = array(
-					'UL_UA_ID' => $payload->UA_ID,
-					'UL_DESCRIPTION' => "User updated account details",
-					'OLD_VALUES' => '',
-					'NEW_VALUES' => '',
-					'UL_CREATED_AT' => date('Y-m-d H:i:sa'),
+					'user_account_id' => $payload->user_account_id,
+					'user_log_description' => "User updated account details",
+					'old_values' => '',
+					'new_values' => '',
+					'created_at' => date('Y-m-d H:i:sa'),
 				);
 				$userLogs= $this->User_logs_model->create($userlogsData);
 
@@ -166,14 +166,14 @@ class User_accounts extends RestController {
 	}
 	public function profile_get(){
 		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->UA_ID;
+		$userIDFromToken = $decodedToken['data']->user_account_id;
 		
 		$join = [
-			['user_types', 				'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 	'LEFT'],
-			['user_account_details', 	'user_accounts.UA_ID = user_account_details.UA_ID', 'LEFT']
+			['user_types', 				'user_accounts.user_type_id = user_types.user_type_id', 	'LEFT'],
+			['user_details', 	'user_accounts.user_account_id = user_details.user_account_id', 'LEFT']
 		];
 		$where = [
-			'user_accounts.UA_ID' => $userIDFromToken,
+			'user_accounts.user_account_id' => $userIDFromToken,
 		];
 		$user= $this->User_accounts_model->get($where, null, $join);
 
@@ -193,14 +193,14 @@ class User_accounts extends RestController {
 
 	public function get_get(){
 		$decodedToken = $this->authorization_token->validateToken();
-		$userID = $this->get('UA_ID');
+		$userID = $this->get('user_account_id');
 		
 		$join  = [
-			['user_types', 		     'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
-			['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID',        'LEFT']
+			['user_types', 		     'user_accounts.user_type_id = user_types.user_type_id', 'LEFT'],
+			['user_details', 'user_accounts.user_account_id = user_details.user_account_id',        'LEFT']
 		];
 		$where = [
-			'user_accounts.UA_ID' => $userID,
+			'user_accounts.user_account_id' => $userID,
 		];
 
 		$user = $this->User_accounts_model->get($where, null, $join);
@@ -225,17 +225,17 @@ class User_accounts extends RestController {
         $like       = $this->get('like')   ?? null;
 
 		$join = [
-			['user_types', 				'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 	'LEFT'],
-			['user_account_details', 	'user_accounts.UA_ID = user_account_details.UA_ID', 		'LEFT']
+			['user_types', 				'user_accounts.user_type_id = user_types.user_type_id', 	'LEFT'],
+			['user_details', 	'user_accounts.user_account_id = user_details.user_account_id', 		'LEFT']
 		];
 		$params = [
             'like'     => [
-                ['user_accounts.UA_USREMAILADDRESS', $like],
-                ['user_account_details.UAD_FNAME', $like, null, 'or'],
-                ['user_account_details.UAD_LNAME', $like, null, 'or'],
-                ['user_types.USER_TYPE_DESCRIPTION', $like, null, 'or'],
+                ['user_accounts.email_address', $like],
+                ['user_details.first_name', $like, null, 'or'],
+                ['user_details.last_name', $like, null, 'or'],
+                ['user_types.user_type_description', $like, null, 'or'],
             ],
-            'group_by' => 'user_accounts.UA_ID',
+            'group_by' => 'user_accounts.user_account_id',
         ];
 		
 		$useraccount = $this->User_accounts_model->list_all(null, $limit, $offset, null, $join, $params);
@@ -264,48 +264,48 @@ class User_accounts extends RestController {
 	
 	public function login_post(){
 		$payload = json_decode(file_get_contents('php://input'));
-		if(empty($payload->UA_USREMAILADDRESS) or empty($payload->UA_USRPASSWORD)){
+		if(empty($payload->email_address) or empty($payload->password)){
 			$this->response( [
 				'status'	=>	"ERROR",
 				'message'	=>	'The useremail or password you entered did not match our records. Please double-check and try again.'
 			], 404 );
 		}else{
 			$join = [
-				['user_types',           'user_accounts.UA_USER_TYPE_ID = user_types.USER_TYPE_ID', 'LEFT'],
-				['user_account_details', 'user_accounts.UA_ID = user_account_details.UA_ID',        'LEFT'],
+				['user_types',           'user_accounts.user_type_id = user_types.user_type_id', 'LEFT'],
+				['user_details', 'user_accounts.user_account_id = user_details.user_account_id',        'LEFT'],
 			];
 			$where = [
-				'user_accounts.UA_USREMAILADDRESS' => $payload->UA_USREMAILADDRESS,
+				'user_accounts.email_address' => $payload->email_address,
 			];
 			$result = $this->User_accounts_model->get($where, null,$join);
 			if($result){
-				$userpass = $this->encryption->decrypt($result['UA_USRPASSWORD']);
-				if ($userpass == $payload->UA_USRPASSWORD) {
+				$userpass = $this->encryption->decrypt($result['password']);
+				if ($userpass == $payload->password) {
 					
 					$data = array(
-						'UL_UA_ID' 			=> 	$result['UA_ID'],
-						'UL_DESCRIPTION' 	=> 	"Logged in user",
-						'UL_CREATED_AT' 	=> 	date('Y-m-d H:i:sa'),
+						'user_account_id' 			=> 	$result['user_account_id'],
+						'user_log_description' 	=> 	"Logged in user",
+						'created_at' 	=> 	date('Y-m-d H:i:sa'),
 					);
 					$userLogs= $this->User_logs_model->create($data);
 
 					$this->load->library('Authorization_Token');
 
-					$token_data['UA_ID'] 			  = $result['UA_ID'];
-					$token_data['UA_USREMAILADDRESS'] = $result['UA_USREMAILADDRESS'];
-					$token_data['UA_USRPASSWORD'] 	  = $result['UA_USRPASSWORD'];
-					$token_data['UA_USER_TYPE_ID'] 	  = $result['UA_USER_TYPE_ID'];
-					$token_data['UAD_FNAME'] 		  = $result['UAD_FNAME'];
-					$token_data['UAD_LNAME'] 		  = $result['UAD_LNAME'];
+					$token_data['user_account_id'] 			  = $result['user_account_id'];
+					$token_data['email_address'] = $result['email_address'];
+					$token_data['password'] 	  = $result['password'];
+					$token_data['user_type_id'] 	  = $result['user_type_id'];
+					$token_data['first_name'] 		  = $result['first_name'];
+					$token_data['last_name'] 		  = $result['last_name'];
 					$password_token = $this->authorization_token->generateToken($token_data);
 					
 						$this->response( [
 							'status' 	=> 'Success',
 							'message' 	=> 'Success fetching user data!',
 							'payload' 	=> array(
-								'role' 	=> $result['USER_TYPE_DESCRIPTION'],
+								'role' 	=> $result['user_type_description'],
 								'token' => $password_token,
-								'email' => $result['UA_USREMAILADDRESS'],
+								'email' => $result['email_address'],
 							)
 						], 200 );
 
