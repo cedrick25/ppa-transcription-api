@@ -63,7 +63,7 @@ class User_accounts extends RestController {
 						}
 						$dataDetails = array_merge($dataDetails, array('contact_number' => $payload->contact_number));
 						
-						$userDetails = $this->user_details_model->create($dataDetails);
+						$userDetails = $this->User_details_model->create($dataDetails);
 						if($userDetails){
 							
 							$userlogsData = array(
@@ -133,7 +133,7 @@ class User_accounts extends RestController {
                 'user_account_id' => $payload->user_account_id,
             ];
 			$updateUserAccount= $this->User_accounts_model->update($data, $where);
-			$updateUserAccountDetails = $this->user_details_model->update($data2, $where);
+			$updateUserAccountDetails = $this->User_details_model->update($data2, $where);
 			if($updateUserAccount || $updateUserAccountDetails){
 				
 				$userLogsGet = $this->Meetings_model->get($where);
@@ -191,16 +191,25 @@ class User_accounts extends RestController {
 		}
 	}
 
-	public function get_get(){
-		$decodedToken = $this->authorization_token->validateToken();
-		$userID = $this->get('user_account_id');
+    public function get_get() {
+        $userId = $this->get('user_account_id');
+
+        if (isset($userId)) {
+            $this->getByID($userId);
+        } else {
+            $this->getAll();
+        }
+	}
+
+	public function getByID($userId) {
+		$userId = $this->get('user_account_id');
 		
 		$join  = [
-			['user_types', 		     'user_accounts.user_type_id = user_types.user_type_id', 'LEFT'],
-			['user_details', 'user_accounts.user_account_id = user_details.user_account_id',        'LEFT']
+			['user_types',   'user_accounts.user_type_id = user_types.user_type_id',         'LEFT'],
+			['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 		];
 		$where = [
-			'user_accounts.user_account_id' => $userID,
+			'user_accounts.user_account_id' => $userId,
 		];
 
 		$user = $this->User_accounts_model->get($where, null, $join);
@@ -212,21 +221,21 @@ class User_accounts extends RestController {
 				'payload' => $user
 			], 200);
 		} else {
-			$this->response( [
+			$this->response([
 				'status'  => 'Error',
 				'message' => 'Error fetching'
 			], 404);
 		}
 	}
 
-	public function fetchAllUserAccounts_get(){
-        $limit      = $this->get('limit')  ?? null;
-        $offset     = $this->get('offset') ?? null;
-        $like       = $this->get('like')   ?? null;
+	public function getAll() {
+        $limit  = $this->get('limit')  ?? null;
+        $offset = $this->get('offset') ?? null;
+        $like   = $this->get('like')   ?? null;
 
 		$join = [
-			['user_types', 				'user_accounts.user_type_id = user_types.user_type_id', 	'LEFT'],
-			['user_details', 	'user_accounts.user_account_id = user_details.user_account_id', 		'LEFT']
+			['user_types', 	 'user_accounts.user_type_id = user_types.user_type_id', 	     'LEFT'],
+			['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 		];
 		$params = [
             'like'     => [
@@ -238,41 +247,41 @@ class User_accounts extends RestController {
             'group_by' => 'user_accounts.user_account_id',
         ];
 		
-		$useraccount = $this->User_accounts_model->list_all(null, $limit, $offset, null, $join, $params);
-		$total = $this->User_accounts_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
+		$users      = $this->User_accounts_model->list_all(null, $limit, $offset, null, $join, $params);
+		$total      = $this->User_accounts_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
-		if($useraccount){
-			$this->response( [
-                'status'     =>     'Success',
-                'message'    =>     'Success fetching data!',
-                'payload'    =>     $useraccount,
-                'limit'      =>     $limit,
-                'offset'     =>     $offset,
-                'like'       =>     $like,
-                'total'      =>     $total,
-                'totalPages' =>     $totalPages
-            ], 200 );
+		if($users){
+			$this->response([
+                'status'     =>  'Success',
+                'message'    =>  'Success fetching data!',
+                'payload'    =>  $users,
+                'limit'      =>  $limit,
+                'offset'     =>  $offset,
+                'like'       =>  $like,
+                'total'      =>  $total,
+                'totalPages' =>  $totalPages
+            ], 200);
 		}else{
 			
-			$this->response( [
-				'status'	=>	'Error',
-				'message'	=>	'Error fetching',
-			], 404 );
+			$this->response([
+				'status'  => 'Error',
+				'message' => 'Error fetching',
+			], 404);
 		}
 	}
 	
 	public function login_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if(empty($payload->email_address) or empty($payload->password)){
-			$this->response( [
-				'status'	=>	"ERROR",
-				'message'	=>	'The useremail or password you entered did not match our records. Please double-check and try again.'
-			], 404 );
+			$this->response([
+				'status'  => 'ERROR',
+				'message' => 'The email or password you entered did not match our records. Please double-check and try again.'
+			], 404);
 		}else{
 			$join = [
-				['user_types',           'user_accounts.user_type_id = user_types.user_type_id', 'LEFT'],
-				['user_details', 'user_accounts.user_account_id = user_details.user_account_id',        'LEFT'],
+				['user_types',   'user_accounts.user_type_id = user_types.user_type_id',         'LEFT'],
+				['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 			];
 			$where = [
 				'user_accounts.email_address' => $payload->email_address,
@@ -312,14 +321,14 @@ class User_accounts extends RestController {
 				} else {
 					$this->response( [
 						'status'=>"Error",
-						'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
+						'message'=>'The email or password you entered did not match our records. Please double-check and try again.'
 					], 404 );
 				}
 
 			}else{
 				$this->response( [
 					'status'=>"Error",
-					'message'=>'The useremail or password you entered did not match our records. Please double-check and try again.'
+					'message'=>'The email or password you entered did not match our records. Please double-check and try again.'
 				], 404 );
 			}
 		}

@@ -5,7 +5,7 @@ use chriskacerguis\RestServer\RestController;
 
 class Meetings extends RestController {
 	
-	public function get_get(){
+	public function get_get() {
         $meetingId = $this->get('meeting_id');
 
         if (isset($meetingId)) {
@@ -15,10 +15,7 @@ class Meetings extends RestController {
         }
 	}
 
-    public function getByID(){
-		$decodedToken = $this->authorization_token->validateToken();
-		$meetingId    = $this->get('meeting_id');
-
+    public function getByID($meetingId) {
 		$meeting = $this->Meetings_model->get($meetingId);
 
 		if ($meeting) {
@@ -40,15 +37,15 @@ class Meetings extends RestController {
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
 		$join = [
-			['user_accounts',        'meetings.user_account_id = user_accounts.user_account_id',        'LEFT'],
-			['user_details', 'meetings.user_account_id = user_details.user_account_id', 'LEFT'],
+			['user_accounts', 'meetings.user_account_id = user_accounts.user_account_id', 'LEFT'],
+			['user_details',  'meetings.user_account_id = user_details.user_account_id',  'LEFT'],
 		];
         
         $params = [
             'like'     => [
-                ['meetings.meeting_name', $like],
+                ['meetings.meeting_name',   $like],
                 ['user_details.first_name', $like, null, 'or'],
-                ['user_details.last_name', $like, null, 'or'],
+                ['user_details.last_name',  $like, null, 'or'],
             ],
             'group_by' => 'meetings.meeting_id',
             'select'   => '
@@ -69,8 +66,8 @@ class Meetings extends RestController {
 
         if ($meetings) {
 			$this->response([
-				'status'  => 'Success',
-				'message' => 'Success fetching data',
+				'status'     => 'Success',
+				'message'    => 'Success fetching data',
 				'payload'    => $meetings,
                 'total'      => $total,
                 'totalPages' => $totalPages,
@@ -182,7 +179,8 @@ class Meetings extends RestController {
                         $this->response( [
                             'status'  => 'Sucess',
                             'message' => 'Success inserting data!',
-                            'payload' => $meeting
+                            'payload' => $meeting,
+                            'recipients' => json_encode($payload->recipients),
                         ], 200 );
                     }else{
                         $this->response( [

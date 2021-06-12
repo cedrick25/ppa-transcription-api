@@ -8,6 +8,5 @@ class User_accounts_model extends MY_Model {
         parent::__construct();
         $this->primary_key = 'user_account_id';
         $this->tbl         = 'user_accounts';
-        
     }
 }

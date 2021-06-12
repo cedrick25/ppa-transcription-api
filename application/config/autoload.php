@@ -133,4 +133,13 @@ $autoload['language'] = array();
 |
 |	$autoload['model'] = array('first_model' => 'first');
 */
-$autoload['model'] = array('User_accounts_model', 'User_types_model', 'user_details_model', 'Meetings_model', 'Participants_model', 'Statements_model', 'User_logs_model');
+$autoload['model'] = array(
+    'User_accounts_model', 
+    'User_types_model', 
+    'User_details_model', 
+    'Meetings_model', 
+    'Participants_model', 
+    'Statements_model', 
+    'User_logs_model',
+    'Notifications_model',
+);
