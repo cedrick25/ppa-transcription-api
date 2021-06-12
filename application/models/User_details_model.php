@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 header("Access-Control-Allow-Origin: *");
-class user_details_model extends MY_Model {
+class User_details_model extends MY_Model {
 
     public function __construct()
     {

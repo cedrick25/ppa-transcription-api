@@ -40,8 +40,8 @@ class Meetings extends RestController {
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
 		$join = [
-			['user_accounts',        'meetings.user_account_id = user_accounts.user_account_id',        'LEFT'],
-			['user_details', 'meetings.user_account_id = user_details.user_account_id', 'LEFT'],
+			['user_accounts', 'meetings.user_account_id = user_accounts.user_account_id', 'LEFT'],
+			['user_details',  'meetings.user_account_id = user_details.user_account_id',  'LEFT'],
 		];
         
         $params = [
@@ -95,22 +95,27 @@ class Meetings extends RestController {
                 [
                     'field' => 'meeting_name',
                     'label' => 'Meeting Name',
-                    'rules' => 'required|min_length[3]',
+                    'rules' => 'trim|required|min_length[3]',
                 ],
                 [
                     'field' => 'schedule_date',
                     'label' => 'Meeting Schedule Date',
-                    'rules' => 'required',
+                    'rules' => 'trim|required',
                 ],
                 [
                     'field' => 'schedule_start',
                     'label' => 'Meeting Start Time',
-                    'rules' => 'required',
+                    'rules' => 'trim|required',
                 ],
                 [
                     'field' => 'schedule_end',
                     'label' => 'Meeting End Time',
-                    'rules' => 'required',
+                    'rules' => 'trim|required',
+                ],
+                [
+                    'field' => 'password',
+                    'label' => 'Password',
+                    'rules' => 'trim',
                 ],
             ];
 
