@@ -180,12 +180,14 @@ class Meetings extends RestController {
                         );
                         $userLogs= $this->User_logs_model->create($dataLogs);
 
+                        unset($data['recipients']);
+
                         $meeting = $this->Meetings_model->create($data);
                         $this->response( [
                             'status'  => 'Sucess',
                             'message' => 'Success inserting data!',
                             'payload' => $meeting,
-                            'recipients' => json_encode($payload->recipients),
+                            'recipients' => $payload->recipients,
                         ], 200 );
                     }else{
                         $this->response( [
