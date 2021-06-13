@@ -7,7 +7,6 @@ class MY_Model extends CI_Model {
 
     public function get($where = null, $order = null, $join = null, $params = null)
     {
-
         # accept string but the default where is to the primary key
         if (!empty($where)) {
             if (!is_array($where)) {
@@ -326,11 +325,19 @@ class MY_Model extends CI_Model {
 
         return $this->db->affected_rows() > 0 ? true : false;
     }
+
 	public function create($fields, $return = true)
     {
         $this->db->insert($this->tbl, $fields);
         if ($return) {
             return $this->db->affected_rows() > 0 ? $this->get($this->db->insert_id()) : false;
         }
+    }
+
+    public function batch_insert($rows)
+    {
+        $this->db->insert_batch($this->tbl, $rows);
+
+        return $this->db->affected_rows();
     }
 }

@@ -169,52 +169,74 @@ class Meetings extends RestController {
                     ];
                     $checkConflictNotBetween = $this->Meetings_model->list_all($whereNotBetween);
                     
-                    if($checkConflictNotBetween){
+                    if ($checkConflictNotBetween) {
                         $conflict ++;
                     }
-                    if($conflict == 0){
-                        $dataLogs = array(
-                            'user_account_id' => $userID,
-                            'user_log_description' => "User created meeting",
-                            'created_at' => date('Y-m-d H:i:sa'),
-                        );
-                        $userLogs= $this->User_logs_model->create($dataLogs);
 
+                    if ($conflict == 0) {
+                        // Remove recipients from meeting data
                         unset($data['recipients']);
 
-                        $meeting = $this->Meetings_model->create($data);
-                        $this->response( [
-                            'status'  => 'Sucess',
-                            'message' => 'Success inserting data!',
-                            'payload' => $meeting,
-                            'recipients' => $payload->recipients,
-                        ], 200 );
-                    }else{
-                        $this->response( [
-                            'status'  =>'Error',
+                        $meeting = $this->Meetings_model->create($data, true);
+
+                        if ($meeting) {
+                            $recipients    = $payload->recipients;
+                            $notifications = [];
+
+                            foreach($recipients as $r) {
+                                $notifications[] = [
+                                    'meeting_id'               => $meeting['meeting_id'],
+                                    'sender_id'                => $userID,
+                                    'recipient_id'             => $r->value,
+                                    'notification_title'       => 'invited you to join',
+                                    'notification_description' => 'You have been invited to join this meeting. The password is <strong>' . $data['meeting_password'] . '</strong>',
+                                ];
+                            }
+
+                            if (!empty($notifications)) {
+                                $this->Notifications_model->batch_insert($notifications);
+                            }
+
+                            // insert into logs
+                            $dataLogs = array(
+                                'user_account_id' => $userID,
+                                'user_log_description' => "User created meeting",
+                                'created_at' => date('Y-m-d H:i:sa'),
+                            );
+                            $userLogs = $this->User_logs_model->create($dataLogs);
+
+                            $this->response([
+                                'status'  => 'Success',
+                                'message' => 'Success inserting data!',
+                                'payload' => $meeting,
+                            ], 200);
+                        }
+                    } else {
+                        $this->response([
+                            'status'  => 'Error',
                             'message' => 'Conflict schedule!'
-                        ], 400 );
+                        ], 400);
                     }
                     
                 } else {
-                    $this->response( [
-                        'status'  =>'Error',
+                    $this->response([
+                        'status'  => 'Error',
                         'message' => 'Schedule end must be greater than to schedule start!',
-                    ], 400 );
+                    ], 400);
                 }
 
             } else {
-                $this->response( [
-                    'status'  =>'Error ',
+                $this->response([
+                    'status'  => 'Error ',
                     'message' => 'Schedule start must be greater than or equal to current date!',
                     'conflict' => $startDateTime . ' ( Start ) | ' . $currentDateTime . ' ( Current Date )'
-                ], 400 );
+                ], 400);
             }
         } else {
-            $this->response( [
+            $this->response([
                 'status'  => 'Error',
 				'message' => 'Please check your data!'
-            ], 400 );
+            ], 400);
 		}
     }
 

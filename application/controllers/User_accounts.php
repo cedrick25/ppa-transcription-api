@@ -4,7 +4,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 use chriskacerguis\RestServer\RestController;
 
 class User_accounts extends RestController {
-	public function insert_post(){
+
+	public function insert_post()
+    {
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array();
@@ -105,6 +107,7 @@ class User_accounts extends RestController {
 		}
 		echo json_encode($response);
 	}
+
 	public function update_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
@@ -164,6 +167,7 @@ class User_accounts extends RestController {
             ], 404 );
 		}
 	}
+
 	public function profile_get(){
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->user_account_id;
@@ -229,9 +233,10 @@ class User_accounts extends RestController {
 	}
 
 	public function getAll() {
-        $limit  = $this->get('limit')  ?? null;
-        $offset = $this->get('offset') ?? null;
-        $like   = $this->get('like')   ?? null;
+        $limit   = $this->get('limit')   ?? null;
+        $offset  = $this->get('offset')  ?? null;
+        $like    = $this->get('like')    ?? null;
+        $exclude = $this->get('exclude') ?? null;
 
 		$join = [
 			['user_types', 	 'user_accounts.user_type_id = user_types.user_type_id', 	     'LEFT'],
@@ -246,21 +251,29 @@ class User_accounts extends RestController {
             ],
             'group_by' => 'user_accounts.user_account_id',
         ];
+
+        $where = null;
+
+        if ($exclude) {
+            $token  = $this->authorization_token->validateToken();
+            $userId = $token['data']->user_account_id;
+            $where  = ['user_accounts.user_account_id !=' => $userId];
+        }
 		
-		$users      = $this->User_accounts_model->list_all(null, $limit, $offset, null, $join, $params);
-		$total      = $this->User_accounts_model->list_all(null, null, null, null, null, $params = ['return_count' => true]);
+		$users      = $this->User_accounts_model->list_all($where, $limit, $offset, null, $join, $params);
+		$total      = $this->User_accounts_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
 		if($users){
 			$this->response([
-                'status'     =>  'Success',
-                'message'    =>  'Success fetching data!',
-                'payload'    =>  $users,
-                'limit'      =>  $limit,
-                'offset'     =>  $offset,
-                'like'       =>  $like,
-                'total'      =>  $total,
-                'totalPages' =>  $totalPages
+                'status'     => 'Success',
+                'message'    => 'Success fetching data!',
+                'payload'    => $users,
+                'limit'      => $limit,
+                'offset'     => $offset,
+                'like'       => $like,
+                'total'      => $total,
+                'totalPages' => $totalPages
             ], 200);
 		}else{
 			
@@ -292,43 +305,44 @@ class User_accounts extends RestController {
 				if ($userpass == $payload->password) {
 					
 					$data = array(
-						'user_account_id' 			=> 	$result['user_account_id'],
-						'user_log_description' 	=> 	"Logged in user",
-						'created_at' 	=> 	date('Y-m-d H:i:sa'),
+						'user_account_id' 	   => $result['user_account_id'],
+						'user_log_description' => 'Logged in user',
+						'created_at' 	       => date('Y-m-d H:i:sa'),
 					);
 					$userLogs= $this->User_logs_model->create($data);
 
 					$this->load->library('Authorization_Token');
 
-					$token_data['user_account_id'] 			  = $result['user_account_id'];
-					$token_data['email_address'] = $result['email_address'];
-					$token_data['password'] 	  = $result['password'];
-					$token_data['user_type_id'] 	  = $result['user_type_id'];
-					$token_data['first_name'] 		  = $result['first_name'];
-					$token_data['last_name'] 		  = $result['last_name'];
+					$token_data['user_account_id'] = $result['user_account_id'];
+					$token_data['email_address']   = $result['email_address'];
+					$token_data['password'] 	   = $result['password'];
+					$token_data['user_type_id']    = $result['user_type_id'];
+					$token_data['first_name'] 	   = $result['first_name'];
+					$token_data['last_name'] 	   = $result['last_name'];
+
 					$password_token = $this->authorization_token->generateToken($token_data);
 					
-						$this->response( [
-							'status' 	=> 'Success',
-							'message' 	=> 'Success fetching user data!',
-							'payload' 	=> array(
+						$this->response([
+							'status'  => 'Success',
+							'message' => 'Success fetching user data!',
+							'payload' => [
 								'role' 	=> $result['user_type_description'],
 								'token' => $password_token,
 								'email' => $result['email_address'],
-							)
-						], 200 );
+                            ]
+						], 200);
 
 				} else {
 					$this->response( [
-						'status'=>"Error",
-						'message'=>'The email or password you entered did not match our records. Please double-check and try again.'
+						'status'  => 'Error',
+						'message' => 'The email or password you entered did not match our records. Please double-check and try again.'
 					], 404 );
 				}
 
 			}else{
 				$this->response( [
-					'status'=>"Error",
-					'message'=>'The email or password you entered did not match our records. Please double-check and try again.'
+					'status'  => 'Error',
+					'message' => 'The email or password you entered did not match our records. Please double-check and try again.'
 				], 404 );
 			}
 		}
