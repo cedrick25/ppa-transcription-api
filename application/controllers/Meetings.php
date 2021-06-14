@@ -144,6 +144,7 @@ class Meetings extends RestController {
                     
                     $conflict = 0;
                     $whereStartBetween = [
+                        'schedule_date'       => $data['schedule_date'],
                         'schedule_start <='   => date('H:i', strtotime($payload->schedule_start)),
                         'schedule_end >='     => date('H:i', strtotime($payload->schedule_start)),
                     ];
@@ -154,6 +155,7 @@ class Meetings extends RestController {
                     }
 
                     $whereEndBetween = [
+                        'schedule_date'       => $data['schedule_date'],
                         'schedule_start <='   => date('H:i', strtotime($payload->schedule_end)),
                         'schedule_end >='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
@@ -164,6 +166,7 @@ class Meetings extends RestController {
                     }
 
                     $whereNotBetween = [
+                        'schedule_date'       => $data['schedule_date'],
                         'schedule_start >='   => date('H:i', strtotime($payload->schedule_start)),
                         'schedule_end <='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
@@ -579,7 +582,7 @@ class Meetings extends RestController {
                 if ($data['schedule_end'] > $data['schedule_start']) {
                     $dataClear = array(
                         'schedule_start' 	 => "",
-                        'schedule_end' 	 => "",
+                        'schedule_end' 	     => "",
                     );
                     $where = [
                         'meeting_id' => $payload->meeting_id
@@ -589,6 +592,7 @@ class Meetings extends RestController {
 
                     $conflict = 0;
                     $whereStartBetween = [
+                        'schedule_date'       => $data['schedule_date'],
                         'schedule_start <='   => date('H:i', strtotime($payload->schedule_start)),
                         'schedule_end >='     => date('H:i', strtotime($payload->schedule_start)),
                     ];
@@ -598,6 +602,7 @@ class Meetings extends RestController {
                     }
 
                     $whereEndBetween = [
+                        'schedule_date'       => $data['schedule_date'],
                         'schedule_start <='   => date('H:i', strtotime($payload->schedule_end)),
                         'schedule_end >='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
@@ -607,6 +612,7 @@ class Meetings extends RestController {
                     }
 
                     $whereNotBetween = [
+                        'schedule_date'       => $data['schedule_date'],
                         'schedule_start >='   => date('H:i', strtotime($payload->schedule_start)),
                         'schedule_end <='     => date('H:i', strtotime($payload->schedule_end)),
                     ];
