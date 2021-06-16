@@ -60,7 +60,7 @@ class Meetings extends RestController {
             '
         ];
 
-		$meetings   = $this->Meetings_model->list_all(null, $limit, $offset, null, $join, $params);
+		$meetings   = $this->Meetings_model->list_all(null, $limit, $offset, 'meetings.schedule_date, meetings.schedule_start', $join, $params);
 		$total      = $this->Meetings_model->list_all(null, null, null, null, $join, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
