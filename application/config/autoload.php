@@ -144,4 +144,5 @@ $autoload['model'] = array(
     'Notifications_model',
     'System_codes_model',
     'Field_office_model',
+    'Position_model',
 );

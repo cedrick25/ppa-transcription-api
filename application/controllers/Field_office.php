@@ -90,7 +90,7 @@ class Field_office extends RestController {
             if ($fo) {
                 $dataLogs = array(
                     'user_account_id' => $userIDFromToken,
-                    'user_log_description' => "User created region",
+                    'user_log_description' => "User created field office",
                     'created_at' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs = $this->User_logs_model->create($dataLogs);
@@ -162,7 +162,7 @@ class Field_office extends RestController {
             if ($sc) {
                 $dataLogs = array(
                     'user_account_id' => $userIDFromToken,
-                    'user_log_description' => "User updated region",
+                    'user_log_description' => "User updated field office",
                     'old_values' => $userLogsGet['NAME']. " | " .$userLogsGet['REGION'],
                     'new_values' => $data['NAME']. " | " .$data['REGION'],
                     'created_at' => date('Y-m-d H:i:sa'),

@@ -10,7 +10,7 @@ class User_accounts extends RestController {
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
 			$data = array();
-			$required_param = 5;
+			$required_param = 6;
 			$where = [
 				'email_address' => $payload->email_address,
 			];
@@ -33,6 +33,10 @@ class User_accounts extends RestController {
 			}
 			if(isset($payload->field_office_id) && !empty($payload->field_office_id)){
 				$data = array_merge($data, array('field_office_id' => $payload->field_office_id));
+				$required_param--;
+			}
+			if(isset($payload->position_id) && !empty($payload->position_id)){
+				$data = array_merge($data, array('position_id' => $payload->position_id));
 				$required_param--;
 			}
 			if(isset($payload->password) && !empty($payload->password)){
@@ -111,18 +115,22 @@ class User_accounts extends RestController {
 	public function update_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
-			$email_address  = $payload->email_address  	?? null;
-			$user_type_id  	= $payload->user_type_id  	?? null;
+			$email_address   = $payload->email_address   ?? null;
+			$user_type_id  	 = $payload->user_type_id  	 ?? null;
+			$field_office_id = $payload->field_office_id ?? null;
+			$position_id  	 = $payload->position_id  	 ?? null;
 
-			$first_name     = $payload->first_name    	?? null;
-			$middle_name    = $payload->middle_name    	?? null;
-			$last_name    	= $payload->last_name    	?? null;
-			$suffix    		= $payload->suffix    		?? null;
-			$contact_number = $payload->contact_number  ?? null;
+			$first_name      = $payload->first_name    	 ?? null;
+			$middle_name     = $payload->middle_name     ?? null;
+			$last_name     	 = $payload->last_name    	 ?? null;
+			$suffix    		 = $payload->suffix    		 ?? null;
+			$contact_number  = $payload->contact_number  ?? null;
 
             $data = array(
-                'email_address'  => $email_address,
-                'user_type_id' 	 => $user_type_id,
+                'email_address' 	=> $email_address,
+				'user_type_id' 	 	=> $user_type_id,
+                'field_office_id' 	=> $field_office_id,
+                'position_id' 	 	=> $position_id,
             );
             $data2 = array(
                 'first_name' 	 	=> $first_name,
@@ -171,8 +179,11 @@ class User_accounts extends RestController {
 		$userIDFromToken = $decodedToken['data']->user_account_id;
 		
 		$join = [
-			['user_types', 				'user_accounts.user_type_id = user_types.user_type_id', 	'LEFT'],
-			['user_details', 	'user_accounts.user_account_id = user_details.user_account_id', 'LEFT']
+			['user_types', 	  'user_accounts.user_type_id = user_types.user_type_id', 	'LEFT'],
+			['user_details',  'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
+			['field_office',  'user_accounts.field_office_id = field_office.ID', 'LEFT'],
+			['position',      'user_accounts.position_id     = position.position_id', 'LEFT'],
+			// ['system_codes', 'field_office.ID = system_codes.ID', 'LEFT'],
 		];
 		$where = [
 			'user_accounts.user_account_id' => $userIDFromToken,
@@ -207,9 +218,10 @@ class User_accounts extends RestController {
 		$userId = $this->get('user_account_id');
 		
 		$join  = [
-			['user_types',   'user_accounts.user_type_id = user_types.user_type_id',         'LEFT'],
+			['user_types',   'user_accounts.user_type_id    = user_types.user_type_id',         'LEFT'],
 			['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 			['field_office', 'user_accounts.field_office_id = field_office.ID', 'LEFT'],
+			['position',     'user_accounts.position_id     = position.position_id', 'LEFT'],
 			// ['system_codes', 'field_office.ID = system_codes.ID', 'LEFT'],
 		];
 		$where = [
@@ -242,6 +254,7 @@ class User_accounts extends RestController {
 			['user_types', 	 'user_accounts.user_type_id = user_types.user_type_id', 	     'LEFT'],
 			['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 			['field_office', 'user_accounts.field_office_id = field_office.ID', 'LEFT'],
+			['position',     'user_accounts.position_id     = position.position_id', 'LEFT'],
 			// ['system_codes', 'field_office.ID = system_codes.ID', 'LEFT'],
 		];
 		$params = [
