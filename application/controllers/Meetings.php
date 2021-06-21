@@ -255,9 +255,9 @@ class Meetings extends RestController {
         if (!$checkIfExist) {
             
             $data = array(
-                'meeting_id'          =>      $this->get( 'meeting_id' ),
-                'user_account_id'         =>      $userIDFromToken,
-                'created_at'  =>      date('Y-m-d H:i:sa')
+                'meeting_id'        =>      $this->get( 'meeting_id' ),
+                'user_account_id'   =>      $userIDFromToken,
+                'created_at'        =>      date('Y-m-d H:i:sa')
             );
 
             $joinMeeting = $this->Participants_model->create($data);

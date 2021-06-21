@@ -142,4 +142,6 @@ $autoload['model'] = array(
     'Statements_model', 
     'User_logs_model',
     'Notifications_model',
+    'System_codes_model',
+    'Field_office_model',
 );
