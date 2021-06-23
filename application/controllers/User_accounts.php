@@ -361,6 +361,62 @@ class User_accounts extends RestController {
 				], 404 );
 			}
 		}
-
 	}
+    public function updatePass_post(){
+		$payload = json_decode(file_get_contents('php://input'));
+		$decodedToken = $this->authorization_token->validateToken();
+		$userID = $decodedToken['data']->user_account_id;
+		if ($payload != null) {
+            $result = $this->User_accounts_model->get($userID);
+			$userpass = $this->encryption->decrypt($result['password']);
+			if ($payload->old_password == $userpass) {
+				if ($payload->new_password == $payload->new_password_confirmation) {
+					$data = array(
+						"password" => $this->encryption->encrypt($payload->new_password),
+					);
+					$pass = $this->User_accounts_model->update($data, $userID);
+					if ($pass) {
+						$this->response([
+							'status'  => 'Success',
+							'message' => 'Success updating password!',
+						], 200);
+					}
+				} else {
+					$this->response( [
+						'status'  => 'Error',
+						'message' => 'The new password is not match. Please double-check and try again.'
+					], 404 );
+				}
+
+			} else {
+				$this->response( [
+					'status'  => 'Error',
+					'message' => 'The current password you entered did not match our records. Please double-check and try again.'
+				], 404 );
+			}
+		}
+    }
+    public function updateUserPass_post(){
+		$payload = json_decode(file_get_contents('php://input'));
+        $id   = $this->get('id')   ?? null;
+		if ($payload != null) {
+			if ($payload->new_password == $payload->new_password_confirmation) {
+				$data = array(
+					"password" => $this->encryption->encrypt($payload->new_password),
+				);
+				$pass = $this->User_accounts_model->update($data, $id);
+				if ($pass) {
+					$this->response([
+						'status'  => 'Success',
+						'message' => 'Success updating password!',
+					], 200);
+				}
+			} else {
+				$this->response( [
+					'status'  => 'Error',
+					'message' => 'The new password is not match. Please double-check and try again.'
+				], 404 );
+			}
+		}
+    }
 }
