@@ -203,6 +203,70 @@ class User_accounts extends RestController {
 			], 404);
 		}
 	}
+	public function updateProfile_post(){
+		$payload = json_decode(file_get_contents('php://input'));
+		$decodedToken = $this->authorization_token->validateToken();
+		$userID = $decodedToken['data']->user_account_id;
+
+		if ($payload != null) {
+			$email_address   = $payload->email_address   ?? null;
+			$user_type_id  	 = $payload->user_type_id  	 ?? null;
+			$field_office_id = $payload->field_office_id ?? null;
+			$position_id  	 = $payload->position_id  	 ?? null;
+
+			$first_name      = $payload->first_name    	 ?? null;
+			$middle_name     = $payload->middle_name     ?? null;
+			$last_name     	 = $payload->last_name    	 ?? null;
+			$suffix    		 = $payload->suffix    		 ?? null;
+			$contact_number  = $payload->contact_number  ?? null;
+
+            $data = array(
+                'email_address' 	=> $email_address,
+				'user_type_id' 	 	=> $user_type_id,
+                'field_office_id' 	=> $field_office_id,
+                'position_id' 	 	=> $position_id,
+            );
+            $data2 = array(
+                'first_name' 	 	=> $first_name,
+                'middle_name' 	 	=> $middle_name,
+                'last_name' 	 	=> $last_name,
+				'contact_number' 	=> $contact_number,
+            );
+            $where = [
+                'user_account_id' => $userID,
+            ];
+			$updateUserAccount= $this->User_accounts_model->update($data, $where);
+			$updateUserAccountDetails = $this->User_details_model->update($data2, $where);
+			if($updateUserAccount || $updateUserAccountDetails){
+				
+				$userLogsGet = $this->Meetings_model->get($where);
+				$userlogsData = array(
+					'user_account_id' => $payload->user_account_id,
+					'user_log_description' => "User updated profile",
+					'old_values' => '',
+					'new_values' => '',
+					'created_at' => date('Y-m-d H:i:sa'),
+				);
+				$userLogs= $this->User_logs_model->create($userlogsData);
+
+				$this->response( [
+					'status'  => 'Success',
+					'message' => 'Success updating data!',
+				], 200 );
+			}else{
+				$this->response( [
+					'status'  => 'Error',
+					'message' => 'Error on updating data account!',
+				], 404 );
+			}
+		
+        } else {
+            $this->response( [
+                'status'  => 'Error',
+				'message' => 'Please check your data!',
+            ], 404 );
+		}
+	}
 
     public function get_get() {
         $userId = $this->get('user_account_id');
