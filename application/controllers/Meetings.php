@@ -382,7 +382,7 @@ class Meetings extends RestController {
             $userLogs = $this->User_logs_model->create($userlogsData);
 
             // Remove recipients from meeting data
-            unset($data['recipients']);
+            unset($data['recipients'], $data['user_account_id']);
 
             $updateMeeting = $this->Meetings_model->update($data, $data['meeting_id']);
 
