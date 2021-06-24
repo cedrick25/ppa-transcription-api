@@ -58,7 +58,7 @@ class User_types extends RestController {
 		}
 		
 	}
-	public function fetchAllUsertypes_get(){
+	public function get_get(){
 		
 		$user= $this->User_types_model->list_all();
 
