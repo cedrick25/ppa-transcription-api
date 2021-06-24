@@ -49,18 +49,6 @@ class System_codes extends RestController {
 		if ($payload != null) {
             $data   = (array) $payload;
 			$where = [
-				'KEY_' => $data['KEY_'],
-			];
-			$checkkey = $this->System_codes_model->get($where);
-			if($checkkey){
-					$this->response( [
-						'status' => 'Erorr',
-						'message' => 'Key already existing!',
-					], 404);
-				
-				exit();
-			}
-			$where = [
 				'VALUE_' => $data['VALUE_'],
 			];
 			$checkvalue = $this->System_codes_model->get($where);
@@ -72,12 +60,8 @@ class System_codes extends RestController {
 				
 				exit();
 			}
+
             $config = [
-                [
-                    'field' => 'KEY_',
-                    'label' => 'Key region',
-                    'rules' => 'trim|required',
-                ],
                 [
                     'field' => 'VALUE_',
                     'label' => 'Value region',
@@ -94,6 +78,10 @@ class System_codes extends RestController {
                 'errors'  => $this->form_validation->error_array()
             ], 400);
             
+            $key = strtoupper(str_replace(' ', '_', $data['VALUE_']));
+            $key_val = "REGION_". $key;
+            
+            $data['KEY_'] = $key_val;
             $data['CREATEDBY'] = $userIDFromToken;
             $data['CREATEDATE '] = date('Y-m-d H:i:sa');
             $data['CATEGORY_'] = "REGION";
