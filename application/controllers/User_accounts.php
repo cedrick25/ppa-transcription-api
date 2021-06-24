@@ -115,28 +115,28 @@ class User_accounts extends RestController {
 	public function update_post(){
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
-			$email_address   = $payload->email_address   ?? null;
-			$user_type_id  	 = $payload->user_type_id  	 ?? null;
-			$field_office_id = $payload->field_office_id ?? null;
-			$position_id  	 = $payload->position_id  	 ?? null;
+			$email_address   = 	$payload->email_address   ?? null;
+			$user_type_id  	 = 	$payload->user_type_id    ?? null;
+			$field_office_id = 	$payload->field_office_id ?? null;
+			$position_id  	 = 	$payload->position_id  	  ?? null;
 
-			$first_name      = $payload->first_name    	 ?? null;
-			$middle_name     = $payload->middle_name     ?? null;
-			$last_name     	 = $payload->last_name    	 ?? null;
-			$suffix    		 = $payload->suffix    		 ?? null;
-			$contact_number  = $payload->contact_number  ?? null;
+			$first_name      = 	$payload->first_name      ?? null;
+			$middle_name     = 	$payload->middle_name     ?? null;
+			$last_name     	 = 	$payload->last_name    	  ?? null;
+			$suffix    		 = 	$payload->suffix    	  ?? null;
+			$contact_number  = 	$payload->contact_number  ?? null;
 
             $data = array(
-                'email_address' 	=> $email_address,
-				'user_type_id' 	 	=> $user_type_id,
-                'field_office_id' 	=> $field_office_id,
-                'position_id' 	 	=> $position_id,
+                'email_address' 	=>  $email_address,
+				'user_type_id' 	 	=>  $user_type_id,
+                'field_office_id' 	=>  $field_office_id,
+                'position_id' 	 	=>  $position_id,
             );
             $data2 = array(
-                'first_name' 	 	=> $first_name,
-                'middle_name' 	 	=> $middle_name,
-                'last_name' 	 	=> $last_name,
-				'contact_number' 	=> $contact_number,
+                'first_name' 	 	=>  $first_name,
+                'middle_name' 	 	=>  $middle_name,
+                'last_name' 	 	=>  $last_name,
+				'contact_number' 	=>  $contact_number,
             );
             $where = [
                 'user_account_id' => $payload->user_account_id,
@@ -241,7 +241,7 @@ class User_accounts extends RestController {
 				
 				$userLogsGet = $this->Meetings_model->get($where);
 				$userlogsData = array(
-					'user_account_id' => $payload->user_account_id,
+					'user_account_id' => $userID,
 					'user_log_description' => "User updated profile",
 					'old_values' => '',
 					'new_values' => '',
