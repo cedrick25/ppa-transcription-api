@@ -36,6 +36,7 @@ class Meetings extends RestController {
         $limit  = $this->get('limit')  ?? null;
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
+
 		$join = [
 			['user_accounts', 'meetings.user_account_id = user_accounts.user_account_id', 'LEFT'],
 			['user_details',  'meetings.user_account_id = user_details.user_account_id',  'LEFT'],
@@ -518,17 +519,23 @@ class Meetings extends RestController {
         $join = [
             ['user_details', 'statements.user_account_id = user_details.user_account_id', 'LEFT']
         ];
-        if ($date_start == null && $date_end == null) {
-            $where = [
-                'statements.meeting_id' => $this->get( 'meeting_id' ),
-            ];
-        } else {
-            $where = [
-                'statements.meeting_id' => $this->get( 'meeting_id' ),
-                // 'created_at >=' => date('H:i', strtotime($date_start)),
-                // 'created_at <=' => date('H:i', strtotime($date_end))
-            ];
-        }
+
+        $where = [
+            'deleted_at' => null,
+            'statements.meeting_id' => $this->get( 'meeting_id' ),
+        ];
+
+        // if ($date_start == null && $date_end == null) {
+        //     $where = [
+        //         'statements.meeting_id' => $this->get( 'meeting_id' ),
+        //     ];
+        // } else {
+        //     $where = [
+        //         'statements.meeting_id' => $this->get( 'meeting_id' ),
+        //         // 'created_at >=' => date('H:i', strtotime($date_start)),
+        //         // 'created_at <=' => date('H:i', strtotime($date_end))
+        //     ];
+        // }
         // echo json_encode($where);
         // exit();
         $params = [
@@ -654,7 +661,8 @@ class Meetings extends RestController {
         }
     }
 
-    public function updateTranscription_post(){
+    public function updateTranscription_post()
+    {
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->user_account_id;
 		$payload = json_decode(file_get_contents('php://input'));
@@ -678,21 +686,65 @@ class Meetings extends RestController {
                 );
                 $userLogs= $this->User_logs_model->create($userlogsData);
 
-                $this->response( [
+                $this->response([
                     'status'  => 'Success',
                     'message' => 'Success updating data!',
-                ], 200 );
+                ], 200);
             }else{
-                $this->response( [
+                $this->response([
                     'status'  => 'Error',
                     'message' => 'Error updating data!'
-                ], 404 );
+                ], 404);
             }     
         } else {
-            $this->response( [
+            $this->response([
                 'status'  => 'Error',
 				'message' => 'Please check your data!'
-            ], 404 );
+            ], 404);
+		}
+    }
+
+    public function deleteTranscription_post()
+    {
+		$decodedToken = $this->authorization_token->validateToken();
+		$userIDFromToken = $decodedToken['data']->user_account_id;
+		$payload = json_decode(file_get_contents('php://input'));
+        if ($payload != null) {
+            
+            $data  = [
+                'deleted_at'   => date('Y-m-d H:i:sa')
+            ];
+            $where = [
+                'statement_id' => $payload->statement_id
+            ];
+            $userLogsGet = $this->Statements_model->get($where);
+            $updateTranscription = $this->Statements_model->update($data, $where);
+            
+            if($updateTranscription){
+                $userlogsData = array(
+                    'user_account_id' => $userIDFromToken,
+                    'user_log_description' => "User deleted transcription",
+                    'old_values' => $userLogsGet['transcription'],
+                    'new_values' => $payload->statement_id,
+                    'created_at' => date('Y-m-d H:i:sa'),
+                );
+                $userLogs= $this->User_logs_model->create($userlogsData);
+
+                $this->response([
+                    'status'  => 'Success',
+                    'message' => 'Success updating data!',
+                ], 200);
+            }else{
+                $this->response([
+                    'status'  => 'Error',
+                    'message' => 'Error updating data!'
+                ], 404);
+            }     
+        } else {
+            $this->response([
+                'status'  => 'Error',
+				'message' => 'Please check your data!'
+            ], 404);
 		}
     }
 }
