@@ -544,7 +544,7 @@ class Meetings extends RestController {
         ];
         
         $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, 'statements.created_at DESC', $join, $params);
-		$total = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
+		$total = $this->Statements_model->list_all($where, null, null, null, null, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
         if($listAllTranscription){
             $this->response( [
@@ -587,7 +587,7 @@ class Meetings extends RestController {
         ];
 
         $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, null, $join, $params);
-		$total = $this->Statements_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
+		$total = $this->Statements_model->list_all($where, null, null, null, null, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
          
         if($listAllTranscription){
@@ -639,7 +639,7 @@ class Meetings extends RestController {
         ];
         
         $listAllParticipantsBymeeting_id = $this->Participants_model->list_all($where, $limit, $offset, null, $join, $params);
-		$total = $this->Participants_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
+		$total = $this->Participants_model->list_all($where, null, null, null, null, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
         if($listAllParticipantsBymeeting_id){

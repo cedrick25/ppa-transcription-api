@@ -290,6 +290,7 @@ class User_accounts extends RestController {
 		];
 		$where = [
 			'user_accounts.user_account_id' => $userId,
+			'user_accounts.deleted_at'      => null,
 		];
 
 		$user = $this->User_accounts_model->get($where, null, $join);
@@ -314,6 +315,10 @@ class User_accounts extends RestController {
         $like    = $this->get('like')    ?? null;
         $exclude = $this->get('exclude') ?? null;
 
+        $where = [
+            'deleted_at' => null,
+        ];
+
 		$join = [
 			['user_types', 	 'user_accounts.user_type_id = user_types.user_type_id', 	     'LEFT'],
 			['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
@@ -331,12 +336,10 @@ class User_accounts extends RestController {
             'group_by' => 'user_accounts.user_account_id',
         ];
 
-        $where = null;
-
         if ($exclude) {
             $token  = $this->authorization_token->validateToken();
             $userId = $token['data']->user_account_id;
-            $where  = ['user_accounts.user_account_id !=' => $userId];
+            $where['user_accounts.user_account_id !='] = $userId;
         }
 		
 		$users      = $this->User_accounts_model->list_all($where, $limit, $offset, null, $join, $params);
