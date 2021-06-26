@@ -156,21 +156,10 @@ class System_codes extends RestController {
 
 		if ($payload != null) {
             $data  = (array) $payload;
-			$where = [
-				'KEY_'      => $data['KEY_'],
-                'deleted_at' => null
-			];
-			$checkkey = $this->System_codes_model->get($where);
-			if($checkkey){
-					$this->response( [
-						'status' => 'Erorr',
-						'message' => 'Key already existing!',
-					], 404);
-				
-				exit();
-			}
+
 			$where = [
 				'VALUE_' => $data['VALUE_'],
+                'deleted_at' => null
 			];
 			$checkvalue = $this->System_codes_model->get($where);
 			if($checkvalue){
@@ -181,15 +170,11 @@ class System_codes extends RestController {
 				
 				exit();
 			}
+
             $config = [
                 [
                     'field' => 'ID',
                     'label' => 'ID',
-                    'rules' => 'required',
-                ],
-                [
-                    'field' => 'KEY_',
-                    'label' => 'Key region',
                     'rules' => 'required',
                 ],
                 [
@@ -208,6 +193,10 @@ class System_codes extends RestController {
                 'errors'  => $this->form_validation->error_array()
             ], 400);
             
+            $key = strtoupper(str_replace(' ', '_', $data['VALUE_']));
+            $key_val = "REGION_". $key;
+            
+            $data['KEY_'] = $key_val;
             $data['UPDATEDATE'] = date('Y-m-d H:i:sa');
 
             $userLogsGet = $this->System_codes_model->get($data['ID']);
