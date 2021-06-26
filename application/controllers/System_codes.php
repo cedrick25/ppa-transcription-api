@@ -23,7 +23,7 @@ class System_codes extends RestController {
         $like    = $this->get('like')    ?? null;
         $exclude = $this->get('exclude') ?? null;
 
-        $where = ['deleted_at' => null];
+        $where = ['system_codes.deleted_at' => null];
 
 		$params = [
             'like'     => [
@@ -31,9 +31,14 @@ class System_codes extends RestController {
                 ['system_codes.VALUE_', $like, null, 'or'],
             ],
             'group_by' => 'system_codes.ID',
+            'select'   => '
+                system_codes.ID AS region_id,
+                system_codes.VALUE_ AS region_name,
+                system_codes.CREATEDATE AS created_at,
+            ',
         ];
         
-		$sc         = $this->System_codes_model->list_all($where, $limit, $offset, 'CREATEDATE DESC', null, $params);
+		$sc         = $this->System_codes_model->list_all($where, $limit, $offset, 'created_at DESC', null, $params);
 		$total      = $this->System_codes_model->list_all($where, null, null, null, null, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
@@ -56,14 +61,22 @@ class System_codes extends RestController {
 		}
 	}
 
-    public function getByID($id) {
-		
+    public function getByID($id) 
+    {
 		$where = [
 			'system_codes.ID'         => $id,
 			'system_codes.deleted_at' => null,
 		];
 
-		$row = $this->System_codes_model->get($where);
+        $params = [
+            'select'   => '
+                system_codes.ID AS region_id,
+                system_codes.VALUE_ AS region_name,
+                system_codes.CREATEDATE AS created_at,
+            ',
+        ];
+
+		$row = $this->System_codes_model->get($where, null, null, $params);
 
 		if ($row) {
 			$this->response([
@@ -257,7 +270,7 @@ class System_codes extends RestController {
                 'field_office.deleted_at' => null,
             ];
 
-            $join = ['field_office', 'field_office.REGION = system_codes.ID', 'LEFT'];
+            $join = ['field_office', 'field_office.REGION = system_codes.ID'];
             
             $dependentOffices = $this->System_codes_model->list_all($where, null, null, null, $join);
 

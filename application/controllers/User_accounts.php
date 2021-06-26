@@ -286,8 +286,8 @@ class User_accounts extends RestController {
 			['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 			['field_office', 'user_accounts.field_office_id = field_office.ID', 'LEFT'],
 			['position',     'user_accounts.position_id     = position.position_id', 'LEFT'],
-			// ['system_codes', 'field_office.ID = system_codes.ID', 'LEFT'],
 		];
+
 		$where = [
 			'user_accounts.user_account_id' => $userId,
 			'user_accounts.deleted_at'      => null,
@@ -316,7 +316,7 @@ class User_accounts extends RestController {
         $exclude = $this->get('exclude') ?? null;
 
         $where = [
-            'deleted_at' => null,
+            'user_accounts.deleted_at' => null,
         ];
 
 		$join = [
