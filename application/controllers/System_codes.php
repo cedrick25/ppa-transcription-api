@@ -33,7 +33,7 @@ class System_codes extends RestController {
             'group_by' => 'system_codes.ID',
         ];
         
-		$sc         = $this->System_codes_model->list_all($where, $limit, $offset, null, null, $params);
+		$sc         = $this->System_codes_model->list_all($where, $limit, $offset, 'CREATEDATE DESC', null, $params);
 		$total      = $this->System_codes_model->list_all($where, null, null, null, null, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
@@ -265,6 +265,7 @@ class System_codes extends RestController {
             $where = [
                 'system_codes.ID'         => $data['region_id'],
                 'system_codes.deleted_at' => null,
+                'field_office.deleted_at' => null,
             ];
 
             $join = ['field_office', 'field_office.REGION = system_codes.ID', 'LEFT'];
