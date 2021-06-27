@@ -324,16 +324,28 @@ class User_accounts extends RestController {
 			['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 			['field_office', 'user_accounts.field_office_id = field_office.ID', 'LEFT'],
 			['position',     'user_accounts.position_id     = position.position_id', 'LEFT'],
-			// ['system_codes', 'field_office.ID = system_codes.ID', 'LEFT'],
 		];
+
 		$params = [
             'like'     => [
                 ['user_accounts.email_address', $like],
                 ['user_details.first_name', $like, null, 'or'],
                 ['user_details.last_name', $like, null, 'or'],
                 ['user_types.user_type_description', $like, null, 'or'],
+                ['field_office.NAME', $like, null, 'or'],
+                ['position.position_name', $like, null, 'or'],
             ],
             'group_by' => 'user_accounts.user_account_id',
+            'select'   => '
+                user_accounts.user_account_id,
+                user_details.first_name,
+                user_details.last_name,
+                user_accounts.email_address,
+                user_types.user_type_description,
+                field_office.NAME AS office_name,
+                position.position_name,
+                user_details.created_at,
+            ',
         ];
 
         if ($exclude) {
