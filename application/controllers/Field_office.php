@@ -107,6 +107,7 @@ class Field_office extends RestController {
             $data   = (array) $payload;
 			$where = [
 				'NAME' => $data['NAME'],
+                // 'deleted_at' => null,
 			];
 			$checkname = $this->Field_office_model->get($where);
 			if($checkname){
@@ -175,6 +176,7 @@ class Field_office extends RestController {
             $data   = (array) $payload;
 			$where = [
 				'NAME' => $data['NAME'],
+                // 'deleted_at' => null,
 			];
 			$checkkey = $this->Field_office_model->get($where);
 			if($checkkey){

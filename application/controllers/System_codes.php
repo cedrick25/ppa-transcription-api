@@ -101,7 +101,7 @@ class System_codes extends RestController {
             $data  = (array) $payload;
 			$where = [
 				'VALUE_'     => $data['VALUE_'],
-                'deleted_at' => null,
+                // 'deleted_at' => null,
 			];
 			$checkvalue = $this->System_codes_model->get($where);
 			if($checkvalue){
@@ -172,7 +172,7 @@ class System_codes extends RestController {
 
 			$where = [
 				'VALUE_' => $data['VALUE_'],
-                'deleted_at' => null
+                // 'deleted_at' => null,
 			];
 			$checkvalue = $this->System_codes_model->get($where);
 			if($checkvalue){

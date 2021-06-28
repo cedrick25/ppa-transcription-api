@@ -112,69 +112,141 @@ class User_accounts extends RestController {
 		echo json_encode($response);
 	}
 
-	public function update_post(){
+	public function update_post()
+    {
 		$payload = json_decode(file_get_contents('php://input'));
+
 		if ($payload != null) {
-			$email_address   = 	$payload->email_address   ?? null;
-			$user_type_id  	 = 	$payload->user_type_id    ?? null;
-			$field_office_id = 	$payload->field_office_id ?? null;
-			$position_id  	 = 	$payload->position_id  	  ?? null;
 
-			$first_name      = 	$payload->first_name      ?? null;
-			$middle_name     = 	$payload->middle_name     ?? null;
-			$last_name     	 = 	$payload->last_name    	  ?? null;
-			$suffix    		 = 	$payload->suffix    	  ?? null;
-			$contact_number  = 	$payload->contact_number  ?? null;
-
-            $data = array(
-                'email_address' 	=>  $email_address,
-				'user_type_id' 	 	=>  $user_type_id,
-                'field_office_id' 	=>  $field_office_id,
-                'position_id' 	 	=>  $position_id,
-            );
-            $data2 = array(
-                'first_name' 	 	=>  $first_name,
-                'middle_name' 	 	=>  $middle_name,
-                'last_name' 	 	=>  $last_name,
-				'contact_number' 	=>  $contact_number,
-            );
-            $where = [
-                'user_account_id' => $payload->user_account_id,
+            $data   = (array) $payload;
+            $config = [
+                [
+                    'field' => 'user_account_id',
+                    'label' => 'User Account ID',
+                    'rules' => 'trim|required|numeric',
+                ],
+                [
+                    'field' => 'first_name',
+                    'label' => 'First Name',
+                    'rules' => 'trim|required|min_length[2]',
+                ],
+                [
+                    'field' => 'middle_name',
+                    'label' => 'Middle Name',
+                    'rules' => 'trim',
+                ],
+                [
+                    'field' => 'last_name',
+                    'label' => 'Last Name',
+                    'rules' => 'trim|required|min_length[2]',
+                ],
+                [
+                    'field' => 'contact_number',
+                    'label' => 'Contact Number',
+                    'rules' => 'trim|numeric',
+                ],
+                [
+                    'field' => 'user_type_id',
+                    'label' => 'User Type ID',
+                    'rules' => 'trim|required|numeric',
+                ],
+                [
+                    'field' => 'user_type_id',
+                    'label' => 'User Type',
+                    'rules' => 'trim|required|numeric',
+                ],
+                [
+                    'field' => 'field_office_id',
+                    'label' => 'Office',
+                    'rules' => 'trim|required|numeric',
+                ],
+                [
+                    'field' => 'position_id',
+                    'label' => 'Position',
+                    'rules' => 'trim|required|numeric',
+                ],
+                [
+                    'field' => 'password',
+                    'label' => 'Password',
+                    'rules' => 'trim',
+                ],
             ];
-			$updateUserAccount= $this->User_accounts_model->update($data, $where);
-			$updateUserAccountDetails = $this->User_details_model->update($data2, $where);
-			if($updateUserAccount || $updateUserAccountDetails){
-				
-				$userLogsGet = $this->Meetings_model->get($where);
+
+            if (isset($data['password'])) {
+                $config[] = [
+                    'field' => 'password_confirmation',
+                    'label' => 'Password Confirmation',
+                    'rules' => 'trim|matches[password]',
+                ];
+            }
+
+            $this->form_validation->set_data($data);
+            $this->form_validation->set_rules($config);
+
+            if (!$this->form_validation->run()) $this->response([
+                'status'  => 'ERROR',
+                'message' => validation_errors(),
+                'errors'  => $this->form_validation->error_array()
+            ], 400);
+
+			$token  = $this->authorization_token->validateToken();
+            $userID = $token['data']->user_account_id;
+
+            $uaData = [
+                'email_address'   => $data['email_address'],
+				'user_type_id' 	  => $data['user_type_id'],
+                'field_office_id' => $data['field_office_id'],
+                'position_id' 	  => $data['position_id'],
+            ];
+
+            if (isset($data['password'])) {
+                $uaData['password'] = $this->encryption->encrypt($data['password']);
+            }
+
+			$updateAccount = $this->User_accounts_model->update($uaData, $data['user_account_id']);
+            
+            $udData = [
+                'first_name' 	 => $data['first_name'],
+                'middle_name' 	 => $data['middle_name'],
+                'last_name' 	 => $data['last_name'],
+				'contact_number' => $data['contact_number'],
+            ];
+			$updateDetails = $this->User_details_model->update($udData, ['user_account_id' => $data['user_account_id']]);
+
+			if ($updateAccount || $updateDetails) {
+                $join  = [
+                    ['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT']
+                ];
+				$user = $this->User_accounts_model->get(['user_accounts.user_account_id' => $data['user_account_id']], null, $join);
+
 				$userlogsData = array(
-					'user_account_id' => $payload->user_account_id,
-					'user_log_description' => "User updated account details",
-					'old_values' => '',
-					'new_values' => '',
-					'created_at' => date('Y-m-d H:i:sa'),
+					'user_account_id'      => $userID,
+					'user_log_description' => 'User updated account details',
+					'old_values'           => json_encode($user),
+					'new_values'           => json_encode($data),
 				);
 				$userLogs= $this->User_logs_model->create($userlogsData);
 
-				$this->response( [
+				$this->response([
 					'status'  => 'Success',
 					'message' => 'Success updating data!',
-				], 200 );
-			}else{
-				$this->response( [
+				], 200);
+			} else {
+				$this->response([
 					'status'  => 'Error',
 					'message' => 'Error on updating data account!',
-				], 404 );
+				], 400);
 			}
-		
         } else {
-            $this->response( [
+            $this->response([
                 'status'  => 'Error',
 				'message' => 'Please check your data!',
-            ], 404 );
+            ], 400);
 		}
 	}
 
-	public function profile_get(){
+	public function profile_get()
+    {
 		$decodedToken = $this->authorization_token->validateToken();
 		$userIDFromToken = $decodedToken['data']->user_account_id;
 		
@@ -203,7 +275,9 @@ class User_accounts extends RestController {
 			], 404);
 		}
 	}
-	public function updateProfile_post(){
+
+	public function updateProfile_post()
+    {
 		$payload = json_decode(file_get_contents('php://input'));
 		$decodedToken = $this->authorization_token->validateToken();
 		$userID = $decodedToken['data']->user_account_id;
@@ -268,7 +342,8 @@ class User_accounts extends RestController {
 		}
 	}
 
-    public function get_get() {
+    public function get_get() 
+    {
         $userId = $this->get('user_account_id');
 
         if (isset($userId)) {
@@ -278,7 +353,8 @@ class User_accounts extends RestController {
         }
 	}
 
-	public function getByID($userId) {
+	public function getByID($userId) 
+    {
 		$userId = $this->get('user_account_id');
 		
 		$join  = [
@@ -309,7 +385,8 @@ class User_accounts extends RestController {
 		}
 	}
 
-	public function getAll() {
+	public function getAll() 
+    {
         $limit   = $this->get('limit')   ?? null;
         $offset  = $this->get('offset')  ?? null;
         $like    = $this->get('like')    ?? null;
@@ -355,7 +432,7 @@ class User_accounts extends RestController {
         }
 		
 		$users      = $this->User_accounts_model->list_all($where, $limit, $offset, null, $join, $params);
-		$total      = $this->User_accounts_model->list_all($where, null, null, null, null, $params = ['return_count' => true]);
+		$total      = $this->User_accounts_model->list_all($where, null, null, null, $join, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
 		if($users){
@@ -378,7 +455,8 @@ class User_accounts extends RestController {
 		}
 	}
 	
-	public function login_post(){
+	public function login_post()
+    {
 		$payload = json_decode(file_get_contents('php://input'));
 		if(empty($payload->email_address) or empty($payload->password)){
 			$this->response([
@@ -392,6 +470,7 @@ class User_accounts extends RestController {
 			];
 			$where = [
 				'user_accounts.email_address' => $payload->email_address,
+                'user_accounts.deleted_at'    => null,
 			];
 			$result = $this->User_accounts_model->get($where, null,$join);
 			if($result){
@@ -441,7 +520,9 @@ class User_accounts extends RestController {
 			}
 		}
 	}
-    public function updatePass_post(){
+
+    public function updatePass_post()
+    {
 		$payload = json_decode(file_get_contents('php://input'));
 		$decodedToken = $this->authorization_token->validateToken();
 		$userID = $decodedToken['data']->user_account_id;
@@ -475,7 +556,9 @@ class User_accounts extends RestController {
 			}
 		}
     }
-    public function updateUserPass_post(){
+
+    public function updateUserPass_post()
+    {
 		$payload = json_decode(file_get_contents('php://input'));
         $id   = $this->get('id')   ?? null;
 		if ($payload != null) {
@@ -496,6 +579,62 @@ class User_accounts extends RestController {
 					'message' => 'The new password is not match. Please double-check and try again.'
 				], 404 );
 			}
+		}
+    }
+
+    public function delete_post()
+    {
+		$token   = $this->authorization_token->validateToken();
+		$userID  = $token['data']->user_account_id;
+		$payload = json_decode(file_get_contents('php://input'));
+
+        if ($payload != null) {
+            $data   = (array) $payload;
+            $config = [
+                [
+                    'field' => 'user_account_id',
+                    'label' => 'User Account ID',
+                    'rules' => 'trim|required',
+                ],
+            ];
+
+            $this->form_validation->set_data($data);
+            $this->form_validation->set_rules($config);
+
+            if (!$this->form_validation->run()) {
+                $this->response([
+                    'status'  => 'ERROR',
+                    'message' => validation_errors(),
+                    'errors'  => $this->form_validation->error_array()
+                ], 400);
+            }
+
+            $delete = $this->User_accounts_model->update(['deleted_at' => date('Y-m-d H:i:sa')], $data['user_account_id']);
+            
+            if ($delete) {
+                $userlogsData = array(
+                    'user_account_id'      => $userID,
+                    'user_log_description' => "Admin deleted a user",
+                    'old_values'           => $data['user_account_id'],
+                    'created_at'           => date('Y-m-d H:i:sa'),
+                );
+                $userLogs= $this->User_logs_model->create($userlogsData);
+
+                $this->response([
+                    'status'  => 'SUCCESS',
+                    'message' => 'Success updating data!',
+                ], 200);
+            } else {
+                $this->response([
+                    'status'  => 'ERROR',
+                    'message' => 'Error updating data!'
+                ], 400);
+            }     
+        } else {
+            $this->response([
+                'status'  => 'ERROR',
+				'message' => 'Please check your data!'
+            ], 400);
 		}
     }
 }

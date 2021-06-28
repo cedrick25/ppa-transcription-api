@@ -87,6 +87,7 @@ class Position extends RestController {
             $data   = (array) $payload;
 			$where = [
 				'position_name' => $data['position_name'],
+                'deleted_at' => null,
 			];
 			$checkname = $this->Position_model->get($where);
 			if($checkname){
@@ -149,6 +150,7 @@ class Position extends RestController {
             $data   = (array) $payload;
 			$where = [
 				'position_name' => $data['position_name'],
+                'deleted_at' => null,
 			];
 			$checkname = $this->Position_model->get($where);
 			if($checkname){

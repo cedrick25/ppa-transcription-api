@@ -628,7 +628,7 @@ class Meetings extends RestController {
 
         $join = [
             ['user_details', 'participants.user_account_id = user_details.user_account_id', 'LEFT'],
-            ['meetings', 'participants.meeting_id = meetings.meeting_id', 'LEFT']
+            ['meetings',     'participants.meeting_id = meetings.meeting_id', 'LEFT']
         ];
         $where = [
             'participants.meeting_id' => $this->get('meeting_id'),
@@ -636,10 +636,14 @@ class Meetings extends RestController {
         $params = [
             'like'     => ['meetings.meeting_name', $like],
             'group_by' => 'participants.user_account_id',
+            'select'   => '
+                user_details.first_name,
+                user_details.last_name,
+            '
         ];
         
         $listAllParticipantsBymeeting_id = $this->Participants_model->list_all($where, $limit, $offset, null, $join, $params);
-		$total = $this->Participants_model->list_all($where, null, null, null, null, array_merge($params, ['return_count' => true]));
+		$total = $this->Participants_model->list_all($where, null, null, null, $join, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
 
         if($listAllParticipantsBymeeting_id){
