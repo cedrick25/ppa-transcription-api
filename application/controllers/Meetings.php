@@ -541,10 +541,17 @@ class Meetings extends RestController {
         $params = [
             'like'     => ['statements.transcription', $like],
             'group_by' => 'statements.statement_id',
+            'select'   => '
+                statements.statement_id,
+                user_details.first_name,
+                user_details.last_name,
+                statements.transcription,
+                statements.created_at,
+            ',
         ];
         
         $listAllTranscription = $this->Statements_model->list_all($where, $limit, $offset, 'statements.created_at DESC', $join, $params);
-		$total = $this->Statements_model->list_all($where, null, null, null, null, array_merge($params, ['return_count' => true]));
+		$total = $this->Statements_model->list_all($where, null, null, null, $join, array_merge($params, ['return_count' => true]));
         $totalPages = $limit ? ceil($total / $limit) : 1;
         if($listAllTranscription){
             $this->response( [
