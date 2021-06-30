@@ -247,29 +247,45 @@ class User_accounts extends RestController {
 
 	public function profile_get()
     {
-		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->user_account_id;
+		$token  = $this->authorization_token->validateToken();
+		$userID = $token['data']->user_account_id;
 		
 		$join = [
 			['user_types', 	  'user_accounts.user_type_id = user_types.user_type_id', 	'LEFT'],
 			['user_details',  'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 			['field_office',  'user_accounts.field_office_id = field_office.ID', 'LEFT'],
 			['position',      'user_accounts.position_id     = position.position_id', 'LEFT'],
-			// ['system_codes', 'field_office.ID = system_codes.ID', 'LEFT'],
 		];
-		$where = [
-			'user_accounts.user_account_id' => $userIDFromToken,
-		];
-		$user= $this->User_accounts_model->get($where, null, $join);
 
-		if($user){
-			$this->response( [
+		$where = [
+			'user_accounts.user_account_id' => $userID,
+		];
+
+        $params = [
+            'select'   => '
+                user_accounts.user_account_id,
+                user_details.first_name,
+                user_details.middle_name,
+                user_details.last_name,
+                user_accounts.email_address,
+                user_details.contact_number,
+                user_types.user_type_description,
+                field_office.NAME AS office_name,
+                position.position_name,
+                user_details.created_at,
+            ',
+        ];
+
+		$user = $this->User_accounts_model->get($where, null, $join, $params);
+
+		if ($user) {
+			$this->response([
 				'status' => 'Success',
 				'message' => 'Success fetching user data!',
 				'payload' => $user
 			], 200);
-		}else{
-			$this->response( [
+		} else {
+			$this->response([
 				'status'=>'Error',
 				'message'=>'Error fetching'
 			], 404);
@@ -284,21 +300,13 @@ class User_accounts extends RestController {
 
 		if ($payload != null) {
 			$email_address   = $payload->email_address   ?? null;
-			$user_type_id  	 = $payload->user_type_id  	 ?? null;
-			$field_office_id = $payload->field_office_id ?? null;
-			$position_id  	 = $payload->position_id  	 ?? null;
-
 			$first_name      = $payload->first_name    	 ?? null;
 			$middle_name     = $payload->middle_name     ?? null;
 			$last_name     	 = $payload->last_name    	 ?? null;
-			$suffix    		 = $payload->suffix    		 ?? null;
 			$contact_number  = $payload->contact_number  ?? null;
 
             $data = array(
                 'email_address' 	=> $email_address,
-				'user_type_id' 	 	=> $user_type_id,
-                'field_office_id' 	=> $field_office_id,
-                'position_id' 	 	=> $position_id,
             );
             $data2 = array(
                 'first_name' 	 	=> $first_name,
@@ -521,7 +529,7 @@ class User_accounts extends RestController {
 		}
 	}
 
-    public function updatePass_post()
+    public function updatePassword_post()
     {
 		$payload = json_decode(file_get_contents('php://input'));
 		$decodedToken = $this->authorization_token->validateToken();
