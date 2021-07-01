@@ -9,107 +9,123 @@ class User_accounts extends RestController {
     {
 		$payload = json_decode(file_get_contents('php://input'));
 		if ($payload != null) {
-			$data = array();
-			$required_param = 6;
+
+			$data   = (array) $payload;
+			$config = [
+				[
+					'field' => 'first_name',
+					'label' => 'First Name',
+					'rules' => 'trim|required|min_length[2]',
+				],
+				[
+					'field' => 'middle_name',
+					'label' => 'Middle Name',
+					'rules' => 'trim',
+				],
+				[
+					'field' => 'last_name',
+					'label' => 'Last Name',
+					'rules' => 'trim|required|min_length[2]',
+				],
+				[
+					'field' => 'contact_number',
+					'label' => 'Contact Number',
+					'rules' => 'trim|numeric',
+				],
+				[
+					'field' => 'user_type_id',
+					'label' => 'User Type',
+					'rules' => 'trim|required|numeric',
+				],
+				[
+					'field' => 'email_address',
+					'label' => 'Email address',
+					'rules' => 'required',
+				],
+				[
+					'field' => 'field_office_id',
+					'label' => 'Office',
+					'rules' => 'trim|required|numeric',
+				],
+				[
+					'field' => 'position_id',
+					'label' => 'Position',
+					'rules' => 'trim|required|numeric',
+				],
+				[
+					'field' => 'password',
+					'label' => 'Password',
+					'rules' => 'trim',
+				],
+			];
+			
 			$where = [
-				'email_address' => $payload->email_address,
+				'email_address' => $data['email_address'],
 			];
 			$checkEmailIfExisting = $this->User_accounts_model->get($where);
 			if($checkEmailIfExisting){
 					$this->response( [
 						'status' => 'Erorr',
-						'message' => 'Email already existing!',
+						'message' => 'Email already exist!',
 					], 404);
 				
 				exit();
 			}
-			if(isset($payload->email_address) && !empty($payload->email_address)){
-				$data = array_merge($data, array('email_address' => $payload->email_address));
-				$required_param--;
+			if (isset($data['password'])) {
+				$config[] = [
+					'field' => 'password_confirmation',
+					'label' => 'Password Confirmation',
+					'rules' => 'trim|matches[password]',
+				];
 			}
-			if(isset($payload->user_type_id) && !empty($payload->user_type_id)){
-				$data = array_merge($data, array('user_type_id' => $payload->user_type_id));
-				$required_param--;
+			
+			$this->form_validation->set_data($data);
+			$this->form_validation->set_rules($config);
+			
+			if (!$this->form_validation->run()) $this->response([
+				'status'  => 'ERROR',
+				'message' => validation_errors(),
+				'errors'  => $this->form_validation->error_array()
+			], 400);
+			
+			$uaData = [
+				'email_address'   => $data['email_address'],
+				'user_type_id' 	  => $data['user_type_id'],
+				'field_office_id' => $data['field_office_id'],
+				'position_id' 	  => $data['position_id'],
+			];
+			
+			if (isset($data['password'])) {
+				$uaData['password'] = $this->encryption->encrypt($data['password']);
 			}
-			if(isset($payload->field_office_id) && !empty($payload->field_office_id)){
-				$data = array_merge($data, array('field_office_id' => $payload->field_office_id));
-				$required_param--;
-			}
-			if(isset($payload->position_id) && !empty($payload->position_id)){
-				$data = array_merge($data, array('position_id' => $payload->position_id));
-				$required_param--;
-			}
-			if(isset($payload->password) && !empty($payload->password)){
-				$password = $payload->password;
-				$required_param--;
-			}
-			if(isset($payload->password_confirmation) && !empty($payload->password_confirmation)){
-				$retype_password = $payload->password_confirmation;
-				$required_param--;
-			}
-			if($required_param == 0){
-				if($password == $retype_password){
-					$data = array_merge($data, array('password' => $this->encryption->encrypt($payload->password)));
-					$user= $this->User_accounts_model->create($data);
-					if($user){
-
-						$dataDetails = array();
-						$dataDetails = array_merge($dataDetails, array('user_account_id' => $user['user_account_id']));
-						if(isset($payload->first_name) && !empty($payload->first_name)){
-							$dataDetails = array_merge($dataDetails, array('first_name' => $payload->first_name));
-						}
-						if(isset($payload->middle_name) && !empty($payload->middle_name)){
-							$dataDetails = array_merge($dataDetails, array('middle_name' => $payload->middle_name));
-						}
-						if(isset($payload->last_name) && !empty($payload->last_name)){
-							$dataDetails = array_merge($dataDetails, array('last_name' => $payload->last_name));
-						}
-						if(isset($payload->suffix) && !empty($payload->suffix)){
-							$dataDetails = array_merge($dataDetails, array('suffix' => $payload->suffix));
-						}
-						$dataDetails = array_merge($dataDetails, array('contact_number' => $payload->contact_number));
-						
-						$userDetails = $this->User_details_model->create($dataDetails);
-						if($userDetails){
-							
-							$userlogsData = array(
-								'user_account_id' => $user['user_account_id'],
-								'user_log_description' => "New account created",
-								'created_at' => date('Y-m-d H:i:sa'),
-							);
-							$userLogs= $this->User_logs_model->create($userlogsData);
-
-							$this->response( [
-								'status' => 'Success',
-								'message' => 'Success inserting user account!',
-								'payload' => $user
-							], 200);
-						}
-					}else{
-						$this->response( [
-							'status'=>'Error',
-							'message' => 'Error on inserting user account!'
-						], 404);
-					}
-				}else{
-					$this->response( [
-						'status'=>'Error',
-						'message' => 'Password did not match!'
-					], 404);
-				}
-			}else{
+			$user= $this->User_accounts_model->create($uaData);
+			
+			$udData = [
+				'user_account_id'=> $user['user_account_id'],
+				'first_name' 	 => $data['first_name'],
+				'middle_name' 	 => $data['middle_name'],
+				'last_name' 	 => $data['last_name'],
+				'contact_number' => $data['contact_number'],
+			];
+			$userDetails = $this->User_details_model->create($udData);
+			if($user || $userDetails){
+				$userlogsData = array(
+					'user_account_id' => $user['user_account_id'],
+					'user_log_description' => "New account created",
+					'created_at' => date('Y-m-d H:i:sa'),
+				);
+				$userLogs= $this->User_logs_model->create($userlogsData);
 				$this->response( [
-					'status'=>'Error',
-					'message' => 'All fields are required!'
-				], 404);
+					'status' => 'Success',
+					'message' => 'Success inserting user account!',
+				], 200);
 			}
 		} else {
-			$this->response( [
-				'status'=>'Error',
-				'message' => 'Please check your data!'
-			], 404);
+			$this->response([
+				'status'  => 'Error',
+				'message' => 'Please check your data!',
+			], 400);
 		}
-		echo json_encode($response);
 	}
 
 	public function update_post()
