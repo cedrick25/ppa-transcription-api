@@ -152,6 +152,7 @@ class Field_office extends RestController {
                     'created_at' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs = $this->User_logs_model->create($dataLogs);
+                $this->Unified_model->create_field_office($data, true);
 
                 $this->response([
                     'status'  => 'Success',

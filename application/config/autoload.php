@@ -145,4 +145,5 @@ $autoload['model'] = array(
     'System_codes_model',
     'Field_office_model',
     'Position_model',
+    'Unified_model',
 );

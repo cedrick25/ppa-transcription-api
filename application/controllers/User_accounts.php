@@ -115,6 +115,17 @@ class User_accounts extends RestController {
 					'created_at' => date('Y-m-d H:i:sa'),
 				);
 				$userLogs= $this->User_logs_model->create($userlogsData);
+				$unifiedData = array(
+					'USER_FNAME' 	 => $data['first_name'],
+					'USER_MNAME' 	 => $data['middle_name'],
+					'USER_LNAME' 	 => $data['last_name'],
+					'USER_CONTACT' 	 => $data['contact_number'],
+					'USER_EMAIL'     => $data['email_address'],
+					'USER_PASS' 	 => md5($data['password']),
+					'FIELD_OFFICE_ID'=> $data['field_office_id'],
+					'CREATED_DATE'   => date("Y-m-d H:i:s"),
+				);
+				$this->Unified_model->create_user_accounts($unifiedData);
 				$this->response( [
 					'status' => 'Success',
 					'message' => 'Success inserting user account!',

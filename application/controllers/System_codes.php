@@ -146,7 +146,7 @@ class System_codes extends RestController {
                     'created_at' => date('Y-m-d H:i:sa'),
                 );
                 $userLogs = $this->User_logs_model->create($dataLogs);
-
+                $this->Unified_model->create_system_codes($data, true);
                 $this->response([
                     'status'  => 'Success',
                     'message' => 'Success inserting data!',
