@@ -36,11 +36,17 @@ class Meetings extends RestController {
         $limit  = $this->get('limit')  ?? null;
         $offset = $this->get('offset') ?? null;
         $like   = $this->get('like')   ?? null;
+        $status = $this->get('status') ?? 'open';
 
 		$join = [
 			['user_accounts', 'meetings.user_account_id = user_accounts.user_account_id', 'LEFT'],
 			['user_details',  'meetings.user_account_id = user_details.user_account_id',  'LEFT'],
 		];
+
+        $where = [
+            'open'   => ['meetings.closed_at'    => null],
+            'closed' => ['meetings.closed_at !=' => null],
+        ];
         
         $params = [
             'like'     => [
@@ -58,30 +64,37 @@ class Meetings extends RestController {
                 user_accounts.user_account_id,
                 user_details.first_name,
                 user_details.last_name,
+                meetings.closed_at,
             '
         ];
 
-		$meetings   = $this->Meetings_model->list_all(null, $limit, $offset, 'meetings.schedule_date, meetings.schedule_start', $join, $params);
-		$total      = $this->Meetings_model->list_all(null, null, null, null, $join, array_merge($params, ['return_count' => true]));
-        $totalPages = $limit ? ceil($total / $limit) : 1;
+		$meetings = $this->Meetings_model->list_all($where[$status], $limit, $offset, 'meetings.schedule_date, meetings.schedule_start', $join, $params);
+		$total = [
+            'open'   => $this->Meetings_model->list_all($where['open'], null, null, null, $join, array_merge($params, ['return_count' => true])),
+		    'closed' => $this->Meetings_model->list_all($where['closed'], null, null, null, $join, array_merge($params, ['return_count' => true])),
+        ];
+        
+        $totalPages = $limit ? ceil($total[$status] / $limit) : 1;
 
-        if ($meetings) {
+        // if ($meetings) {
 			$this->response([
 				'status'     => 'Success',
 				'message'    => 'Success fetching data',
 				'payload'    => $meetings,
-                'total'      => $total,
+                'total'      => $total[$status],
+                'counters'   => $total,
                 'totalPages' => $totalPages,
                 'limit'      => $limit,
                 'offset'     => $offset,
                 'like'       => $like,
 			], 200);
-		} else {
-			$this->response([
-				'status'  => 'Error',
-				'message' => 'Error fetching',
-			], 400);
-		}
+		// }
+        // else {
+		// 	$this->response([
+		// 		'status'  => 'Error',
+		// 		'message' => 'Error fetching',
+		// 	], 400);
+		// }
     }
 
     public function create_post() {
