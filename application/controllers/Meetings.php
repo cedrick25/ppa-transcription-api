@@ -16,17 +16,22 @@ class Meetings extends RestController {
 	}
 
     public function getByID($meetingId) {
-		$meeting = $this->Meetings_model->get($meetingId);
+        $where = [
+			'meetings.meeting_id' => $meetingId,
+			'meetings.deleted_at' => null,
+		];
+
+		$meeting = $this->Meetings_model->get($where);
 
 		if ($meeting) {
 			$this->response([
-				'status'  => 'Success',
+				'status'  => 'SUCCESS',
 				'message' => 'Success fetching data!',
 				'payload' => $meeting
 			], 200);
 		} else {
 			$this->response([
-				'status'  => 'Error',
+				'status'  => 'ERROR',
 				'message' => 'Error fetching'
 			], 404);
 		}
@@ -44,8 +49,14 @@ class Meetings extends RestController {
 		];
 
         $where = [
-            'open'   => ['meetings.closed_at'    => null],
-            'closed' => ['meetings.closed_at !=' => null],
+            'open'   => [
+                'meetings.closed_at'    => null,
+                'meetings.deleted_at'   => null,
+            ],
+            'closed' => [
+                'meetings.closed_at !=' => null,
+                'meetings.deleted_at'   => null,
+            ],
         ];
         
         $params = [
@@ -78,7 +89,7 @@ class Meetings extends RestController {
 
         // if ($meetings) {
 			$this->response([
-				'status'     => 'Success',
+				'status'     => 'SUCCESS',
 				'message'    => 'Success fetching data',
 				'payload'    => $meetings,
                 'total'      => $total[$status],
@@ -91,7 +102,7 @@ class Meetings extends RestController {
 		// }
         // else {
 		// 	$this->response([
-		// 		'status'  => 'Error',
+		// 		'status'  => 'ERROR',
 		// 		'message' => 'Error fetching',
 		// 	], 400);
 		// }
@@ -223,21 +234,21 @@ class Meetings extends RestController {
                             $userLogs = $this->User_logs_model->create($dataLogs);
 
                             $this->response([
-                                'status'  => 'Success',
+                                'status'  => 'SUCCESS',
                                 'message' => 'Success inserting data!',
                                 'payload' => $meeting,
                             ], 200);
                         }
                     } else {
                         $this->response([
-                            'status'  => 'Error',
+                            'status'  => 'ERROR',
                             'message' => 'Conflict schedule!'
                         ], 400);
                     }
                     
                 } else {
                     $this->response([
-                        'status'  => 'Error',
+                        'status'  => 'ERROR',
                         'message' => 'Schedule end must be greater than to schedule start!',
                     ], 400);
                 }
@@ -251,7 +262,7 @@ class Meetings extends RestController {
             }
         } else {
             $this->response([
-                'status'  => 'Error',
+                'status'  => 'ERROR',
 				'message' => 'Please check your data!'
             ], 400);
 		}
@@ -365,19 +376,19 @@ class Meetings extends RestController {
 
                         if ($conflict > 0) {
                             $this->response( [
-                                'status'  => 'Error',
+                                'status'  => 'ERROR',
                                 'message' => 'Conflict Schedule!'
                             ], 400);
                         }
                     } else {
                         $this->response([
-                            'status'  => 'Error',
+                            'status'  => 'ERROR',
                             'message' => 'Schedule end must be greater than to schedule start!',
                         ], 400 );
                     }
                 } else {
                     $this->response([
-                        'status'   => 'Error',
+                        'status'   => 'ERROR',
                         'message'  => 'Schedule start must be greater than or equal to current date!',
                         'conflict' => $startDateTime . ' ( Start ) | ' . $currentDateTime . ' ( Current Date )'
                     ], 400);
@@ -420,12 +431,12 @@ class Meetings extends RestController {
             }
 
             $this->response( [
-                'status'  => 'Success',
+                'status'  => 'SUCCESS',
                 'message' => 'Success updating data!',
             ], 200 );
         } else {
             $this->response( [
-                'status'  => 'Error',
+                'status'  => 'ERROR',
 				'message' => 'Please check your data!'
             ], 404);
 		}
@@ -458,14 +469,14 @@ class Meetings extends RestController {
                 );
                 $userLogs= $this->User_logs_model->create($data);
 				$this->response( [
-                    'status'  => 'Success',
+                    'status'  => 'SUCCESS',
                     'message' => 'Success join meeting!'
 				], 200 );
             }
 
         }else {
             $this->response( [
-                'status'  => 'Error',
+                'status'  => 'ERROR',
                 'message' => 'User already joined!',
             ], 400 );
         }
@@ -479,10 +490,10 @@ class Meetings extends RestController {
 
 		if ($payload != null) {
             $data = array(
-                'meeting_id' => $payload->meeting_id,
+                'meeting_id'      => $payload->meeting_id,
                 'user_account_id' => $userIDFromToken,
-                'transcription' => $payload->transcription,
-                'created_at' => date('Y-m-d H:i:sa')
+                'transcription'   => $payload->transcription,
+                'version'         => 'ORIGINAL',
             );
             $insertStatement = $this->Statements_model->create($data);
             if($insertStatement){
@@ -494,19 +505,19 @@ class Meetings extends RestController {
                 );
                 $userLogs= $this->User_logs_model->create($data);
                 $this->response( [
-                    'status'  => 'Success',
+                    'status'  => 'SUCCESS',
                     'message' => 'Success inserting data!',
                     'payload' => $insertStatement
                 ], 200 );
             }else{
                 $this->response( [
-                    'status'=>'Error',
+                    'status'=>'ERROR',
                     'message' => 'Error on inserting data!'
                 ], 400 );
             }
         } else {
             $this->response( [
-                'status'=>'Error',
+                'status'=>'ERROR',
 				'message' => 'Please check your data!'
             ], 400 );
 		}
@@ -523,19 +534,21 @@ class Meetings extends RestController {
 	}
 
     public function getStatementsByMeeetingID(){
-        $limit      = $this->get('limit')  ?? null;
-        $offset     = $this->get('offset') ?? null;
-        $like       = $this->get('like')   ?? null;
-        $date_start = $this->get('start')  ?? null;
-        $date_end   = $this->get('end')    ?? null;
+        $limit      = $this->get('limit')   ?? null;
+        $offset     = $this->get('offset')  ?? null;
+        $like       = $this->get('like')    ?? null;
+        $date_start = $this->get('start')   ?? null;
+        $date_end   = $this->get('end')     ?? null;
+        $version    = $this->get('version') ?? 'ORIGINAL';
 
         $join = [
             ['user_details', 'statements.user_account_id = user_details.user_account_id', 'LEFT']
         ];
 
         $where = [
+            'version'    => $version,
             'deleted_at' => null,
-            'statements.meeting_id' => $this->get( 'meeting_id' ),
+            'statements.meeting_id' => $this->get('meeting_id'),
         ];
 
         // if ($date_start == null && $date_end == null) {
@@ -568,7 +581,7 @@ class Meetings extends RestController {
         $totalPages = $limit ? ceil($total / $limit) : 1;
         if($listAllTranscription){
             $this->response( [
-                'status'     =>     'Success',
+                'status'     =>     'SUCCESS',
                 'message'    =>     'Success fetching data!',
                 'payload'    =>     $listAllTranscription,
                 'limit'      =>     $limit,
@@ -579,7 +592,7 @@ class Meetings extends RestController {
             ], 200 );
         }else{
             $this->response( [
-                'status'=>'Error',
+                'status'=>'ERROR',
                 'message' => 'Error on fetching data!'
             ], 404 );
         }
@@ -612,7 +625,7 @@ class Meetings extends RestController {
          
         if($listAllTranscription){
             $this->response( [
-                'status'     =>     'Success',
+                'status'     =>     'SUCCESS',
                 'message'    =>     'Success fetching data!',
                 'payload'    => $listAllTranscription,
                 'limit'      => $limit,
@@ -623,7 +636,7 @@ class Meetings extends RestController {
             ], 200 );
         }else{
             $this->response( [
-                'status'=>'Error',
+                'status'=>'ERROR',
                 'message' => 'Error fetching data!'
             ], 404 );
         }
@@ -668,7 +681,7 @@ class Meetings extends RestController {
 
         if($listAllParticipantsBymeeting_id){
             $this->response( [
-                'status'     => 'Success',
+                'status'     => 'SUCCESS',
                 'message'    => 'Success fetching data!',
                 'payload'    => $listAllParticipantsBymeeting_id,
                 'limit'      => $limit,
@@ -679,7 +692,7 @@ class Meetings extends RestController {
             ], 200 );
         }else{
             $this->response( [
-                'status'  =>'Error',
+                'status'  =>'ERROR',
                 'message' => 'Error on fetching data!'
             ], 404 );
         }
@@ -711,18 +724,18 @@ class Meetings extends RestController {
                 $userLogs= $this->User_logs_model->create($userlogsData);
 
                 $this->response([
-                    'status'  => 'Success',
+                    'status'  => 'SUCCESS',
                     'message' => 'Success updating data!',
                 ], 200);
             }else{
                 $this->response([
-                    'status'  => 'Error',
+                    'status'  => 'ERROR',
                     'message' => 'Error updating data!'
                 ], 404);
             }     
         } else {
             $this->response([
-                'status'  => 'Error',
+                'status'  => 'ERROR',
 				'message' => 'Please check your data!'
             ], 404);
 		}
@@ -730,23 +743,20 @@ class Meetings extends RestController {
 
     public function deleteTranscription_post()
     {
-		$decodedToken = $this->authorization_token->validateToken();
-		$userIDFromToken = $decodedToken['data']->user_account_id;
+		$token   = $this->authorization_token->validateToken();
+		$userID  = $token['data']->user_account_id;
 		$payload = json_decode(file_get_contents('php://input'));
+
         if ($payload != null) {
-            
-            $data  = [
-                'deleted_at'   => date('Y-m-d H:i:sa')
-            ];
-            $where = [
-                'statement_id' => $payload->statement_id
-            ];
+            $data  = ['deleted_at' => date('Y-m-d H:i:sa')];
+            $where = ['statement_id' => $payload->statement_id];
+
             $userLogsGet = $this->Statements_model->get($where);
             $updateTranscription = $this->Statements_model->update($data, $where);
             
             if($updateTranscription){
                 $userlogsData = array(
-                    'user_account_id' => $userIDFromToken,
+                    'user_account_id' => $userID,
                     'user_log_description' => "User deleted transcription",
                     'old_values' => $userLogsGet['transcription'],
                     'new_values' => $payload->statement_id,
@@ -755,20 +765,166 @@ class Meetings extends RestController {
                 $userLogs= $this->User_logs_model->create($userlogsData);
 
                 $this->response([
-                    'status'  => 'Success',
+                    'status'  => 'SUCCESS',
                     'message' => 'Success updating data!',
                 ], 200);
             }else{
                 $this->response([
-                    'status'  => 'Error',
+                    'status'  => 'ERROR',
                     'message' => 'Error updating data!'
-                ], 404);
+                ], 400);
             }     
         } else {
             $this->response([
-                'status'  => 'Error',
+                'status'  => 'ERROR',
 				'message' => 'Please check your data!'
-            ], 404);
+            ], 400);
+		}
+    }
+
+    public function delete_post()
+    {
+		$token   = $this->authorization_token->validateToken();
+		$userID  = $token['data']->user_account_id;
+		$payload = json_decode(file_get_contents('php://input'));
+
+        if ($payload != null) {
+            $data   = (array) $payload;
+            $config = [
+                [
+                    'field' => 'meeting_id',
+                    'label' => 'Meeting ID',
+                    'rules' => 'trim|required',
+                ],
+            ];
+
+            $this->form_validation->set_data($data);
+            $this->form_validation->set_rules($config);
+
+            if (!$this->form_validation->run()) {
+                $this->response([
+                    'status'  => 'ERROR',
+                    'message' => validation_errors(),
+                    'errors'  => $this->form_validation->error_array()
+                ], 400);
+            }
+
+            $delete = $this->Meetings_model->update(['deleted_at' => date('Y-m-d H:i:sa')], $data['meeting_id']);
+            
+            if ($delete) {
+                $userlogsData = array(
+                    'user_account_id'      => $userID,
+                    'user_log_description' => "User deleted a meeting",
+                    'old_values'           => $data['meeting_id'],
+                    'created_at'           => date('Y-m-d H:i:sa'),
+                );
+                $userLogs= $this->User_logs_model->create($userlogsData);
+
+                $this->response([
+                    'status'  => 'SUCCESS',
+                    'message' => 'Success updating data!',
+                ], 200);
+            } else {
+                $this->response([
+                    'status'  => 'ERROR',
+                    'message' => 'Error updating data!'
+                ], 400);
+            }     
+        } else {
+            $this->response([
+                'status'  => 'ERROR',
+				'message' => 'Please check your data!'
+            ], 400);
+		}
+    }
+
+    public function close_post()
+    {
+		$token   = $this->authorization_token->validateToken();
+		$userID  = $token['data']->user_account_id;
+		$payload = json_decode(file_get_contents('php://input'));
+
+        if ($payload != null) {
+            $data   = (array) $payload;
+            $config = [
+                [
+                    'field' => 'meeting_id',
+                    'label' => 'Meeting ID',
+                    'rules' => 'trim|required',
+                ],
+            ];
+
+            $this->form_validation->set_data($data);
+            $this->form_validation->set_rules($config);
+
+            if (!$this->form_validation->run()) {
+                $this->response([
+                    'status'  => 'ERROR',
+                    'message' => validation_errors(),
+                    'errors'  => $this->form_validation->error_array()
+                ], 400);
+            }
+
+            $delete = $this->Meetings_model->update(['closed_at' => date('Y-m-d H:i:sa')], $data['meeting_id']);
+            
+            if ($delete) {
+                $userlogsData = array(
+                    'user_account_id'      => $userID,
+                    'user_log_description' => "User closed a meeting",
+                    'old_values'           => $data['meeting_id'],
+                    'created_at'           => date('Y-m-d H:i:sa'),
+                );
+                $userLogs = $this->User_logs_model->create($userlogsData);
+                
+                // Clone ORIGINAL statements
+                $where = [
+                    'version'    => 'ORIGINAL',
+                    'deleted_at' => null,
+                    'statements.meeting_id' => $data['meeting_id'],
+                ];
+
+                $params = [
+                    'select'   => '
+                        meeting_id,
+                        user_account_id,
+                        transcription,
+                        created_at,
+                    ',
+                ];
+                
+                $statements = $this->Statements_model->list_all($where, null, null, null, null, $params);
+
+                if ($statements) {
+                    $data = [];
+
+                    foreach ($statements as $s) {
+                        $data[] = [
+                            'meeting_id'      => $s->meeting_id,
+                            'user_account_id' => $s->user_account_id,
+                            'transcription'   => $s->transcription,
+                            'created_at'      => $s->created_at, // retain original created_at
+                            'version'         => 'EDITED',
+                        ];
+                    }
+
+                    $this->Statements_model->batch_insert($data);
+                }
+
+                $this->response([
+                    'status'  => 'SUCCESS',
+                    'message' => 'Success updating data!',
+                ], 200);
+            } else {
+                $this->response([
+                    'status'  => 'ERROR',
+                    'message' => 'Error updating data!'
+                ], 400);
+            }     
+        } else {
+            $this->response([
+                'status'  => 'ERROR',
+				'message' => 'Please check your data!'
+            ], 400);
 		}
     }
 }
