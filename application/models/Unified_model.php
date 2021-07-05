@@ -6,8 +6,8 @@ class Unified_model extends CI_model {
     {
         $db2 = $this->load->database('unified', TRUE);
         $db2->insert('users', $fields);
-        
     }
+    
     public function create_system_codes($fields, $return = true)
     {
         $db2 = $this->load->database('unified', TRUE);
