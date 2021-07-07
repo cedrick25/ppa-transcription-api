@@ -146,4 +146,5 @@ $autoload['model'] = array(
     'Field_office_model',
     'Position_model',
     'Unified_model',
+    'Users_model',
 );

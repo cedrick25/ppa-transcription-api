@@ -11,20 +11,20 @@ class User_accounts extends RestController {
 		if ($payload != null) {
 
 			$data   = (array) $payload;
-			$unified = $this->Unified_model->get_user($data['email_address']);
-			if ($unified['status'] == "ERROR") {
-				$unifiedData = array(
-					'USER_FNAME' 	 => $data['first_name'],
-					'USER_MNAME' 	 => $data['middle_name'],
-					'USER_LNAME' 	 => $data['last_name'],
-					'USER_CONTACT' 	 => $data['contact_number'],
-					'USER_EMAIL'     => $data['email_address'],
-					'USER_PASS' 	 => md5($data['password']),
-					'FIELD_OFFICE_ID'=> $data['field_office_id'],
-					'CREATED_DATE'   => date("Y-m-d H:i:s"),
-				);
-				$this->Unified_model->create_user_accounts($unifiedData);
-			}
+			// $unified = $this->Unified_model->get_user($data['email_address']);
+			// if ($unified['status'] == "ERROR") {
+			// 	$unifiedData = array(
+			// 		'USER_FNAME' 	 => $data['first_name'],
+			// 		'USER_MNAME' 	 => $data['middle_name'],
+			// 		'USER_LNAME' 	 => $data['last_name'],
+			// 		'USER_CONTACT' 	 => $data['contact_number'],
+			// 		'USER_EMAIL'     => $data['email_address'],
+			// 		'USER_PASS' 	 => md5($data['password']),
+			// 		'FIELD_OFFICE_ID'=> $data['field_office_id'],
+			// 		'CREATED_DATE'   => date("Y-m-d H:i:s"),
+			// 	);
+			// 	$this->Unified_model->create_user_accounts($unifiedData);
+			// }
 			
 			$config = [
 				[
@@ -223,19 +223,6 @@ class User_accounts extends RestController {
 			$token  = $this->authorization_token->validateToken();
             $userID = $token['data']->user_account_id;
 
-			// $where = [
-			// 	'email_address' => $data['email_address'],
-			// ];
-			// $check_existing_email = $this->User_accounts_model->get($where);
-			// if($check_existing_email){
-			// 		$this->response( [
-			// 			'status' => 'Erorr',
-			// 			'message' => 'Email already exist!',
-			// 		], 404);
-				
-			// 	exit();
-			// }
-
             $uaData = [
                 'email_address'   => $data['email_address'],
 				'user_type_id' 	  => $data['user_type_id'],
@@ -262,20 +249,20 @@ class User_accounts extends RestController {
                     ['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT']
                 ];
 				$user = $this->User_accounts_model->get(['user_accounts.user_account_id' => $data['user_account_id']], null, $join);
-				$unified = $this->Unified_model->get_user($user['email_address']);
-				if ($unified['status'] == "SUCCESS") {
-					$unified_user_id = $unified['payload']->USER_ID;
-					$unifiedData = array(
-						'USER_FNAME' 	 => $data['first_name'],
-						'USER_MNAME' 	 => $data['middle_name'],
-						'USER_LNAME' 	 => $data['last_name'],
-						'USER_CONTACT' 	 => $data['contact_number'],
-						'USER_EMAIL'     => $data['email_address'],
-						'USER_PASS' 	 => md5($data['password']),
-						'FIELD_OFFICE_ID'=> $data['field_office_id'],
-					);
-					$this->Unified_model->update_user($unifiedData, $unified_user_id);
-				}
+				// $unified = $this->Unified_model->get_user($user['email_address']);
+				// if ($unified['status'] == "SUCCESS") {
+				// 	$unified_user_id = $unified['payload']->USER_ID;
+				// 	$unifiedData = array(
+				// 		'USER_FNAME' 	 => $data['first_name'],
+				// 		'USER_MNAME' 	 => $data['middle_name'],
+				// 		'USER_LNAME' 	 => $data['last_name'],
+				// 		'USER_CONTACT' 	 => $data['contact_number'],
+				// 		'USER_EMAIL'     => $data['email_address'],
+				// 		'USER_PASS' 	 => md5($data['password']),
+				// 		'FIELD_OFFICE_ID'=> $data['field_office_id'],
+				// 	);
+				// 	$this->Unified_model->update_user($unifiedData, $unified_user_id);
+				// }
 				$userlogsData = array(
 					'user_account_id'      => $userID,
 					'user_log_description' => 'User updated account details',

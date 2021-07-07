@@ -40,16 +40,16 @@ class Unified_model extends CI_model {
         
     }
     
-    public function create_system_codes($fields, $return = true)
-    {
-        $unified_db = $this->load->database('unified', TRUE);
-        $unified_db->insert('system_codes', $fields);
+    // public function create_system_codes($fields, $return = true)
+    // {
+    //     $unified_db = $this->load->database('unified', TRUE);
+    //     $unified_db->insert('system_codes', $fields);
         
-    }
-    public function create_field_office($fields, $return = true)
-    {
-        $unified_db = $this->load->database('unified', TRUE);
-        $unified_db->insert('field_office', $fields);
+    // }
+    // public function create_field_office($fields, $return = true)
+    // {
+    //     $unified_db = $this->load->database('unified', TRUE);
+    //     $unified_db->insert('field_office', $fields);
         
-    }
+    // }
 }
