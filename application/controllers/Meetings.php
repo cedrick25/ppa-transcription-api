@@ -24,6 +24,15 @@ class Meetings extends RestController {
 		$meeting = $this->Meetings_model->get($where);
 
 		if ($meeting) {
+            $meeting['minutes'] = $this->Minutes_model->get(['meeting_id' => $meetingId]);
+
+            $cond = ['meeting_id' => $meetingId, 'deleted_at' => null];
+
+            $meeting['minutes']['subjects']  = $this->Topics_model->list_all($cond);
+            $meeting['minutes']['authors']   = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'AUTHOR']), null, null, null, null, ['select' => 'user_account_id as value']);
+            $meeting['minutes']['reviewers'] = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'REVIEWER']), null, null, null, null, ['select' => 'user_account_id as value']);
+            $meeting['minutes']['approvers'] = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'APPROVER']), null, null, null, null, ['select' => 'user_account_id as value']);
+
 			$this->response([
 				'status'  => 'SUCCESS',
 				'message' => 'Success fetching data!',

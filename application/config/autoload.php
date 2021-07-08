@@ -147,4 +147,7 @@ $autoload['model'] = array(
     'Position_model',
     'Unified_model',
     'Users_model',
+    'Minutes_model',
+    'Moderators_model',
+    'Topics_model',
 );
