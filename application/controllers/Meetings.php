@@ -26,12 +26,33 @@ class Meetings extends RestController {
 		if ($meeting) {
             $meeting['minutes'] = $this->Minutes_model->get(['meeting_id' => $meetingId]);
 
-            $cond = ['meeting_id' => $meetingId, 'deleted_at' => null];
+            $cond = ['meeting_id' => $meetingId, 'topics.deleted_at' => null];
 
             $meeting['minutes']['topics']    = $this->Topics_model->list_all($cond);
-            $meeting['minutes']['authors']   = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'AUTHOR']), null, null, null, null, ['select' => 'user_account_id as value']);
-            $meeting['minutes']['reviewers'] = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'REVIEWER']), null, null, null, null, ['select' => 'user_account_id as value']);
-            $meeting['minutes']['approvers'] = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'APPROVER']), null, null, null, null, ['select' => 'user_account_id as value']);
+
+            $join  = [
+                ['user_details',  'moderators.user_account_id = user_details.user_account_id',  'LEFT'],
+                ['user_accounts', 'moderators.user_account_id = user_accounts.user_account_id', 'LEFT'],
+                ['field_office',  'field_office.ID = user_accounts.field_office_id',            'LEFT'],
+                ['system_codes',  'moderators.user_account_id = field_office.REGION',           'LEFT'],
+                ['position',      'position.position_id = user_accounts.position_id',           'LEFT'],
+            ];
+
+            $params = [
+                'select' => '
+                    moderators.user_account_id as value,
+                    CONCAT(user_details.first_name, " ", user_details.middle_name, " ", user_details.last_name) as name,
+                    system_codes.VALUE_ as region_name,
+                    position.position_name as position_name,
+                ',
+                'group_by' => 'moderators.moderator_id',
+            ];
+
+            $cond =  ['meeting_id' => $meetingId, 'moderators.deleted_at' => null];
+            
+            $meeting['minutes']['authors']   = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'AUTHOR']), null, null, null, $join, $params);
+            $meeting['minutes']['reviewers'] = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'REVIEWER']), null, null, null, $join, $params);
+            $meeting['minutes']['approvers'] = $this->Moderators_model->list_all(array_merge($cond, ['moderator_type' => 'APPROVER']), null, null, null, $join, $params);
 
 			$this->response([
 				'status'  => 'SUCCESS',
