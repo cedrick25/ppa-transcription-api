@@ -31,10 +31,29 @@ class Meetings extends RestController {
             $meeting['minutes']['topics']    = $this->Topics_model->list_all($cond);
 
             $join  = [
+                ['user_details',  'participants.user_account_id = user_details.user_account_id',  'LEFT'],
+                ['user_accounts', 'participants.user_account_id = user_accounts.user_account_id', 'LEFT'],
+                ['field_office',  'field_office.ID = user_accounts.field_office_id',              'LEFT'],
+                ['system_codes',  'system_codes.ID = field_office.REGION',                        'LEFT'],
+                ['position',      'position.position_id = user_accounts.position_id',             'LEFT'],
+            ];
+
+            $params = [
+                'select' => '
+                    CONCAT(user_details.first_name, " ", user_details.middle_name, " ", user_details.last_name) as name,
+                    system_codes.VALUE_ as region_name,
+                    position.position_name as position_name,
+                ',
+                'group_by' => 'participants.user_account_id',
+            ];
+
+            $cond =  ['participants.meeting_id' => $meetingId, 'user_accounts.deleted_at' => null];
+            
+            $meeting['minutes']['participants']   = $this->Participants_model->list_all($cond, null, null, 'system_codes.ID', $join, $params);
+
+            $join  = [
                 ['user_details',  'moderators.user_account_id = user_details.user_account_id',  'LEFT'],
                 ['user_accounts', 'moderators.user_account_id = user_accounts.user_account_id', 'LEFT'],
-                ['field_office',  'field_office.ID = user_accounts.field_office_id',            'LEFT'],
-                ['system_codes',  'moderators.user_account_id = field_office.REGION',           'LEFT'],
                 ['position',      'position.position_id = user_accounts.position_id',           'LEFT'],
             ];
 
@@ -42,7 +61,6 @@ class Meetings extends RestController {
                 'select' => '
                     moderators.user_account_id as value,
                     CONCAT(user_details.first_name, " ", user_details.middle_name, " ", user_details.last_name) as name,
-                    system_codes.VALUE_ as region_name,
                     position.position_name as position_name,
                 ',
                 'group_by' => 'moderators.moderator_id',
