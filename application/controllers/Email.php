@@ -18,8 +18,8 @@ class Email extends RestController {
 		if ($payload != null) {
             $data   = (array) $payload;
 
-            $token  = $this->authorization_token->validateToken();
-            $userID = $token['data']->user_account_id;
+            // $token  = $this->authorization_token->validateToken();
+            // $userID = $token['data']->user_account_id;
 
             $message_TO = $payload->message_TO;
             $message_CONTENT = $payload->message_CONTENT;
