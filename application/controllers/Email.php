@@ -18,11 +18,23 @@ class Email extends RestController {
 		if ($payload != null) {
             $data   = (array) $payload;
 
-            // $token  = $this->authorization_token->validateToken();
-            // $userID = $token['data']->user_account_id;
-
             $message_TO = $payload->message_TO;
+            $join  = [
+                ['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
+            ];
+
+            $where = [
+                'user_accounts.email_address' => $message_TO,
+            ];
+            
+		    $user = $this->User_accounts_model->get($where, null, $join);
+            $firstname  =   $user['first_name'];
+            $lastname   =   $user['last_name'];
+            $fullname   =   $firstname .' '. $lastname;
+            
             $message_CONTENT = $payload->message_CONTENT;
+            $message         = 'Hi ' .$fullname. ', ' .$message_CONTENT;    
+            echo $message;  
             
             $email_config = Array(
                 'protocol'  => 'smtp',
@@ -45,7 +57,7 @@ class Email extends RestController {
             $this->email->bcc('');
             $this->email->subject('OTP');
 
-            $this->email->message($message_CONTENT);
+            $this->email->message($message);
 
             if($this->email->send()) {
                 $this->response([
