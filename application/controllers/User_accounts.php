@@ -394,7 +394,7 @@ class User_accounts extends RestController {
 		}
 	}
 
-    public function get_get() 
+    public function get_get()
     {
         $userId = $this->get('user_account_id');
 

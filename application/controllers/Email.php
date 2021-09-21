@@ -8,15 +8,62 @@ class Email extends RestController {
     function __construct() {
         parent::__construct();
         $this->load->library('session');
+        $this->load->library('curl');
         // $this->load->helper('form');
     }
 
-    public function Email_post() 
+    public function Email_post()
     {
 		$payload = json_decode(file_get_contents('php://input'));
 
 		if ($payload != null) {
             $data   = (array) $payload;
+
+            /* Endpoint */
+            // $url = 'http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually';
+    
+            // /* eCurl */
+            // $curl = curl_init($url);
+    
+            // /* Data */
+            // $data = array(
+            //     'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
+            //     'message_DATETIME'  => '2021-12-12 13:49',
+            //     'message_TO' 	    => '09066245890',
+            //     'api_key'           => '39771245920210915063156',
+            //     "CREATED_BY"        => "1"
+            // );
+            // echo json_encode($data);
+            // /* Set JSON data to POST */
+            // curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+                
+            // /* Define content type */
+            // curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+                
+            // /* Return json */
+            // curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+                
+            // /* make request */
+            // $result = curl_exec($curl);
+            // echo $result;
+                
+            // /* close curl */
+            // curl_close($curl);
+
+            // exit();
+            // $payloadsms = array(
+            //     'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
+            //     'message_DATETIME'  => '2021-12-12 13:49',
+            //     'message_TO' 	    => '09066245890',
+            //     'api_key'           => '39771245920210915063156',
+            //     "CREATED_BY"        => "1"
+            // );
+            // // var_dump($payloadsms);
+            // $smsOTP = $this->curl->simple_post('http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually', $payloadsms);
+            // echo $smsOTP;
+            // var_dump($smsOTP);
+
+            // exit();
 
             $message_TO = $payload->message_TO;
             $join  = [
@@ -34,7 +81,7 @@ class Email extends RestController {
             
             $message_CONTENT = $payload->message_CONTENT;
             $message         = 'Hi ' .$fullname. ', ' .$message_CONTENT;    
-            echo $message;  
+            // echo $message;  
             
             $email_config = Array(
                 'protocol'  => 'smtp',
@@ -81,4 +128,9 @@ class Email extends RestController {
             ], 400);
 		}
     }
+    // public function Email_post()
+    // {
+        
+    // }
 }
+
