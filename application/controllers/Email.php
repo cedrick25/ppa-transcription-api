@@ -20,50 +20,50 @@ class Email extends RestController {
             $data   = (array) $payload;
 
             /* Endpoint */
-            // $url = 'http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually';
+            $url = 'http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually';
     
-            // /* eCurl */
-            // $curl = curl_init($url);
+            /* eCurl */
+            $curl = curl_init($url);
     
-            // /* Data */
-            // $data = array(
-            //     'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
-            //     'message_DATETIME'  => '2021-12-12 13:49',
-            //     'message_TO' 	    => '09066245890',
-            //     'api_key'           => '39771245920210915063156',
-            //     "CREATED_BY"        => "1"
-            // );
-            // echo json_encode($data);
-            // /* Set JSON data to POST */
-            // curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+            /* Data */
+            $data = array(
+                'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
+                'message_DATETIME'  => '2021-12-12 13:49',
+                'message_TO' 	    => '09066245890',
+                'api_key'           => '39771245920210915063156',
+                "CREATED_BY"        => "1"
+            );
+            echo json_encode($data);
+            /* Set JSON data to POST */
+            curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
                 
-            // /* Define content type */
-            // curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+            /* Define content type */
+            curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
                 
-            // /* Return json */
-            // curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+            /* Return json */
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
                 
-            // /* make request */
-            // $result = curl_exec($curl);
-            // echo $result;
+            /* make request */
+            $result = curl_exec($curl);
+            echo $result;
                 
-            // /* close curl */
-            // curl_close($curl);
+            /* close curl */
+            curl_close($curl);
 
-            // exit();
-            // $payloadsms = array(
-            //     'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
-            //     'message_DATETIME'  => '2021-12-12 13:49',
-            //     'message_TO' 	    => '09066245890',
-            //     'api_key'           => '39771245920210915063156',
-            //     "CREATED_BY"        => "1"
-            // );
-            // // var_dump($payloadsms);
-            // $smsOTP = $this->curl->simple_post('http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually', $payloadsms);
-            // echo $smsOTP;
-            // var_dump($smsOTP);
+            exit();
+            $payloadsms = array(
+                'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
+                'message_DATETIME'  => '2021-12-12 13:49',
+                'message_TO' 	    => '09066245890',
+                'api_key'           => '39771245920210915063156',
+                "CREATED_BY"        => "1"
+            );
+            // var_dump($payloadsms);
+            $smsOTP = $this->curl->simple_post('http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually', $payloadsms);
+            echo $smsOTP;
+            var_dump($smsOTP);
 
-            // exit();
+            exit();
 
             $message_TO = $payload->message_TO;
             $join  = [
@@ -116,7 +116,7 @@ class Email extends RestController {
                 $this->response( [
                     'status'  => 'Error',
                     'message' => 'Error Sending OTP.'
-                ], 404 );
+                ], 400 );
                 // return false;
             }
             // echo $this->email->print_debugger();
@@ -128,9 +128,5 @@ class Email extends RestController {
             ], 400);
 		}
     }
-    // public function Email_post()
-    // {
-        
-    // }
 }
 
