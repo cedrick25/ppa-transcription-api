@@ -19,52 +19,6 @@ class Email extends RestController {
 		if ($payload != null) {
             $data   = (array) $payload;
 
-            /* Endpoint */
-            $url = 'http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually';
-    
-            /* eCurl */
-            $curl = curl_init($url);
-    
-            /* Data */
-            $data = array(
-                'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
-                'message_DATETIME'  => '2021-12-12 13:49',
-                'message_TO' 	    => '09066245890',
-                'api_key'           => '39771245920210915063156',
-                "CREATED_BY"        => "1"
-            );
-            echo json_encode($data);
-            /* Set JSON data to POST */
-            curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
-                
-            /* Define content type */
-            curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
-                
-            /* Return json */
-            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-                
-            /* make request */
-            $result = curl_exec($curl);
-            echo $result;
-                
-            /* close curl */
-            curl_close($curl);
-
-            exit();
-            $payloadsms = array(
-                'message_CONTENT'   => "Hi transcription, your OTP KEY is 123.",
-                'message_DATETIME'  => '2021-12-12 13:49',
-                'message_TO' 	    => '09066245890',
-                'api_key'           => '39771245920210915063156',
-                "CREATED_BY"        => "1"
-            );
-            // var_dump($payloadsms);
-            $smsOTP = $this->curl->simple_post('http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually', $payloadsms);
-            echo $smsOTP;
-            var_dump($smsOTP);
-
-            exit();
-
             $message_TO = $payload->message_TO;
             $join  = [
                 ['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
@@ -73,14 +27,47 @@ class Email extends RestController {
             $where = [
                 'user_accounts.email_address' => $message_TO,
             ];
-            
+            $date = new DateTime();
 		    $user = $this->User_accounts_model->get($where, null, $join);
             $firstname  =   $user['first_name'];
             $lastname   =   $user['last_name'];
             $fullname   =   $firstname .' '. $lastname;
             
             $message_CONTENT = $payload->message_CONTENT;
-            $message         = 'Hi ' .$fullname. ', ' .$message_CONTENT;    
+            $message         = 'Hi ' .$fullname. ', ' .$message_CONTENT;   
+
+            /* Endpoint */
+            $url = 'http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually';
+
+            /* eCurl */
+            $curl = curl_init($url);
+    
+            /* Data */
+            $data = array(
+                'message_CONTENT'   => $message,
+                'message_DATETIME'  => $date,
+                'message_TO' 	    => $user['contact_number'],
+                'api_key'           => '39771245920210915063156',
+                "CREATED_BY"        => $user['user_account_id']
+            );
+            // echo json_encode($data);
+            /* Set JSON data to POST */
+            curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($data));
+
+            /* Define content type */
+            curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+
+            /* Return json */
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+
+            /* make request */
+            $result = curl_exec($curl);
+            echo $result;
+            // echo curl_
+                
+            /* close curl */
+            curl_close($curl);
+ 
             // echo $message;  
             
             $email_config = Array(
