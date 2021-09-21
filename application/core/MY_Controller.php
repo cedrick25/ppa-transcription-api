@@ -21,7 +21,7 @@ class MY_Controller extends CI_Controller {
 
         $headers = $this->input->request_headers(); 
         $method  = $this->router->fetch_method();  
-        if(!empty($method ) && $method == 'login'){
+        if(!empty($method ) && $method == 'login' || $method == 'email'){
 
         }else{
             if(!isset($headers['Authorization'])){
