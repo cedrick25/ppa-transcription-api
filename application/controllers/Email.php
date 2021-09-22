@@ -32,7 +32,7 @@ class Email extends RestController {
             $firstname  =   $user['first_name'];
             $lastname   =   $user['last_name'];
             $fullname   =   $firstname .' '. $lastname;
-            
+
             $message_CONTENT = $payload->message_CONTENT;
             $message         = 'Hi ' .$fullname. ', ' .$message_CONTENT;   
 
