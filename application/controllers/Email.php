@@ -37,43 +37,42 @@ class Email extends RestController {
             $message         = 'Hi ' .$fullname. ', ' .$message_CONTENT;   
 
             /* Endpoint */
-            // $url = 'http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually';
+            $url = 'http://192.168.1.200/ppa-api-uams/wsv1/api/insertSMSManually';
 
-            // /* eCurl */
-            // $curl = curl_init($url);
+            /* eCurl */
+            $curl = curl_init($url);
     
-            // /* Data */
-            // $data = array(
-            //     'message_CONTENT'   => $message,
-            //     'message_DATETIME'  => $date,
-            //     'message_TO' 	    => $user['contact_number'],
-            //     'api_key'           => '39771245920210915063156',
-            //     "CREATED_BY"        => $user['user_account_id']
-            // );
-            // // echo json_encode($data);
-            // /* Set JSON data to POST */
-            // curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($data));
+            /* Data */
+            $data = array(
+                'message_CONTENT'   => $message,
+                'message_DATETIME'  => $date,
+                'message_TO' 	    => $user['contact_number'],
+                'api_key'           => '39771245920210915063156',
+                "CREATED_BY"        => $user['user_account_id']
+            );
+            // echo json_encode($data);
+            /* Set JSON data to POST */
+            curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($data));
 
-            // /* Define content type */
-            // curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+            /* Define content type */
+            curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
 
-            // /* Return json */
-            // curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+            /* Return json */
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 
-            // /* make request */
-            // $result = curl_exec($curl);
+            /* make request */
+            $result = curl_exec($curl);
             // echo $result;
-            // // echo curl_
                 
-            // /* close curl */
-            // curl_close($curl);
+            /* close curl */
+            curl_close($curl);
  
             // echo $message;  
             
             $email_config = Array(
                 'protocol'  => 'smtp',
                 'smtp_host' => '192.168.1.237',
-                'smtp_port' => '25',
+                'smtp_port' => '587',
                 'smtp_user' => 'notification@probation.gov.ph',
                 'smtp_from_name' => 'PPA Notification',
                 'smtp_pass' => 'n0ticePPA1',
@@ -106,7 +105,7 @@ class Email extends RestController {
                 ], 400 );
                 // return false;
             }
-            echo $this->email->print_debugger();
+            // echo $this->email->print_debugger();
 
         } else {
             $this->response([
