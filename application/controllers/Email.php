@@ -106,7 +106,7 @@ class Email extends RestController {
                 ], 400 );
                 // return false;
             }
-            // echo $this->email->print_debugger();
+            echo $this->email->print_debugger();
 
         } else {
             $this->response([
