@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.1.0
+-- version 5.1.1
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 02, 2021 at 11:06 AM
--- Server version: 10.4.18-MariaDB
--- PHP Version: 8.0.3
+-- Generation Time: Sep 22, 2021 at 03:28 PM
+-- Server version: 10.4.19-MariaDB
+-- PHP Version: 7.4.20
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -303,11 +303,189 @@ CREATE TABLE `meetings` (
 --
 
 INSERT INTO `meetings` (`meeting_id`, `meeting_name`, `schedule_date`, `schedule_start`, `schedule_end`, `meeting_password`, `user_account_id`, `created_at`, `updated_at`, `closed_at`, `deleted_at`) VALUES
-(1, 'Sprint Planning', '2021-06-23', '00:00:00', '00:00:00', 'test', 1, '2021-06-24 05:22:45', '2021-06-30 20:38:02', NULL, NULL),
-(2, 'Daily Huddle', '2021-06-24', '05:34:00', '11:34:00', '', 1, '2021-06-24 06:58:33', NULL, NULL, NULL),
-(3, 'Test', '2021-06-28', '07:03:00', '08:03:00', 'test', 1, '2021-06-24 07:07:12', NULL, NULL, NULL),
+(1, 'Sprint Planning', '2021-06-23', '00:00:00', '00:00:00', 'test', 1, '2021-06-24 05:22:45', '2021-07-05 21:08:36', '2021-07-04 09:43:10', NULL),
+(2, 'Daily Huddle', '2021-06-24', '05:34:00', '11:34:00', '', 1, '2021-06-24 06:58:33', '2021-07-05 08:01:13', '2021-07-05 08:01:13', NULL),
+(3, 'Room', '2021-06-28', '07:03:00', '08:03:00', '', 1, '2021-06-24 07:07:12', '2021-07-04 10:20:52', NULL, NULL),
 (4, 'Private Meeting', '2021-06-25', '09:04:00', '13:04:00', 'test', 2, '2021-06-24 07:04:31', '2021-07-01 09:34:58', NULL, NULL),
-(5, 'My Meeting', '2021-06-27', '07:18:00', '07:21:00', '', 1, '2021-06-24 07:18:33', '2021-07-01 09:34:56', '2021-07-06 09:18:27', NULL);
+(5, 'My Meeting', '2021-06-27', '07:18:00', '07:21:00', '', 1, '2021-06-24 07:18:33', '2021-07-04 09:30:48', NULL, NULL),
+(6, 'check', '2021-07-19', '21:50:00', '21:55:00', '', 1, '2021-07-19 21:50:21', '2021-07-19 21:52:17', '2021-07-19 21:52:17', NULL),
+(7, 'august', '2021-08-17', '07:28:00', '07:30:00', '', 1, '2021-08-17 07:28:19', '2021-08-17 07:30:26', '2021-08-17 07:30:26', NULL),
+(8, 'testtt', '2021-09-03', '10:58:00', '11:00:00', '', 7, '2021-09-03 10:58:05', '2021-09-03 10:59:52', '2021-09-03 10:59:52', NULL),
+(9, 'dsa', '2021-09-12', '10:00:00', '10:05:00', '123', 1, '2021-09-12 10:00:18', NULL, NULL, NULL),
+(10, 'test', '2021-09-22', '17:45:00', '17:49:00', '123', 8, '2021-09-22 17:43:20', NULL, NULL, NULL),
+(11, 'Sprint Planning', '2021-09-29', '20:30:00', '21:00:00', '', 1, '2021-09-22 18:55:47', NULL, NULL, NULL),
+(12, 'Sprint Planning', '0000-00-00', '20:30:00', '21:00:00', '123', 1, '2021-09-22 18:58:10', NULL, NULL, NULL),
+(13, 'Sprint Planning', '0000-00-00', '21:30:00', '21:32:00', '123', 1, '2021-09-22 19:09:01', NULL, NULL, NULL),
+(14, 'Sprint Planning', '0000-00-00', '21:33:00', '21:34:00', '123', 1, '2021-09-22 19:09:52', NULL, NULL, NULL),
+(15, 'Sprint Planning', '0000-00-00', '21:35:00', '21:36:00', '123', 1, '2021-09-22 19:13:21', NULL, NULL, NULL),
+(16, 'Sprint Planning', '0000-00-00', '21:38:00', '21:39:00', '123', 1, '2021-09-22 19:23:54', NULL, NULL, NULL),
+(17, 'Sprint Planning', '0000-00-00', '21:40:00', '21:41:00', '123', 1, '2021-09-22 19:24:15', NULL, NULL, NULL),
+(18, 'Sprint Planning', '0000-00-00', '21:42:00', '21:43:00', '123', 1, '2021-09-22 19:38:45', NULL, NULL, NULL),
+(19, 'Sprint Planning', '0000-00-00', '21:44:00', '21:45:00', '123', 1, '2021-09-22 19:39:44', NULL, NULL, NULL),
+(20, 'Sprint Planning', '0000-00-00', '21:46:00', '21:47:00', '123', 1, '2021-09-22 19:40:40', NULL, NULL, NULL),
+(21, 'Sprint Planning', '0000-00-00', '21:48:00', '21:49:00', '123', 1, '2021-09-22 19:47:33', NULL, NULL, NULL),
+(22, 'Sprint Planning', '0000-00-00', '21:50:00', '21:51:00', '123', 1, '2021-09-22 19:52:24', NULL, NULL, NULL),
+(23, 'Sprint Planning', '0000-00-00', '21:52:00', '21:53:00', '123', 1, '2021-09-22 19:53:16', NULL, NULL, NULL),
+(24, 'Sprint Planning', '0000-00-00', '21:54:00', '21:55:00', '123', 1, '2021-09-22 20:11:44', NULL, NULL, NULL),
+(25, 'Sprint Planning', '0000-00-00', '21:56:00', '21:57:00', '123', 1, '2021-09-22 20:13:05', NULL, NULL, NULL),
+(26, 'Sprint Planning', '0000-00-00', '21:58:00', '21:59:00', '123', 1, '2021-09-22 20:14:13', NULL, NULL, NULL),
+(27, 'Sprint Planning', '0000-00-00', '22:00:00', '22:01:00', '123', 1, '2021-09-22 20:19:33', NULL, NULL, NULL),
+(28, 'Sprint Planning', '0000-00-00', '22:02:00', '22:03:00', '123', 1, '2021-09-22 20:23:11', NULL, NULL, NULL),
+(29, 'Sprint Planning', '0000-00-00', '22:04:00', '22:05:00', '123', 1, '2021-09-22 20:24:08', NULL, NULL, NULL),
+(30, 'Sprint Planning', '0000-00-00', '22:06:00', '22:07:00', '123', 1, '2021-09-22 20:27:29', NULL, NULL, NULL),
+(31, 'Sprint Planning', '0000-00-00', '22:08:00', '22:09:00', '123', 1, '2021-09-22 20:28:14', NULL, NULL, NULL),
+(32, 'Sprint Planning', '2021-09-29', '22:11:00', '22:12:00', '123', 1, '2021-09-22 20:38:02', NULL, NULL, NULL),
+(33, 'Sprint Planning', '2021-09-29', '22:13:00', '22:14:00', '123', 1, '2021-09-22 20:40:30', NULL, NULL, NULL),
+(34, 'Sprint Planning', '2021-09-29', '22:15:00', '22:16:00', '123', 1, '2021-09-22 20:46:16', NULL, NULL, NULL),
+(35, 'Sprint Planning', '2021-09-29', '22:17:00', '22:18:00', '123', 1, '2021-09-22 20:47:53', NULL, NULL, NULL),
+(36, 'Sprint Planning', '2021-09-29', '22:20:00', '22:21:00', '123', 1, '2021-09-22 21:00:04', NULL, NULL, NULL),
+(37, 'Sprint Planning', '2021-09-29', '22:22:00', '22:23:00', '123', 1, '2021-09-22 21:01:07', NULL, NULL, NULL),
+(38, 'Sprint Planning', '2021-09-29', '22:24:00', '22:25:00', '123', 1, '2021-09-22 21:01:33', NULL, NULL, NULL),
+(39, 'Sprint Planning', '2021-09-29', '22:26:00', '22:27:00', '123', 1, '2021-09-22 21:02:47', NULL, NULL, NULL),
+(40, 'Sprint Planning', '2021-09-29', '22:28:00', '22:29:00', '123', 1, '2021-09-22 21:03:32', NULL, NULL, NULL),
+(41, 'Sprint Planning', '2021-09-29', '22:31:00', '22:32:00', '123', 1, '2021-09-22 21:04:09', NULL, NULL, NULL),
+(42, 'Sprint Planning', '2021-09-29', '22:33:00', '22:34:00', '123', 1, '2021-09-22 21:04:58', NULL, NULL, NULL),
+(43, 'Sprint Planning', '2021-09-29', '22:35:00', '22:36:00', '123', 1, '2021-09-22 21:12:09', NULL, NULL, NULL),
+(44, 'Sprint Planning', '2021-09-29', '22:37:00', '22:38:00', '123', 1, '2021-09-22 21:17:35', NULL, NULL, NULL),
+(45, 'Sprint Planning', '2021-09-29', '22:41:00', '22:42:00', '123', 1, '2021-09-22 21:18:34', NULL, NULL, NULL),
+(46, 'Sprint Planning', '2021-09-29', '22:43:00', '22:44:00', '123', 1, '2021-09-22 21:19:41', NULL, NULL, NULL),
+(47, 'Sprint Planning', '2021-09-29', '22:45:00', '22:46:00', '123', 1, '2021-09-22 21:21:29', NULL, NULL, NULL),
+(48, 'Sprint Planning', '2021-09-29', '22:47:00', '22:48:00', '123', 1, '2021-09-22 21:22:05', NULL, NULL, NULL),
+(49, 'Sprint Planning', '2021-09-29', '22:51:00', '22:52:00', '123', 1, '2021-09-22 21:23:27', NULL, NULL, NULL),
+(50, 'Sprint Planning', '2021-09-29', '22:53:00', '22:54:00', '123', 1, '2021-09-22 21:24:04', NULL, NULL, NULL),
+(51, 'Sprint Planning', '2021-09-29', '22:55:00', '22:56:00', '123', 1, '2021-09-22 21:25:16', NULL, NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `minutes`
+--
+
+CREATE TABLE `minutes` (
+  `minutes_id` int(11) NOT NULL,
+  `meeting_id` int(11) NOT NULL,
+  `meeting_venue` text NOT NULL,
+  `preliminaries` longtext NOT NULL,
+  `reading` longtext NOT NULL,
+  `remarks` longtext NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Dumping data for table `minutes`
+--
+
+INSERT INTO `minutes` (`minutes_id`, `meeting_id`, `meeting_venue`, `preliminaries`, `reading`, `remarks`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 1, 'Orchid Garden Suites Manila', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. ', 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. \n\nNemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.', 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.', '2021-07-08 17:25:12', '2021-07-12 18:13:14', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `moderators`
+--
+
+CREATE TABLE `moderators` (
+  `moderator_id` int(11) NOT NULL,
+  `meeting_id` int(11) NOT NULL,
+  `user_account_id` int(11) NOT NULL,
+  `moderator_type` enum('AUTHOR','REVIEWER','APPROVER') DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Dumping data for table `moderators`
+--
+
+INSERT INTO `moderators` (`moderator_id`, `meeting_id`, `user_account_id`, `moderator_type`, `created_at`, `deleted_at`) VALUES
+(1, 1, 0, 'AUTHOR', '2021-07-08 17:20:03', '2021-07-08 17:21:31'),
+(2, 1, 0, 'AUTHOR', '2021-07-08 17:20:03', '2021-07-08 17:21:31'),
+(3, 1, 0, 'REVIEWER', '2021-07-08 17:20:03', '2021-07-08 17:21:31'),
+(4, 1, 0, 'REVIEWER', '2021-07-08 17:21:31', '2021-07-08 17:23:13'),
+(5, 1, 0, 'AUTHOR', '2021-07-08 17:21:31', '2021-07-08 17:23:13'),
+(6, 1, 0, '', '2021-07-08 17:21:31', '2021-07-08 17:23:13'),
+(7, 1, 0, 'REVIEWER', '2021-07-08 17:23:13', '2021-07-08 17:24:28'),
+(8, 1, 0, 'AUTHOR', '2021-07-08 17:23:13', '2021-07-08 17:24:28'),
+(9, 1, 0, '', '2021-07-08 17:23:13', '2021-07-08 17:24:28'),
+(10, 1, 2, 'AUTHOR', '2021-07-08 17:24:28', '2021-07-08 17:24:42'),
+(11, 1, 1, 'REVIEWER', '2021-07-08 17:24:28', '2021-07-08 17:24:42'),
+(12, 1, 5, 'APPROVER', '2021-07-08 17:24:28', '2021-07-08 17:24:42'),
+(13, 1, 2, 'AUTHOR', '2021-07-08 17:24:42', '2021-07-08 17:25:12'),
+(14, 1, 1, 'REVIEWER', '2021-07-08 17:24:42', '2021-07-08 17:25:12'),
+(15, 1, 2, 'REVIEWER', '2021-07-08 17:24:42', '2021-07-08 17:25:12'),
+(16, 1, 5, 'APPROVER', '2021-07-08 17:24:42', '2021-07-08 17:25:12'),
+(17, 1, 2, 'AUTHOR', '2021-07-08 17:25:12', '2021-07-08 17:25:29'),
+(18, 1, 1, 'REVIEWER', '2021-07-08 17:25:12', '2021-07-08 17:25:29'),
+(19, 1, 2, 'REVIEWER', '2021-07-08 17:25:12', '2021-07-08 17:25:29'),
+(20, 1, 5, 'APPROVER', '2021-07-08 17:25:12', '2021-07-08 17:25:29'),
+(21, 1, 2, 'AUTHOR', '2021-07-08 17:25:29', '2021-07-08 17:25:44'),
+(22, 1, 1, 'REVIEWER', '2021-07-08 17:25:29', '2021-07-08 17:25:44'),
+(23, 1, 2, 'REVIEWER', '2021-07-08 17:25:29', '2021-07-08 17:25:44'),
+(24, 1, 5, 'APPROVER', '2021-07-08 17:25:29', '2021-07-08 17:25:44'),
+(25, 1, 2, 'AUTHOR', '2021-07-08 17:25:44', '2021-07-08 17:26:30'),
+(26, 1, 1, 'REVIEWER', '2021-07-08 17:25:44', '2021-07-08 17:26:30'),
+(27, 1, 2, 'REVIEWER', '2021-07-08 17:25:44', '2021-07-08 17:26:30'),
+(28, 1, 5, 'APPROVER', '2021-07-08 17:25:44', '2021-07-08 17:26:30'),
+(29, 1, 2, 'AUTHOR', '2021-07-08 17:26:30', '2021-07-08 17:26:42'),
+(30, 1, 1, 'REVIEWER', '2021-07-08 17:26:30', '2021-07-08 17:26:42'),
+(31, 1, 2, 'REVIEWER', '2021-07-08 17:26:30', '2021-07-08 17:26:42'),
+(32, 1, 5, 'APPROVER', '2021-07-08 17:26:30', '2021-07-08 17:26:42'),
+(33, 1, 2, 'AUTHOR', '2021-07-08 17:26:42', '2021-07-08 18:02:22'),
+(34, 1, 1, 'REVIEWER', '2021-07-08 17:26:42', '2021-07-08 18:02:22'),
+(35, 1, 2, 'REVIEWER', '2021-07-08 17:26:42', '2021-07-08 18:02:22'),
+(36, 1, 5, 'APPROVER', '2021-07-08 17:26:42', '2021-07-08 18:02:22'),
+(37, 1, 1, 'AUTHOR', '2021-07-08 18:02:22', '2021-07-08 18:26:43'),
+(38, 1, 4, 'AUTHOR', '2021-07-08 18:02:22', '2021-07-08 18:26:43'),
+(39, 1, 1, 'REVIEWER', '2021-07-08 18:02:22', '2021-07-08 18:26:43'),
+(40, 1, 2, 'REVIEWER', '2021-07-08 18:02:22', '2021-07-08 18:26:43'),
+(41, 1, 5, 'APPROVER', '2021-07-08 18:02:22', '2021-07-08 18:26:43'),
+(42, 1, 1, 'AUTHOR', '2021-07-08 18:26:43', '2021-07-08 18:31:39'),
+(43, 1, 4, 'AUTHOR', '2021-07-08 18:26:43', '2021-07-08 18:31:39'),
+(44, 1, 1, 'REVIEWER', '2021-07-08 18:26:43', '2021-07-08 18:31:39'),
+(45, 1, 2, 'REVIEWER', '2021-07-08 18:26:43', '2021-07-08 18:31:39'),
+(46, 1, 5, 'APPROVER', '2021-07-08 18:26:43', '2021-07-08 18:31:39'),
+(47, 1, 1, 'AUTHOR', '2021-07-08 18:31:39', '2021-07-08 20:12:30'),
+(48, 1, 4, 'AUTHOR', '2021-07-08 18:31:39', '2021-07-08 20:12:30'),
+(49, 1, 1, 'REVIEWER', '2021-07-08 18:31:39', '2021-07-08 20:12:30'),
+(50, 1, 2, 'REVIEWER', '2021-07-08 18:31:39', '2021-07-08 20:12:30'),
+(51, 1, 5, 'APPROVER', '2021-07-08 18:31:39', '2021-07-08 20:12:30'),
+(52, 1, 1, 'AUTHOR', '2021-07-08 20:12:30', '2021-07-08 20:14:17'),
+(53, 1, 4, 'AUTHOR', '2021-07-08 20:12:30', '2021-07-08 20:14:17'),
+(54, 1, 1, 'REVIEWER', '2021-07-08 20:12:30', '2021-07-08 20:14:17'),
+(55, 1, 2, 'REVIEWER', '2021-07-08 20:12:30', '2021-07-08 20:14:17'),
+(56, 1, 5, 'APPROVER', '2021-07-08 20:12:30', '2021-07-08 20:14:17'),
+(57, 1, 1, 'AUTHOR', '2021-07-08 20:14:17', '2021-07-08 20:18:14'),
+(58, 1, 4, 'AUTHOR', '2021-07-08 20:14:17', '2021-07-08 20:18:14'),
+(59, 1, 1, 'REVIEWER', '2021-07-08 20:14:17', '2021-07-08 20:18:14'),
+(60, 1, 2, 'REVIEWER', '2021-07-08 20:14:17', '2021-07-08 20:18:14'),
+(61, 1, 5, 'APPROVER', '2021-07-08 20:14:17', '2021-07-08 20:18:14'),
+(62, 1, 1, 'AUTHOR', '2021-07-08 20:18:14', '2021-07-12 09:52:48'),
+(63, 1, 4, 'AUTHOR', '2021-07-08 20:18:14', '2021-07-12 09:52:48'),
+(64, 1, 1, 'REVIEWER', '2021-07-08 20:18:14', '2021-07-12 09:52:48'),
+(65, 1, 2, 'REVIEWER', '2021-07-08 20:18:14', '2021-07-12 09:52:48'),
+(66, 1, 5, 'APPROVER', '2021-07-08 20:18:14', '2021-07-12 09:52:48'),
+(67, 1, 1, 'AUTHOR', '2021-07-12 09:52:48', '2021-07-12 09:57:42'),
+(68, 1, 4, 'AUTHOR', '2021-07-12 09:52:48', '2021-07-12 09:57:42'),
+(69, 1, 1, 'REVIEWER', '2021-07-12 09:52:48', '2021-07-12 09:57:42'),
+(70, 1, 2, 'REVIEWER', '2021-07-12 09:52:48', '2021-07-12 09:57:42'),
+(71, 1, 5, 'APPROVER', '2021-07-12 09:52:48', '2021-07-12 09:57:42'),
+(72, 1, 1, 'AUTHOR', '2021-07-12 09:57:42', '2021-07-12 17:58:56'),
+(73, 1, 4, 'AUTHOR', '2021-07-12 09:57:42', '2021-07-12 17:58:56'),
+(74, 1, 1, 'REVIEWER', '2021-07-12 09:57:42', '2021-07-12 17:58:56'),
+(75, 1, 2, 'REVIEWER', '2021-07-12 09:57:42', '2021-07-12 17:58:56'),
+(76, 1, 5, 'APPROVER', '2021-07-12 09:57:42', '2021-07-12 17:58:56'),
+(77, 1, 1, 'AUTHOR', '2021-07-12 17:58:56', '2021-07-12 18:13:14'),
+(78, 1, 4, 'AUTHOR', '2021-07-12 17:58:56', '2021-07-12 18:13:14'),
+(79, 1, 1, 'REVIEWER', '2021-07-12 17:58:56', '2021-07-12 18:13:14'),
+(80, 1, 2, 'REVIEWER', '2021-07-12 17:58:56', '2021-07-12 18:13:14'),
+(81, 1, 5, 'APPROVER', '2021-07-12 17:58:56', '2021-07-12 18:13:14'),
+(82, 1, 1, 'AUTHOR', '2021-07-12 18:13:14', NULL),
+(83, 1, 4, 'AUTHOR', '2021-07-12 18:13:14', NULL),
+(84, 1, 1, 'REVIEWER', '2021-07-12 18:13:14', NULL),
+(85, 1, 2, 'REVIEWER', '2021-07-12 18:13:14', NULL),
+(86, 1, 5, 'APPROVER', '2021-07-12 18:13:14', NULL);
 
 -- --------------------------------------------------------
 
@@ -335,14 +513,65 @@ INSERT INTO `notifications` (`notification_id`, `meeting_id`, `sender_id`, `reci
 (2, 1, 1, 2, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', '2021-06-30 08:19:49', '2021-06-24 05:22:45'),
 (3, 2, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', '2021-06-29 09:44:34', '2021-06-24 06:56:18'),
 (4, 2, 1, 2, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', NULL, '2021-06-24 06:56:18'),
-(5, 4, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', NULL, '2021-06-24 07:04:31'),
+(5, 4, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', '2021-07-19 13:36:42', '2021-06-24 07:04:31'),
 (6, 4, 1, 2, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', NULL, '2021-06-24 07:04:31'),
 (7, 3, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test123</strong>', '2021-06-24 07:14:08', '2021-06-24 07:05:20'),
 (8, 3, 1, 2, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test123</strong>', NULL, '2021-06-24 07:05:20'),
 (9, 3, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', '2021-06-24 07:15:25', '2021-06-24 07:07:12'),
 (10, 3, 1, 2, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>test</strong>', NULL, '2021-06-24 07:07:12'),
-(11, 5, 2, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>tesst</strong>', NULL, '2021-06-24 07:18:33'),
-(12, 5, 2, 2, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>tesst</strong>', NULL, '2021-06-24 07:18:33');
+(11, 5, 2, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>tesst</strong>', '2021-07-19 13:36:38', '2021-06-24 07:18:33'),
+(12, 5, 2, 2, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>tesst</strong>', NULL, '2021-06-24 07:18:33'),
+(13, 9, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', '2021-09-14 13:40:01', '2021-09-12 10:00:18'),
+(14, 9, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-12 10:00:18'),
+(15, 10, 8, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 17:43:20'),
+(16, 10, 8, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 17:43:20'),
+(17, 10, 8, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 17:43:20'),
+(18, 11, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 18:55:47'),
+(19, 11, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 18:55:47'),
+(20, 12, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 18:58:10'),
+(21, 12, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 18:58:10'),
+(22, 13, 1, 1, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', '2021-09-22 20:29:54', '2021-09-22 19:09:01'),
+(23, 13, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 19:09:01'),
+(24, 31, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:28:14'),
+(25, 31, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:28:14'),
+(26, 32, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:38:03'),
+(27, 32, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:38:03'),
+(28, 33, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:40:30'),
+(29, 33, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:40:30'),
+(30, 34, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:46:16'),
+(31, 34, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 20:46:16'),
+(32, 36, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:00:05'),
+(33, 36, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:00:05'),
+(34, 37, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:01:07'),
+(35, 37, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:01:07'),
+(36, 38, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:01:34'),
+(37, 38, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:01:34'),
+(38, 39, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:02:47'),
+(39, 39, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:02:47'),
+(40, 40, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:03:32'),
+(41, 40, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:03:32'),
+(42, 41, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:04:09'),
+(43, 41, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:04:09'),
+(44, 42, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:04:58'),
+(45, 42, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:04:58'),
+(46, 43, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:12:09'),
+(47, 43, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 21:12:09'),
+(48, 44, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:17:36'),
+(49, 44, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 21:17:36'),
+(50, 45, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:18:34'),
+(51, 45, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 21:18:34'),
+(52, 46, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:19:42'),
+(53, 46, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 21:19:42'),
+(54, 47, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:21:29'),
+(55, 47, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 21:21:29'),
+(56, 48, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:22:05'),
+(57, 48, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:22:05'),
+(58, 49, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:23:28'),
+(59, 49, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:23:28'),
+(60, 50, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:24:04'),
+(61, 50, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong></strong>', NULL, '2021-09-22 21:24:04'),
+(62, 51, 1, 5, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:25:16'),
+(63, 51, 1, 4, 'invited you to join', 'You have been invited to join this meeting. The password is <strong>123</strong>', NULL, '2021-09-22 21:25:16');
 
 -- --------------------------------------------------------
 
@@ -364,7 +593,19 @@ CREATE TABLE `participants` (
 INSERT INTO `participants` (`participant_id`, `meeting_id`, `user_account_id`, `created_at`) VALUES
 (1, 2, 1, '2021-07-01 09:32:15'),
 (2, 2, 2, '2021-07-01 09:35:11'),
-(3, 4, 2, '2021-07-01 09:35:18');
+(3, 4, 2, '2021-07-01 09:35:18'),
+(4, 1, 1, '2021-07-02 20:10:15'),
+(5, 4, 1, '2021-07-04 10:07:20'),
+(6, 5, 1, '2021-07-04 10:20:41'),
+(7, 3, 1, '2021-07-04 10:20:55'),
+(8, 1, 2, '2021-07-02 20:10:15'),
+(9, 1, 4, '2021-07-02 20:10:15'),
+(10, 1, 5, '2021-07-02 20:10:15'),
+(11, 1, 5, '2021-07-04 10:20:55'),
+(15, 6, 1, '2021-07-19 21:50:24'),
+(16, 7, 1, '2021-08-17 07:28:28'),
+(17, 8, 7, '2021-09-03 10:58:12'),
+(18, 8, 1, '2021-09-03 10:59:05');
 
 -- --------------------------------------------------------
 
@@ -411,10 +652,37 @@ CREATE TABLE `statements` (
 
 INSERT INTO `statements` (`statement_id`, `meeting_id`, `user_account_id`, `transcription`, `version`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 2, 2, 'hello hello', 'ORIGINAL', '2021-06-24 07:17:43', NULL, NULL),
-(2, 5, 2, 'hello hello test search statementssd', 'ORIGINAL', '2021-06-24 10:11:35', NULL, NULL),
+(2, 5, 2, 'hello hello test search statementss', 'ORIGINAL', '2021-06-24 10:11:35', '2021-07-02 20:08:39', NULL),
 (3, 1, 2, 'testetsetdfsdfdf', 'ORIGINAL', '2021-06-24 10:12:40', NULL, '2021-06-24 11:22:20'),
 (4, 1, 2, 'testetset', 'ORIGINAL', '2021-06-24 10:12:40', NULL, NULL),
-(5, 1, 1, 'Love Shack Love Shack Baby Love Shack Baby Love Shack Baby Love Shackd', 'ORIGINAL', '2021-06-25 17:54:33', NULL, NULL);
+(5, 1, 1, 'Lorem Ipsum', 'ORIGINAL', '2021-06-25 17:54:33', '2021-07-04 22:30:32', NULL),
+(8, 1, 2, 'testetset', 'EDITED', '2021-06-24 10:12:40', NULL, NULL),
+(9, 1, 1, 'Test edit', 'EDITED', '2021-06-25 17:54:33', '2021-07-04 09:50:06', NULL),
+(10, 2, 2, 'hello hellos', 'EDITED', '2021-06-24 07:17:43', '2021-07-05 08:01:44', NULL),
+(11, 4, 1, 'hello hello', 'ORIGINAL', '2021-07-08 18:17:22', NULL, NULL),
+(12, 4, 1, 'search statements', 'ORIGINAL', '2021-07-08 18:18:35', NULL, NULL),
+(13, 4, 1, 'hello', 'ORIGINAL', '2021-07-08 18:19:41', NULL, NULL),
+(14, 4, 1, 'regions', 'ORIGINAL', '2021-07-08 18:19:59', NULL, NULL),
+(15, 6, 1, 'check check', 'ORIGINAL', '2021-07-19 21:50:28', NULL, NULL),
+(16, 6, 1, 'check mic check', 'ORIGINAL', '2021-07-19 21:51:04', NULL, NULL),
+(17, 6, 1, 'check check', 'EDITED', '2021-07-19 21:50:28', NULL, NULL),
+(18, 6, 1, 'check mic check asds', 'EDITED', '2021-07-19 21:51:04', '2021-07-19 21:53:31', NULL),
+(19, 3, 1, 'check my check check', 'ORIGINAL', '2021-07-19 21:56:26', NULL, NULL),
+(20, 3, 1, 'check', 'ORIGINAL', '2021-07-19 21:56:36', NULL, NULL),
+(21, 3, 1, 'check check', 'ORIGINAL', '2021-07-19 21:58:28', NULL, NULL),
+(22, 3, 1, 'check check check check check', 'ORIGINAL', '2021-07-19 22:52:50', NULL, NULL),
+(23, 7, 1, 'test test test', 'ORIGINAL', '2021-08-17 07:28:36', NULL, NULL),
+(24, 7, 1, 'check check check', 'ORIGINAL', '2021-08-17 07:28:47', NULL, NULL),
+(25, 7, 1, 'test test test', 'EDITED', '2021-08-17 07:28:36', NULL, NULL),
+(26, 7, 1, 'check check check', 'EDITED', '2021-08-17 07:28:47', NULL, NULL),
+(27, 3, 1, 'check check', 'ORIGINAL', '2021-08-17 07:30:38', NULL, NULL),
+(28, 3, 1, 'hello check hello check mic check', 'ORIGINAL', '2021-08-26 18:36:00', NULL, NULL),
+(29, 8, 1, 'test check mic check', 'ORIGINAL', '2021-09-03 10:59:33', NULL, NULL),
+(30, 8, 1, 'edited', 'EDITED', '2021-09-03 10:59:33', '2021-09-09 14:54:39', '2021-09-09 14:54:39'),
+(31, 3, 1, 'test', 'ORIGINAL', '2021-09-09 14:54:58', NULL, NULL),
+(32, 3, 1, 'test testing', 'ORIGINAL', '2021-09-09 14:55:11', NULL, NULL),
+(33, 3, 1, 'hello hi', 'ORIGINAL', '2021-09-09 14:55:32', NULL, NULL),
+(34, 3, 1, 'hello hi', 'ORIGINAL', '2021-09-09 14:55:39', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -470,6 +738,30 @@ INSERT INTO `system_codes` (`ID`, `CREATEDATE`, `CREATEDBY`, `SCHEMANAME_`, `UPD
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `topics`
+--
+
+CREATE TABLE `topics` (
+  `topic_id` int(11) NOT NULL,
+  `meeting_id` int(11) NOT NULL,
+  `subject_matter` text NOT NULL,
+  `summary` longtext NOT NULL,
+  `resolution` longtext NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Dumping data for table `topics`
+--
+
+INSERT INTO `topics` (`topic_id`, `meeting_id`, `subject_matter`, `summary`, `resolution`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 1, 'test', 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. ', '2021-07-12 09:45:54', '2021-07-12 17:51:36', NULL);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `user_accounts`
 --
 
@@ -493,11 +785,11 @@ CREATE TABLE `user_accounts` (
 INSERT INTO `user_accounts` (`user_account_id`, `password`, `email_address`, `user_type_id`, `field_office_id`, `position_id`, `status`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 'ab014abd9a4b5586c4589fec00ebe71fec87b31864b57e16db187f098bdd5c50c6993eb406623ea6d7a9cb9ec64fa11e72803703c030b4f47be145c3e91b74f4II4VCAMskvwxOX9gvYk53CpTrD7DRpcSmxHKzhnHg0k=', 'admin@probation.gov.ph', 1, 5, 1, 1, '2021-06-28 19:35:18', '2021-06-30 10:40:30', NULL),
 (2, '99fd587a2fc8f3261a87ba14c55e4227110dd565a963278a3f170d2c0cda5e97901dcc404e5373b4e2d239e62fb05744a7d0d83ad7390119c82ce9d90e65a069WwnSqdqJCw6OxMFCIobpgVWcI06MhgChnTP7HeWix3I=', 'user@probation.gov.ph', 2, 239, 1, 1, '2021-06-28 19:35:18', '2021-06-30 09:13:52', NULL),
-(4, '8d526cdabf6ddf26498521595a55e9b08091ce75ac2ef074f6152c2992bae6da5314b2e1b4b608b528444104d5f7b08272caa8b99da8940a569a9a5547810987IJV12H9+4WsTHEczKpFpQ0M4whEphgFQd30EzB1N8L0=', 'asd@gmail.com', 1, 242, 2, 1, '2021-06-28 19:35:18', NULL, NULL),
-(5, 'e52aaeacb682631ab958ea93bd2ed4289980fe1ee052463c1aaa906e5c6e6fe31f7e0aebba35006cabe0d2e84522a738dd718822ab232a9e60864e74fb078986WjgLHUeBETTm3I3s0FBrLsgLK2lBxBhvwVhHGNQLlKk=', 'testt@gmail.com', 1, 242, 1, 1, '2021-06-28 19:35:18', NULL, NULL),
-(6, '0bd18174d739965103e46ba073466f804234538b4d0872845c3bc660675583c7833c09c0a83a7d38623763315c77e408d0fe5bd05294ab549bced7244310a87agao7anN7CN6dBwV5UM/r3hSaTTPSNb6NYKbfhErFCBA=', 'test@gmail.com', 2, 6, 1, 1, '2021-06-28 19:35:18', '2021-06-30 21:02:52', NULL),
-(7, 'e3c8a65eb230171a4bc3122e91817d32fbaf81fa9f0aceb8c7887bd3d66b7577b8bef778ac2fc71b3e0c682527e2339ba80c5b8bef33ce3e938989f6197b665es45Rnso9Lc9vfdxYjSizD+YCTJ7QjY0W9GUpgRDCqo8=', 'test@fasdf.com', 2, 4, 1, 1, '2021-06-28 19:35:18', NULL, NULL),
-(8, '37b435080f8c2ca33f96aa67d9953042f321f82368491a19a9713df4ef63739c3e0bd44ccd8ff49bbf826b317ef35d21a9aea990bfc5227d585e84023c1b70d6FQ4kRnQIf3+f0lJLo2R6atY7nZ9zv0XJ7P2LRr0Zuk0=', '123@gmail.com', 2, 238, 1, 1, '2021-06-28 19:40:28', NULL, NULL);
+(4, '8d526cdabf6ddf26498521595a55e9b08091ce75ac2ef074f6152c2992bae6da5314b2e1b4b608b528444104d5f7b08272caa8b99da8940a569a9a5547810987IJV12H9+4WsTHEczKpFpQ0M4whEphgFQd30EzB1N8L0=', 'jssantos@probation.gov.ph', 1, 242, 1, 1, '2021-06-28 19:35:18', '2021-09-22 20:46:04', NULL),
+(5, 'e52aaeacb682631ab958ea93bd2ed4289980fe1ee052463c1aaa906e5c6e6fe31f7e0aebba35006cabe0d2e84522a738dd718822ab232a9e60864e74fb078986WjgLHUeBETTm3I3s0FBrLsgLK2lBxBhvwVhHGNQLlKk=', 'notification@probation.gov.ph', 1, 242, 1, 1, '2021-06-28 19:35:18', '2021-09-22 18:02:50', NULL),
+(6, '0bd18174d739965103e46ba073466f804234538b4d0872845c3bc660675583c7833c09c0a83a7d38623763315c77e408d0fe5bd05294ab549bced7244310a87agao7anN7CN6dBwV5UM/r3hSaTTPSNb6NYKbfhErFCBA=', 'notification@probation.gov.ph', 2, 6, 1, 1, '2021-06-28 19:35:18', '2021-09-22 18:02:52', NULL),
+(7, 'e3c8a65eb230171a4bc3122e91817d32fbaf81fa9f0aceb8c7887bd3d66b7577b8bef778ac2fc71b3e0c682527e2339ba80c5b8bef33ce3e938989f6197b665es45Rnso9Lc9vfdxYjSizD+YCTJ7QjY0W9GUpgRDCqo8=', 'notification@probation.gov.ph', 2, 4, 1, 1, '2021-06-28 19:35:18', '2021-09-22 18:02:47', NULL),
+(8, '37b435080f8c2ca33f96aa67d9953042f321f82368491a19a9713df4ef63739c3e0bd44ccd8ff49bbf826b317ef35d21a9aea990bfc5227d585e84023c1b70d6FQ4kRnQIf3+f0lJLo2R6atY7nZ9zv0XJ7P2LRr0Zuk0=', 'notification@probation.gov.ph', 2, 238, 1, 1, '2021-06-28 19:40:28', '2021-09-21 12:08:50', NULL);
 
 -- --------------------------------------------------------
 
@@ -522,13 +814,13 @@ CREATE TABLE `user_details` (
 --
 
 INSERT INTO `user_details` (`user_detail_id`, `user_account_id`, `first_name`, `middle_name`, `last_name`, `suffix`, `contact_number`, `created_at`, `updated_at`) VALUES
-(1, 1, 'Juan', 'Dela', 'Cruz', '', '090909', '2021-06-28 11:26:43', '2021-07-02 08:39:29'),
-(2, 2, 'Jon', 'S', 'Snow', '', '09123123123', '2021-06-28 11:29:44', '2021-06-30 08:46:29'),
-(3, 4, 'test first name', 'test middle name', 'dwasw', '', '090909', '2021-06-23 08:47:35', NULL),
-(4, 5, 'test first name', 'test middle name', '', '', '090909', '2021-06-21 03:26:44', NULL),
-(5, 6, 'test', 'test', 'test', '', '', '2021-06-24 23:19:23', NULL),
-(6, 7, 'Trans', 'tests', 'test', '', '', '2021-06-24 23:44:29', NULL),
-(7, 8, 'Test', 'Test', 'Test', '', '', '2021-06-28 11:40:28', NULL);
+(1, 1, 'Juans', 'Dela', 'Cruz', '', '09066245890', '2021-06-28 11:26:43', '2021-09-13 16:34:19'),
+(2, 2, 'Jon', 'Snow', 'Doe', '', '09123123123', '2021-06-28 11:29:44', '2021-07-12 18:36:56'),
+(3, 4, 'Miley', 'Doe', 'Cyrus', '', '09066245890', '2021-06-23 08:47:35', '2021-09-22 18:03:07'),
+(4, 5, 'Steve', 'Cox', 'Kelly', '', '09066245890', '2021-06-21 03:26:44', '2021-09-22 18:03:06'),
+(5, 6, 'Jose', 'Manuel', 'Custodio', '', '09066245890', '2021-06-24 23:19:23', '2021-09-22 18:03:03'),
+(6, 7, 'Mary', 'Perez', 'Datu', '', '09066245890', '2021-06-24 23:44:29', '2021-09-22 18:03:05'),
+(7, 8, 'Wilma', 'Doesnt', 'Parin', '', '09066245890', '2021-06-28 11:40:28', '2021-09-21 12:09:06');
 
 -- --------------------------------------------------------
 
@@ -785,7 +1077,147 @@ INSERT INTO `user_logs` (`user_log_id`, `user_log_description`, `user_account_id
 (233, 'User joined meeting', 2, '2021-07-01 09:35:18', '', ''),
 (234, 'Logged in user', 1, '2021-07-01 09:38:34', '', ''),
 (235, 'User updated account details', 1, '2021-07-02 08:39:23', '{\"user_account_id\":\"1\",\"password\":\"ab014abd9a4b5586c4589fec00ebe71fec87b31864b57e16db187f098bdd5c50c6993eb406623ea6d7a9cb9ec64fa11e72803703c030b4f47be145c3e91b74f4II4VCAMskvwxOX9gvYk53CpTrD7DRpcSmxHKzhnHg0k=\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"field_office_id\":\"5\",\"position_id\":\"1\",\"status\":\"1\",\"created_at\":\"2021-06-28 19:26:43\",\"updated_at\":\"2021-07-02 08:39:23\",\"deleted_at\":null,\"user_detail_id\":\"1\",\"first_name\":\"Juans\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"suffix\":\"\",\"contact_number\":\"090909\"}', '{\"user_account_id\":\"1\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"first_name\":\"Juans\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"contact_number\":\"090909\",\"field_office_id\":\"5\",\"position_id\":\"1\"}'),
-(236, 'User updated account details', 1, '2021-07-02 08:39:29', '{\"user_account_id\":\"1\",\"password\":\"ab014abd9a4b5586c4589fec00ebe71fec87b31864b57e16db187f098bdd5c50c6993eb406623ea6d7a9cb9ec64fa11e72803703c030b4f47be145c3e91b74f4II4VCAMskvwxOX9gvYk53CpTrD7DRpcSmxHKzhnHg0k=\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"field_office_id\":\"5\",\"position_id\":\"1\",\"status\":\"1\",\"created_at\":\"2021-06-28 19:26:43\",\"updated_at\":\"2021-07-02 08:39:29\",\"deleted_at\":null,\"user_detail_id\":\"1\",\"first_name\":\"Juan\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"suffix\":\"\",\"contact_number\":\"090909\"}', '{\"user_account_id\":\"1\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"first_name\":\"Juan\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"contact_number\":\"090909\",\"field_office_id\":\"5\",\"position_id\":\"1\"}');
+(236, 'User updated account details', 1, '2021-07-02 08:39:29', '{\"user_account_id\":\"1\",\"password\":\"ab014abd9a4b5586c4589fec00ebe71fec87b31864b57e16db187f098bdd5c50c6993eb406623ea6d7a9cb9ec64fa11e72803703c030b4f47be145c3e91b74f4II4VCAMskvwxOX9gvYk53CpTrD7DRpcSmxHKzhnHg0k=\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"field_office_id\":\"5\",\"position_id\":\"1\",\"status\":\"1\",\"created_at\":\"2021-06-28 19:26:43\",\"updated_at\":\"2021-07-02 08:39:29\",\"deleted_at\":null,\"user_detail_id\":\"1\",\"first_name\":\"Juan\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"suffix\":\"\",\"contact_number\":\"090909\"}', '{\"user_account_id\":\"1\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"first_name\":\"Juan\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"contact_number\":\"090909\",\"field_office_id\":\"5\",\"position_id\":\"1\"}'),
+(237, 'Logged in user', 1, '2021-07-02 17:48:41', '', ''),
+(238, 'User updated profile', 1, '2021-07-02 17:50:53', '', ''),
+(239, 'User updated account details', 1, '2021-07-02 17:51:21', '{\"user_account_id\":\"1\",\"password\":\"ab014abd9a4b5586c4589fec00ebe71fec87b31864b57e16db187f098bdd5c50c6993eb406623ea6d7a9cb9ec64fa11e72803703c030b4f47be145c3e91b74f4II4VCAMskvwxOX9gvYk53CpTrD7DRpcSmxHKzhnHg0k=\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"field_office_id\":\"5\",\"position_id\":\"1\",\"status\":\"1\",\"created_at\":\"2021-06-28 19:26:43\",\"updated_at\":\"2021-07-02 17:51:21\",\"deleted_at\":null,\"user_detail_id\":\"1\",\"first_name\":\"Juan\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"suffix\":\"\",\"contact_number\":\"090909\"}', '{\"user_account_id\":\"1\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"first_name\":\"Juan\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"contact_number\":\"090909\",\"field_office_id\":\"5\",\"position_id\":\"1\"}'),
+(240, 'User updated transcription', 1, '2021-07-02 20:08:39', 'hello hello test search statementssd', 'hello hello test search statementss'),
+(241, 'User joined meeting', 1, '2021-07-02 20:10:15', '', ''),
+(242, 'User updated meeting', 1, '2021-07-02 20:30:45', '{\"meeting_id\":\"3\",\"meeting_name\":\"Test\",\"schedule_date\":\"2021-06-28\",\"schedule_start\":\"07:03:00\",\"schedule_end\":\"08:03:00\",\"meeting_password\":\"test\",\"user_account_id\":\"1\",\"created_at\":\"2021-06-24 07:07:12\",\"updated_at\":null,\"closed_at\":null,\"deleted_at\":null}', '{\"meeting_id\":\"3\",\"meeting_name\":\"Room\",\"meeting_password\":\"test\",\"recipients\":[],\"user_account_id\":\"1\",\"updated_at\":\"2021-07-02 20:30:45pm\"}'),
+(243, 'User deleted a meeting', 1, '2021-07-03 16:16:52', '2', ''),
+(244, 'User deleted a meeting', 1, '2021-07-03 16:19:49', '1', ''),
+(245, 'User deleted a meeting', 1, '2021-07-03 16:19:55', '5', ''),
+(246, 'User deleted a meeting', 1, '2021-07-03 16:20:29', '1', ''),
+(247, 'User deleted a meeting', 1, '2021-07-03 16:20:32', '5', ''),
+(248, 'User deleted a meeting', 1, '2021-07-03 16:21:48', '1', ''),
+(249, 'User deleted a meeting', 1, '2021-07-03 16:21:51', '5', ''),
+(250, 'User closed a meeting', 1, '2021-07-03 16:31:18', '1', ''),
+(251, 'Logged in user', 1, '2021-07-03 18:36:28', '', ''),
+(252, 'User closed a meeting', 1, '2021-07-04 09:31:01', '1', ''),
+(253, 'User closed a meeting', 1, '2021-07-04 09:43:10', '1', ''),
+(254, 'User updated transcription', 1, '2021-07-04 09:50:06', 'Love Shack Love Shack Baby Love Shack Baby Love Shack Baby Love Shackds', 'Test edit'),
+(255, 'User joined meeting', 1, '2021-07-04 10:07:20', '', ''),
+(256, 'User joined meeting', 1, '2021-07-04 10:20:41', '', ''),
+(257, 'User updated meeting', 1, '2021-07-04 10:20:52', '{\"meeting_id\":\"3\",\"meeting_name\":\"Room\",\"schedule_date\":\"2021-06-28\",\"schedule_start\":\"07:03:00\",\"schedule_end\":\"08:03:00\",\"meeting_password\":\"test\",\"user_account_id\":\"1\",\"created_at\":\"2021-06-24 07:07:12\",\"updated_at\":\"2021-07-02 20:30:45\",\"closed_at\":null,\"deleted_at\":null}', '{\"meeting_id\":\"3\",\"meeting_name\":\"Room\",\"meeting_password\":\"\",\"recipients\":[],\"user_account_id\":\"1\",\"updated_at\":\"2021-07-04 10:20:52am\"}'),
+(258, 'User joined meeting', 1, '2021-07-04 10:20:55', '', ''),
+(259, 'Logged in user', 1, '2021-07-05 08:00:43', '', ''),
+(260, 'User updated account details', 1, '2021-07-05 08:00:56', '{\"user_account_id\":\"1\",\"password\":\"ab014abd9a4b5586c4589fec00ebe71fec87b31864b57e16db187f098bdd5c50c6993eb406623ea6d7a9cb9ec64fa11e72803703c030b4f47be145c3e91b74f4II4VCAMskvwxOX9gvYk53CpTrD7DRpcSmxHKzhnHg0k=\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"field_office_id\":\"5\",\"position_id\":\"1\",\"status\":\"1\",\"created_at\":\"2021-06-28 19:26:43\",\"updated_at\":\"2021-07-05 08:00:56\",\"deleted_at\":null,\"user_detail_id\":\"1\",\"first_name\":\"Juans\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"suffix\":\"\",\"contact_number\":\"090909\"}', '{\"user_account_id\":\"1\",\"email_address\":\"admin@probation.gov.ph\",\"user_type_id\":\"1\",\"first_name\":\"Juans\",\"middle_name\":\"Dela\",\"last_name\":\"Cruz\",\"contact_number\":\"090909\",\"field_office_id\":\"5\",\"position_id\":\"1\"}'),
+(261, 'User closed a meeting', 1, '2021-07-05 08:01:13', '2', ''),
+(262, 'User updated transcription', 1, '2021-07-05 08:01:44', 'hello hello', 'hello hellos'),
+(263, 'Logged in user', 2, '2021-07-05 20:39:40', '', ''),
+(264, 'Logged in user', 1, '2021-07-05 20:39:59', '', ''),
+(265, 'User updated meeting', 1, '2021-07-05 21:06:44', '{\"meeting_id\":\"1\",\"meeting_name\":\"Sprint Planning\",\"schedule_date\":\"2021-06-23\",\"schedule_start\":\"00:00:00\",\"schedule_end\":\"00:00:00\",\"meeting_password\":\"test\",\"user_account_id\":\"1\",\"created_at\":\"2021-06-24 05:22:45\",\"updated_at\":\"2021-07-04 09:43:10\",\"closed_at\":\"2021-07-04 09:43:10\",\"deleted_at\":null}', '{\"meeting_id\":\"1\",\"meeting_name\":\"Sprint Planning Sprint Planning Sprint Planning Sprint Planning\",\"meeting_password\":\"test\",\"recipients\":[],\"user_account_id\":\"1\",\"updated_at\":\"2021-07-05 21:06:44pm\"}'),
+(266, 'User updated meeting', 1, '2021-07-05 21:08:36', '{\"meeting_id\":\"1\",\"meeting_name\":\"Sprint Planning Sprint Planning Sprint Planning Sprint Planning\",\"schedule_date\":\"2021-06-23\",\"schedule_start\":\"00:00:00\",\"schedule_end\":\"00:00:00\",\"meeting_password\":\"test\",\"user_account_id\":\"1\",\"created_at\":\"2021-06-24 05:22:45\",\"updated_at\":\"2021-07-05 21:06:44\",\"closed_at\":\"2021-07-04 09:43:10\",\"deleted_at\":null}', '{\"meeting_id\":\"1\",\"meeting_name\":\"Sprint Planning\",\"meeting_password\":\"test\",\"recipients\":[],\"user_account_id\":\"1\",\"updated_at\":\"2021-07-05 21:08:36pm\"}'),
+(267, 'Logged in user', 1, '2021-07-06 21:50:23', '', ''),
+(268, 'Logged in user', 1, '2021-07-08 15:06:45', '', ''),
+(269, 'Inserted transcription', 1, '2021-07-08 18:17:22', '', ''),
+(270, 'Inserted transcription', 1, '2021-07-08 18:18:35', '', ''),
+(271, 'Inserted transcription', 1, '2021-07-08 18:19:42', '', ''),
+(272, 'Inserted transcription', 1, '2021-07-08 18:19:59', '', ''),
+(273, 'Logged in user', 1, '2021-07-12 08:38:23', '', ''),
+(274, 'User created topic', 1, '2021-07-12 09:45:54', '', ''),
+(275, 'User updated a topic', 1, '2021-07-12 17:51:36', '{\"topic_id\":\"1\",\"meeting_id\":\"1\",\"subject_matter\":\"test\",\"summary\":\"test\\ntest\\n\\n\\n\\n123\",\"resolution\":\"123\\n\\n\\ntets\\ntest\\n\\n\",\"created_at\":\"2021-07-12 09:45:54\",\"updated_at\":null,\"deleted_at\":null}', '{\"topic_id\":\"1\",\"meeting_id\":\"1\",\"subject_matter\":\"test\",\"summary\":\"Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\",\"resolution\":\"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. \",\"updated_at\":\"2021-07-12 17:51:36pm\"}'),
+(276, 'Logged in user', 1, '2021-07-19 13:36:24', '', ''),
+(277, 'User opened notification.', 1, '2021-07-19 13:36:38', '11', ''),
+(278, 'User opened notification.', 1, '2021-07-19 13:36:42', '5', ''),
+(279, 'Logged in user', 1, '2021-07-19 21:49:49', '', ''),
+(280, 'Logged in user', 1, '2021-07-19 21:49:52', '', ''),
+(281, 'User created meeting', 1, '2021-07-19 21:50:21', '', ''),
+(282, 'User joined meeting', 1, '2021-07-19 21:50:24', '', ''),
+(283, 'Inserted transcription', 1, '2021-07-19 21:50:28', '', ''),
+(284, 'Inserted transcription', 1, '2021-07-19 21:51:04', '', ''),
+(285, 'User closed a meeting', 1, '2021-07-19 21:52:17', '6', ''),
+(286, 'User updated transcription', 1, '2021-07-19 21:53:31', 'check mic check', 'check mic check asds'),
+(287, 'Inserted transcription', 1, '2021-07-19 21:56:26', '', ''),
+(288, 'Inserted transcription', 1, '2021-07-19 21:56:36', '', ''),
+(289, 'Inserted transcription', 1, '2021-07-19 21:58:28', '', ''),
+(290, 'Inserted transcription', 1, '2021-07-19 22:52:50', '', ''),
+(291, 'Logged in user', 1, '2021-08-17 07:26:02', '', ''),
+(292, 'Logged in user', 1, '2021-08-17 07:27:49', '', ''),
+(293, 'User created meeting', 1, '2021-08-17 07:28:19', '', ''),
+(294, 'User joined meeting', 1, '2021-08-17 07:28:28', '', ''),
+(295, 'Inserted transcription', 1, '2021-08-17 07:28:36', '', ''),
+(296, 'Inserted transcription', 1, '2021-08-17 07:28:47', '', ''),
+(297, 'User closed a meeting', 1, '2021-08-17 07:30:26', '7', ''),
+(298, 'Inserted transcription', 1, '2021-08-17 07:30:38', '', ''),
+(299, 'Logged in user', 1, '2021-08-26 18:35:44', '', ''),
+(300, 'Inserted transcription', 1, '2021-08-26 18:36:00', '', ''),
+(301, 'Logged in user', 1, '2021-09-03 10:50:40', '', ''),
+(302, 'Logged in user', 7, '2021-09-03 10:53:12', '', ''),
+(303, 'User created meeting', 7, '2021-09-03 10:58:05', '', ''),
+(304, 'User joined meeting', 7, '2021-09-03 10:58:12', '', ''),
+(305, 'User joined meeting', 1, '2021-09-03 10:59:05', '', ''),
+(306, 'Inserted transcription', 1, '2021-09-03 10:59:33', '', ''),
+(307, 'User closed a meeting', 1, '2021-09-03 10:59:52', '8', ''),
+(308, 'User updated transcription', 1, '2021-09-03 11:00:43', 'test check mic check', 'edited'),
+(309, 'Logged in user', 1, '2021-09-09 14:46:10', '', ''),
+(310, 'Logged in user', 1, '2021-09-09 14:46:54', '', ''),
+(311, 'Logged in user', 6, '2021-09-09 14:51:08', '', ''),
+(312, 'User deleted transcription', 1, '2021-09-09 14:54:39', 'edited', '30'),
+(313, 'Inserted transcription', 1, '2021-09-09 14:54:58', '', ''),
+(314, 'Inserted transcription', 1, '2021-09-09 14:55:11', '', ''),
+(315, 'Inserted transcription', 1, '2021-09-09 14:55:32', '', ''),
+(316, 'Inserted transcription', 1, '2021-09-09 14:55:39', '', ''),
+(317, 'Logged in user', 1, '2021-09-11 14:20:20', '', ''),
+(318, 'Logged in user', 1, '2021-09-11 22:37:10', '', ''),
+(319, 'Logged in user', 1, '2021-09-12 09:57:29', '', ''),
+(320, 'User created meeting', 1, '2021-09-12 10:00:18', '', ''),
+(321, 'Logged in user', 1, '2021-09-13 09:08:08', '', ''),
+(322, 'Logged in user', 1, '2021-09-13 11:25:35', '', ''),
+(323, 'Logged in user', 1, '2021-09-13 11:48:13', '', ''),
+(324, 'Logged in user', 1, '2021-09-14 13:11:58', '', ''),
+(325, 'Logged in user', 1, '2021-09-14 13:39:45', '', ''),
+(326, 'User opened notification.', 1, '2021-09-14 13:40:01', '13', ''),
+(327, 'Logged in user', 1, '2021-09-15 21:54:57', '', ''),
+(328, 'Logged in user', 1, '2021-09-16 09:40:49', '', ''),
+(329, 'Logged in user', 1, '2021-09-18 00:19:33', '', ''),
+(330, 'Logged in user', 1, '2021-09-20 19:28:23', '', ''),
+(331, 'Logged in user', 1, '2021-09-20 19:39:37', '', ''),
+(332, 'Logged in user', 1, '2021-09-20 19:39:38', '', ''),
+(333, 'Logged in user', 1, '2021-09-21 11:33:14', '', ''),
+(334, 'Logged in user', 1, '2021-09-21 11:36:02', '', ''),
+(335, 'Logged in user', 1, '2021-09-21 11:36:46', '', ''),
+(336, 'Logged in user', 1, '2021-09-21 11:41:24', '', ''),
+(337, 'Logged in user', 1, '2021-09-21 11:43:06', '', ''),
+(338, 'Logged in user', 1, '2021-09-21 12:04:46', '', ''),
+(339, 'Logged in user', 1, '2021-09-21 12:06:25', '', ''),
+(340, 'Logged in user', 8, '2021-09-21 12:09:33', '', ''),
+(341, 'Logged in user', 8, '2021-09-21 12:27:52', '', ''),
+(342, 'Logged in user', 1, '2021-09-21 21:05:37', '', ''),
+(343, 'Logged in user', 8, '2021-09-21 21:06:42', '', ''),
+(344, 'Logged in user', 8, '2021-09-21 22:36:10', '', ''),
+(345, 'Logged in user', 8, '2021-09-21 22:39:13', '', ''),
+(346, 'Logged in user', 8, '2021-09-22 17:41:23', '', ''),
+(347, 'User created meeting', 8, '2021-09-22 17:43:20', '', ''),
+(348, 'Logged in user', 1, '2021-09-22 18:55:16', '', ''),
+(349, 'User created meeting', 1, '2021-09-22 18:55:47', '', ''),
+(350, 'User created meeting', 1, '2021-09-22 18:58:10', '', ''),
+(351, 'User created meeting', 1, '2021-09-22 19:09:01', '', ''),
+(352, 'Logged in user', 1, '2021-09-22 19:25:10', '', ''),
+(353, 'User created meeting', 1, '2021-09-22 20:27:29', '', ''),
+(354, 'User created meeting', 1, '2021-09-22 20:28:14', '', ''),
+(355, 'User opened notification.', 1, '2021-09-22 20:29:54', '22', ''),
+(356, 'User created meeting', 1, '2021-09-22 20:38:03', '', ''),
+(357, 'User created meeting', 1, '2021-09-22 20:40:30', '', ''),
+(358, 'User created meeting', 1, '2021-09-22 20:46:16', '', ''),
+(359, 'User created meeting', 1, '2021-09-22 20:47:53', '', ''),
+(360, 'User created meeting', 1, '2021-09-22 21:00:05', '', ''),
+(361, 'User created meeting', 1, '2021-09-22 21:01:07', '', ''),
+(362, 'User created meeting', 1, '2021-09-22 21:01:34', '', '');
+INSERT INTO `user_logs` (`user_log_id`, `user_log_description`, `user_account_id`, `created_at`, `old_values`, `new_values`) VALUES
+(363, 'User created meeting', 1, '2021-09-22 21:02:47', '', ''),
+(364, 'User created meeting', 1, '2021-09-22 21:03:32', '', ''),
+(365, 'User created meeting', 1, '2021-09-22 21:04:09', '', ''),
+(366, 'User created meeting', 1, '2021-09-22 21:04:58', '', ''),
+(367, 'User created meeting', 1, '2021-09-22 21:12:09', '', ''),
+(368, 'User created meeting', 1, '2021-09-22 21:17:36', '', ''),
+(369, 'User created meeting', 1, '2021-09-22 21:18:34', '', ''),
+(370, 'User created meeting', 1, '2021-09-22 21:19:42', '', ''),
+(371, 'User created meeting', 1, '2021-09-22 21:21:29', '', ''),
+(372, 'User created meeting', 1, '2021-09-22 21:22:05', '', ''),
+(373, 'User created meeting', 1, '2021-09-22 21:23:28', '', ''),
+(374, 'User created meeting', 1, '2021-09-22 21:24:04', '', ''),
+(375, 'User created meeting', 1, '2021-09-22 21:25:16', '', '');
 
 -- --------------------------------------------------------
 
@@ -827,6 +1259,18 @@ ALTER TABLE `meetings`
   ADD PRIMARY KEY (`meeting_id`);
 
 --
+-- Indexes for table `minutes`
+--
+ALTER TABLE `minutes`
+  ADD PRIMARY KEY (`minutes_id`);
+
+--
+-- Indexes for table `moderators`
+--
+ALTER TABLE `moderators`
+  ADD PRIMARY KEY (`moderator_id`);
+
+--
 -- Indexes for table `notifications`
 --
 ALTER TABLE `notifications`
@@ -859,6 +1303,12 @@ ALTER TABLE `system_codes`
   ADD KEY `UK_4i6muu9fsiwimw4d9eps9qbw0` (`CATEGORY_`),
   ADD KEY `UK_648qwue472oj5sex65wciyyc7` (`CREATEDATE`),
   ADD KEY `FK_4aqo8ppoc7qq9fb9ix1dfrbud` (`PARENT_`);
+
+--
+-- Indexes for table `topics`
+--
+ALTER TABLE `topics`
+  ADD PRIMARY KEY (`topic_id`);
 
 --
 -- Indexes for table `user_accounts`
@@ -898,19 +1348,31 @@ ALTER TABLE `field_office`
 -- AUTO_INCREMENT for table `meetings`
 --
 ALTER TABLE `meetings`
-  MODIFY `meeting_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `meeting_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
+
+--
+-- AUTO_INCREMENT for table `minutes`
+--
+ALTER TABLE `minutes`
+  MODIFY `minutes_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `moderators`
+--
+ALTER TABLE `moderators`
+  MODIFY `moderator_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=87;
 
 --
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `notification_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `notification_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
 
 --
 -- AUTO_INCREMENT for table `participants`
 --
 ALTER TABLE `participants`
-  MODIFY `participant_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `participant_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `position`
@@ -922,13 +1384,19 @@ ALTER TABLE `position`
 -- AUTO_INCREMENT for table `statements`
 --
 ALTER TABLE `statements`
-  MODIFY `statement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `statement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `system_codes`
 --
 ALTER TABLE `system_codes`
   MODIFY `ID` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1834;
+
+--
+-- AUTO_INCREMENT for table `topics`
+--
+ALTER TABLE `topics`
+  MODIFY `topic_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `user_accounts`
@@ -946,7 +1414,7 @@ ALTER TABLE `user_details`
 -- AUTO_INCREMENT for table `user_logs`
 --
 ALTER TABLE `user_logs`
-  MODIFY `user_log_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=237;
+  MODIFY `user_log_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=376;
 
 --
 -- AUTO_INCREMENT for table `user_types`
