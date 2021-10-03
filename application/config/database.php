@@ -96,9 +96,9 @@ $db['default'] = array(
 );
 $db['unified'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '',
+	'hostname' => 'ppa.staging',
+	'username' => 'ppa',
+	'password' => 'ppapis',
 	'database' => 'ppa_sso',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
