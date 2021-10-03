@@ -3,28 +3,31 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 use chriskacerguis\RestServer\RestController;
 
-class Users extends RestController {
+class Users extends CI_Controller {
 
-    public function isActive_post()
+    public function isActive()
 	{
 		$payload = json_decode(file_get_contents('php://input'));
 		echo $this->Users_model->isActive($payload);
 	}
 
-
-	public function UpdateUserByEmail_post()
+	public function UpdateUserByEmail()
 	{
 		$payload = json_decode(file_get_contents('php://input'));
 		echo $this->Users_model->UpdateUserByEmail($payload);
 	}
 
-
-	public function AddUser_post()
+	public function AddUser()
 	{
 		$payload = json_decode(file_get_contents('php://input'));
 		echo $this->Users_model->AddUser($payload);
 	}	
 
+	public function checkUserEmailExist()
+	{
+		$payload = json_decode(file_get_contents('php://input'));
+		echo $this->Users_model->checkUserEmailExist($payload);
+	}	
 
 	public function doLogout()
 	{

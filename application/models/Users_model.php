@@ -26,7 +26,29 @@ class Users_model extends CI_model {
         }
     }
 
-
+    public function checkUserEmailExist($payload){
+        header('Content-Type: application/json');
+        $users = $this->load->database('unified', TRUE);
+        $query =  $users->query("SELECT * FROM USERS WHERE USER_EMAIL = '".$payload->USER_EMAIL."'");
+        #echo $query;
+        if($query){
+            if($query->num_rows() > 0){
+                $data = $query->result();
+                    $response = array('status' => 'SUCCESS',
+                         'message' => ' Success');
+                return json_encode($response);
+            }else{
+                    $response = array('status' => 'FAILED',
+                          'message' => 'Fail');
+                return json_encode($response);
+        
+            }
+        }else{
+                $response = array('status' => 'ERROR',
+                                  'message' => 'ERROR FETCHING RECORDS');
+                return json_encode($response);
+        }
+    }
 
 
     public function UpdateUserByEmail($payload){
