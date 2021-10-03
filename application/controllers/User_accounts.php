@@ -394,7 +394,7 @@ class User_accounts extends RestController {
 		}
 	}
 
-    public function get_get() 
+    public function get_get()
     {
         $userId = $this->get('user_account_id');
 
@@ -509,6 +509,7 @@ class User_accounts extends RestController {
 	
 	public function login_post()
     {
+		
 		$payload = json_decode(file_get_contents('php://input'));
 		if(empty($payload->email_address) or empty($payload->password)){
 			$this->response([

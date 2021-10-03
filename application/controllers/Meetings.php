@@ -267,8 +267,62 @@ class Meetings extends RestController {
                                     'notification_title'       => 'invited you to join',
                                     'notification_description' => 'You have been invited to join this meeting. The password is <strong>' . $data['meeting_password'] . '</strong>',
                                 ];
-                            }
+                                
+                                $join  = [
+                                    ['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
+                                ];
+                                $where = [
+                                    'user_accounts.user_account_id' => $userID,
+                                ];
+                                $user = $this->User_accounts_model->get($where, null, $join);
 
+                                $join  = [
+                                    ['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
+                                ];
+                                $where = [
+                                    'user_accounts.user_account_id' => $r->value,
+                                ];
+                                $recipient = $this->User_accounts_model->get($where, null, $join);
+
+                                $firstnameU  =   $user['first_name'];
+                                $lastnameU   =   $user['last_name'];
+                                $fullnameU   =   $firstnameU .' '. $lastnameU;
+
+                                $firstname  =   $recipient['first_name'];
+                                $lastname   =   $recipient['last_name'];
+                                $fullname   =   $firstname .' '. $lastname;
+
+
+                                $message = 'Hi ' .$fullname.',You have been invited to join this meeting. The password is <strong>' . $data['meeting_password'] . '</strong>';
+                                $message_TO = $recipient['email_address'];
+                                $subject = $fullnameU. ' invited you to join ' . $data['meeting_name'];
+
+                                $email_config = Array(
+                                    'protocol'  => 'smtp',
+                                    'smtp_host' => '192.168.1.237',
+                                    'smtp_port' => '587',
+                                    'smtp_user' => 'notification@probation.gov.ph',
+                                    'smtp_from_name' => 'PPA Notification',
+                                    'smtp_pass' => 'n0ticePPA1',
+                                    'mailtype'  => 'html',
+                                    'charset' => 'utf-8',
+                                    'starttls'  => true,
+                                    'newline'   => "\r\n"
+                                );
+
+                                $this->load->library('email', $email_config);
+                                $this->email->clear();
+                                $this->email->from($email_config['smtp_user'], $email_config['smtp_from_name']);
+                                $this->email->to($message_TO);
+                                $this->email->cc('');
+                                $this->email->bcc('');
+                                $this->email->subject($subject);
+                    
+                                $this->email->message($message);
+                                $this->email->send();
+                                // echo $this->email->print_debugger();
+                                
+                            }
                             if (!empty($notifications)) {
                                 $this->Notifications_model->batch_insert($notifications);
                             }

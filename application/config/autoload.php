@@ -150,4 +150,5 @@ $autoload['model'] = array(
     'Minutes_model',
     'Moderators_model',
     'Topics_model',
+    'Email_model',
 );
