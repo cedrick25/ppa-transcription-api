@@ -383,14 +383,14 @@ class User_accounts extends RestController {
 				$this->response( [
 					'status'  => 'Error',
 					'message' => 'Error on updating data account!',
-				], 404 );
+				], 404);
 			}
 		
         } else {
             $this->response( [
                 'status'  => 'Error',
 				'message' => 'Please check your data!',
-            ], 404 );
+            ], 404);
 		}
 	}
 
@@ -509,27 +509,43 @@ class User_accounts extends RestController {
 	
 	public function login_post()
     {
-		
 		$payload = json_decode(file_get_contents('php://input'));
-		if(empty($payload->email_address) or empty($payload->password)){
-			$this->response([
-				'status'  => 'ERROR',
-				'message' => 'The email or password you entered did not match our records. Please double-check and try again.'
-			], 404);
-		}else{
+
+		if (!empty($payload->email_address) && !empty($payload->password)) {
+            $email    = $payload->email_address;
+            $password = $payload->password;
+
+            if (isset($payload->encrypted) && $payload->encrypted == true) {
+                $users = $this->User_accounts_model->list_all(['user_accounts.deleted_at' => null]);
+
+                if ($users) {
+                    foreach ($users as $u) {
+                        if (md5($u->email_address) == $email) {
+                            $email = $u->email_address;
+                            break;
+                        }
+                    }
+                }
+            }
+
 			$join = [
 				['user_types',   'user_accounts.user_type_id = user_types.user_type_id',         'LEFT'],
 				['user_details', 'user_accounts.user_account_id = user_details.user_account_id', 'LEFT'],
 			];
 			$where = [
-				'user_accounts.email_address' => $payload->email_address,
+				'user_accounts.email_address' => $email,
                 'user_accounts.deleted_at'    => null,
 			];
 			$result = $this->User_accounts_model->get($where, null,$join);
-			if($result){
+
+			if ($result) {
 				$userpass = $this->encryption->decrypt($result['password']);
-				if ($userpass == $payload->password) {
-					
+
+                if (isset($payload->encrypted) && $payload->encrypted == true) {
+                    $userpass = md5($userpass);
+                }
+
+				if ($userpass == $password) {
 					$data = array(
 						'user_account_id' 	   => $result['user_account_id'],
 						'user_log_description' => 'Logged in user',
@@ -547,31 +563,25 @@ class User_accounts extends RestController {
 					$token_data['last_name'] 	   = $result['last_name'];
 
 					$password_token = $this->authorization_token->generateToken($token_data);
-					
-						$this->response([
-							'status'  => 'Success',
-							'message' => 'Success fetching user data!',
-							'payload' => [
-								'role' 	=> $result['user_type_description'],
-								'token' => $password_token,
-								'email' => $result['email_address'],
-                            ]
-						], 200);
+                
+                    $this->response([
+                        'status'  => 'Success',
+                        'message' => 'Success fetching user data!',
+                        'payload' => [
+                            'role' 	=> $result['user_type_description'],
+                            'token' => $password_token,
+                            'email' => $result['email_address'],
+                        ]
+                    ], 200);
 
-				} else {
-					$this->response( [
-						'status'  => 'Error',
-						'message' => 'The email or password you entered did not match our records. Please double-check and try again.'
-					], 404 );
 				}
-
-			}else{
-				$this->response( [
-					'status'  => 'Error',
-					'message' => 'The email or password you entered did not match our records. Please double-check and try again.'
-				], 404 );
 			}
 		}
+
+        $this->response([
+            'status'  => 'Error',
+            'message' => 'The email or password you entered did not match our records. Please double-check and try again.'
+        ], 404);
 	}
 
     public function updatePassword_post()
@@ -598,14 +608,14 @@ class User_accounts extends RestController {
 					$this->response( [
 						'status'  => 'Error',
 						'message' => 'The new password is not match. Please double-check and try again.'
-					], 404 );
+					], 404);
 				}
 
 			} else {
 				$this->response( [
 					'status'  => 'Error',
 					'message' => 'The current password you entered did not match our records. Please double-check and try again.'
-				], 404 );
+				], 404);
 			}
 		}
     }
@@ -630,7 +640,7 @@ class User_accounts extends RestController {
 				$this->response( [
 					'status'  => 'Error',
 					'message' => 'The new password is not match. Please double-check and try again.'
-				], 404 );
+				], 404);
 			}
 		}
     }
