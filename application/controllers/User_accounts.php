@@ -516,16 +516,7 @@ class User_accounts extends RestController {
             $password = $payload->password;
 
             if (isset($payload->encrypted) && $payload->encrypted == true) {
-                $users = $this->User_accounts_model->list_all(['user_accounts.deleted_at' => null]);
-
-                if ($users) {
-                    foreach ($users as $u) {
-                        if (md5($u->email_address) == $email) {
-                            $email = $u->email_address;
-                            break;
-                        }
-                    }
-                }
+                $email = base64_decode($email);
             }
 
 			$join = [
@@ -542,7 +533,7 @@ class User_accounts extends RestController {
 				$userpass = $this->encryption->decrypt($result['password']);
 
                 if (isset($payload->encrypted) && $payload->encrypted == true) {
-                    $userpass = md5($userpass);
+                    $password = base64_decode($password);
                 }
 
 				if ($userpass == $password) {
