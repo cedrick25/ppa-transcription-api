@@ -516,7 +516,8 @@ class User_accounts extends RestController {
             $password = $payload->password;
 
             if (isset($payload->encrypted) && $payload->encrypted == true) {
-                $email = base64_decode($email);
+                $email   = base64_decode($email);
+                $password = base64_decode($password);
             }
 
 			$join = [
@@ -531,10 +532,6 @@ class User_accounts extends RestController {
 
 			if ($result) {
 				$userpass = $this->encryption->decrypt($result['password']);
-
-                if (isset($payload->encrypted) && $payload->encrypted == true) {
-                    $password = base64_decode($password);
-                }
 
 				if ($userpass == $password) {
 					$data = array(
