@@ -131,7 +131,7 @@ class Users_model extends CI_model {
                         "status" => $payload->STATUS
                         );
 
-        if($this->db->insert('USERS', $data)){
+        if($this->db->insert('user_accounts', $data)){
             $response = array('status' => 'SUCCESS',
                             'message' => 'USER ADDED SUCCESSFULLY',
                             'USER_ID' =>  $this->db->insert_id()
