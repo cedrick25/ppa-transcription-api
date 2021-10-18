@@ -127,7 +127,7 @@ class Users_model extends CI_model {
                         "password" =>	$this->encryption->encrypt($payload->USER_PASS),
                         "position_id" => $payload->USER_POSITION_ID,
                         "field_office_id" => $payload->FIELD_OFFICE_ID,
-                        "user_types" => $payload->USER_LEVEL_ID,
+                        "user_type_id" => $payload->USER_LEVEL_ID,
                         "status" => $payload->STATUS
                         );
 
