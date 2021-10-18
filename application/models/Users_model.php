@@ -29,7 +29,7 @@ class Users_model extends CI_model {
     public function checkUserEmailExist($payload){
         header('Content-Type: application/json');
         // $users = $this->load->database('unified', TRUE);
-        $query =  $this-db->query("SELECT * FROM user_accounts WHERE email_address = '".$payload->USER_EMAIL."'");
+        $query =  $this->db->query("SELECT * FROM user_accounts WHERE email_address = '".$payload->USER_EMAIL."'");
         #echo $query;
         if($query){
             if($query->num_rows() > 0){
