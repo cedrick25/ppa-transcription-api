@@ -58,8 +58,17 @@ class Users_model extends CI_model {
         if(isset($payload->USER_STATUS) && ($payload->USER_STATUS != "")){
             $update = array_merge($update,  array("USER_STATUS"=>$payload->USER_STATUS));
         }
-        if(isset($payload->USER_FULLNAME) && ($payload->USER_FULLNAME != "")){
-            $update = array_merge($update,  array("USER_FULLNAME"=>$payload->USER_FULLNAME));
+        if(isset($payload->USER_FNAME) && ($payload->USER_FNAME != "")){
+            $update = array_merge($update,  array("USER_FNAME"=>$payload->USER_FNAME));
+        }
+        if(isset($payload->USER_MNAME) && ($payload->USER_MNAME != "")){
+            $update = array_merge($update,  array("USER_MNAME"=>$payload->USER_MNAME));
+        }
+        if(isset($payload->USER_LNAME) && ($payload->USER_LNAME != "")){
+            $update = array_merge($update,  array("USER_LNAME"=>$payload->USER_LNAME));
+        }
+        if(isset($payload->USER_NAME) && ($payload->USER_NAME != "")){
+            $update = array_merge($update,  array("USER_NAME"=>$payload->USER_NAME));
         }
 
         if(isset($payload->USER_CONTACT) && ($payload->USER_CONTACT != "")){
@@ -101,7 +110,9 @@ class Users_model extends CI_model {
         header('Content-Type: application/json');
 
         $datenow = date("Y-m-d H:i:s");
-        $data = array(	"USER_FULLNAME" => $payload->USER_FULLNAME,
+        $data = array(	"USER_FNAME" => $payload->USER_FNAME,
+                        "USER_MNAME" => $payload->USER_MNAME,
+                        "USER_LNAME" => $payload->USER_LNAME,
                         "USER_NAME" => $payload->USER_NAME,
                         "USER_CONTACT" => $payload->USER_CONTACT,
                         "USER_EMAIL" => $payload->USER_EMAIL,
