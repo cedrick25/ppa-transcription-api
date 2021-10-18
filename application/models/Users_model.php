@@ -71,8 +71,8 @@ class Users_model extends CI_model {
             $update = array_merge($update,  array("field_office_id"=>$payload->FIELD_OFFICE_ID));
         }
 
-        if(isset($payload->USER_POSITION) && ($payload->USER_POSITION != "")){
-            $update = array_merge($update,  array("position_id"=>$payload->USER_POSITION));
+        if(isset($payload->USER_POSITION_ID) && ($payload->USER_POSITION_ID != "")){
+            $update = array_merge($update,  array("position_id"=>$payload->USER_POSITION_ID));
         }
 
         if(isset($payload->USER_PASS) && ($payload->USER_PASS != "")){
@@ -125,7 +125,7 @@ class Users_model extends CI_model {
         $datenow = date("Y-m-d H:i:s");
         $data = array(	"email_address" => $payload->USER_EMAIL,
                         "password" =>	$this->encryption->encrypt($payload->USER_PASS),
-                        "position_id" => $payload->USER_POSITION,
+                        "position_id" => $payload->USER_POSITION_ID,
                         "field_office_id" => $payload->FIELD_OFFICE_ID,
                         "user_types" => $payload->USER_LEVEL,
                         "status" => $payload->STATUS
