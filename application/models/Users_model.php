@@ -123,29 +123,30 @@ class Users_model extends CI_model {
         header('Content-Type: application/json');
 
         $datenow = date("Y-m-d H:i:s");
-        $data = array(	"email_address" => $payload->USER_EMAIL,
-                        "password" =>	$this->encryption->encrypt($payload->USER_PASS),
-                        "position_id" => $payload->USER_POSITION_ID,
-                        "field_office_id" => $payload->FIELD_OFFICE_ID,
-                        "user_type_id" => $payload->USER_LEVEL_ID,
-                        "status" => $payload->STATUS
+
+        $data = array(	"email_address"     => $payload->USER_EMAIL,
+                        "password"          =>	$this->encryption->encrypt($payload->USER_PASS),
+                        "position_id"       => $payload->USER_POSITION_ID,
+                        "field_office_id"   => $payload->FIELD_OFFICE_ID,
+                        "user_type_id"      => $payload->USER_LEVEL_ID,
+                        "status"            => $payload->STATUS
                         );
 
-        if($this->db->insert('user_accounts', $data)){
+        $data2 = array(	"first_name"        => $payload->USER_FNAME,
+                        "middle_name"       => $payload->USER_MNAME,
+                        "last_name"         => $payload->USER_LNAME,
+                        "contact_number"    => $payload->USER_CONTACT,
+                        "user_account_id"   => $this->db->insert_id(),
+        );
 
-            $data2 = array(	"first_name" => $payload->USER_FNAME,
-                    "middle_name" => $payload->USER_MNAME,
-                    "last_name" => $payload->USER_LNAME,
-                    "contact_number" => $payload->USER_CONTACT,
-                    "user_account_id" => $this->db->insert_id(),
-            );
+        if($this->db->insert('user_accounts', $data)){
             $this->db->insert('user_details', $data2);    
 
             $response = array('status' => 'SUCCESS',
                             'message' => 'USER ADDED SUCCESSFULLY',
                             );
             return json_encode($response);
-            
+
         }else{
             $response = array('status' => 'ERROR',
                             'message' => 'FAILED ADDING USER');
