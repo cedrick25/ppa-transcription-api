@@ -132,10 +132,6 @@ class Users_model extends CI_model {
                         );
 
         if($this->db->insert('user_accounts', $data)){
-            $response = array('status' => 'SUCCESS',
-                            'message' => 'USER ADDED SUCCESSFULLY',
-                            'USER_ID' =>  $this->db->insert_id()
-                            );
 
             $data2 = array(	"first_name" => $payload->USER_FNAME,
                     "middle_name" => $payload->USER_MNAME,
@@ -145,7 +141,11 @@ class Users_model extends CI_model {
             );
             $this->db->insert('user_details', $data2);    
 
+            $response = array('status' => 'SUCCESS',
+                            'message' => 'USER ADDED SUCCESSFULLY',
+                            );
             return json_encode($response);
+            
         }else{
             $response = array('status' => 'ERROR',
                             'message' => 'FAILED ADDING USER');
