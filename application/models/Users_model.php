@@ -141,7 +141,7 @@ class Users_model extends CI_model {
                     "middle_name" => $payload->USER_MNAME,
                     "last_name" => $payload->USER_LNAME,
                     "contact_number" => $payload->USER_CONTACT,
-                    "user_account_id" => $users->insert_id(),
+                    "user_account_id" => $this->db->insert_id(),
             );
             $this->db->insert('user_details', $data2);    
 
