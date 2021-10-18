@@ -131,6 +131,8 @@ class Users_model extends CI_model {
                         "user_type_id"      => $payload->USER_LEVEL_ID,
                         "status"            => $payload->STATUS
                         );
+        
+        $this->db->insert('user_accounts', $data)
 
         $data2 = array(	"first_name"        => $payload->USER_FNAME,
                         "middle_name"       => $payload->USER_MNAME,
@@ -139,8 +141,7 @@ class Users_model extends CI_model {
                         "user_account_id"   => $this->db->insert_id(),
         );
 
-        if($this->db->insert('user_accounts', $data)){
-            $this->db->insert('user_details', $data2);    
+        if($this->db->insert('user_details', $data2)){
 
             $response = array('status' => 'SUCCESS',
                             'message' => 'USER ADDED SUCCESSFULLY',
