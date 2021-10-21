@@ -121,7 +121,7 @@ class Users_model extends CI_model {
 
     public function AddUser($payload){
         header('Content-Type: application/json');
-
+        // user
         $datenow = date("Y-m-d H:i:s");
 
         $data = array(	"email_address"     => $payload->USER_EMAIL,
