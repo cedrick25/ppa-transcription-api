@@ -121,7 +121,7 @@ class Users_model extends CI_model {
 
     public function AddUser($payload){
         header('Content-Type: application/json');
-
+        // user
         $datenow = date("Y-m-d H:i:s");
 
         $data = array(	"email_address"     => $payload->USER_EMAIL,
@@ -131,7 +131,7 @@ class Users_model extends CI_model {
                         "user_type_id"      => $payload->USER_LEVEL_ID,
                         "status"            => $payload->STATUS
                         );
-
+        
         $this->db->insert('user_accounts', $data);
 
         $data2 = array(	"first_name"        => $payload->USER_FNAME,
