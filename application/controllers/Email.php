@@ -75,7 +75,7 @@ class Email extends RestController {
                 'smtp_port' => '587',
                 'smtp_user' => 'notification@probation.gov.ph',
                 'smtp_from_name' => 'PPA Notification',
-                'smtp_pass' => 'n0ticePPA1',
+                'smtp_pass' => 'N0tific@tion@PPA2022',
                 'mailtype'  => 'html',
                 'charset' => 'utf-8',
                 'starttls'  => true,
