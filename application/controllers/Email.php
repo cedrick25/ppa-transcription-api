@@ -70,8 +70,8 @@ class Email extends RestController {
             // new curl
 
             /* Endpoint */
-            $url2 = 'http://192.168.100.4/ppa-api-uams/wsv1/api/email';
-            // $url2 = 'http://192.168.1.219/ppa-api-uams/wsv1/api/email';
+            // $url2 = 'http://192.168.100.4/ppa-api-uams/wsv1/api/email';
+            $url2 = 'http://192.168.1.219/ppa-api-uams/wsv1/api/email';
 
             /* eCurl */
             $curl = curl_init($url2);
