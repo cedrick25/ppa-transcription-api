@@ -64,7 +64,7 @@ class Email extends RestController {
 
             /* make request */
             $result = curl_exec($curl);
-            echo $result;
+            // echo $result;
                 
             /* close curl */
             curl_close($curl);
