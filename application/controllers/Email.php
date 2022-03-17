@@ -48,7 +48,8 @@ class Email extends RestController {
                 'message_DATETIME'  => $date,
                 'message_TO' 	    => $user['contact_number'],
                 'api_key'           => '39771245920210915063156',
-                "CREATED_BY"        => $user['user_account_id']
+                "CREATED_BY"        => $user['user_account_id'],
+                "email_TO"          => $message_TO
             );
             // echo json_encode($data);
             /* Set JSON data to POST */
