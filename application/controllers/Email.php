@@ -49,7 +49,6 @@ class Email extends RestController {
                 'message_TO' 	    => $user['contact_number'],
                 'api_key'           => '39771245920210915063156',
                 "CREATED_BY"        => $user['user_account_id'],
-                "email_TO"          => $message_TO
             );
             // echo json_encode($data);
             /* Set JSON data to POST */
@@ -67,46 +66,44 @@ class Email extends RestController {
                 
             /* close curl */
             curl_close($curl);
- 
-            // echo $message;  
-            
-            $email_config = Array(
-                'protocol'  => 'smtp',
-                'smtp_host' => '192.168.1.237',
-                'smtp_port' => '587',
-                'smtp_user' => 'notification@probation.gov.ph',
-                'smtp_from_name' => 'PPA Notification',
-                'smtp_pass' => 'N0tific@tion@PPA2022',
-                'mailtype'  => 'html',
-                'charset' => 'utf-8',
-                'starttls'  => true,
-                'newline'   => "\r\n"
+
+            // new curl
+
+            /* Endpoint */
+            $url2 = 'http://192.168.100.4/ppa-api-uams/wsv1/api/email';
+            // $url2 = 'http://192.168.1.219/ppa-api-uams/wsv1/api/email';
+
+            /* eCurl */
+            $curl = curl_init($url2);
+    
+            /* Data */
+            $data2 = array(
+                'message_CONTENT'   => $message,
+                'message_TO' 	    => $message_TO,
             );
+            // echo json_encode($data);
+            /* Set JSON data to POST */
+            curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($data2));
 
-            $this->load->library('email', $email_config);
+            /* Define content type */
+            curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
 
-            $this->email->from($email_config['smtp_user'], $email_config['smtp_from_name']);
-            $this->email->to($message_TO);
-            $this->email->cc('');
-            $this->email->bcc('');
-            $this->email->subject('OTP');
+            /* Return json */
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 
-            $this->email->message($message);
-
-            if($this->email->send()) {
-                $this->response([
-                    'status'  => 'Success',
-                    'message' => 'Success Sending OTP!',
-                ], 200);
-                // return true;        
-            } else {
-                $this->response( [
-                    'status'  => 'Error',
-                    'message' => 'Error Sending OTP.'
-                ], 400 );
-                // return false;
-            }
-            // echo $this->email->print_debugger();
+            /* make request */
+            $result = curl_exec($curl);
+            // echo $result;
+                
+            /* close curl */
+            curl_close($curl);
+ 
+            $this->response([
+                'status'  => 'Success',
+                'message' => 'Success Sending OTP!',
+            ], 200);
+            // return true;        
+           
 
         } else {
             $this->response([
